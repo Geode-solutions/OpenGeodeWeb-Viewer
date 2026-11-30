@@ -787,6 +787,14 @@ def test_delete_scene(server: ServerMonitor, dataset_factory: Callable[..., str]
     assert "error" in response
 
 
+def test_reset_scenes(server: ServerMonitor) -> None:
+    server.create_scene()
+    server.create_scene("scene_2")
+    scene_rpc(server, "reset_scenes", {})
+    response = scene_rpc(server, "create_scene", {"scene_id": "scene_1"})
+    assert "error" not in response
+
+
 def test_update_camera_only_moves_its_scene(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:

@@ -75,6 +75,15 @@ class VtkViewerView(VtkObjectView):
         del self.get_scenes()[params.scene_id]
         return schemas.DeleteSceneResponse()
 
+    @typed_rpc(viewer_prefix, schemas.reset_scenes_route)
+    def reset_scenes(self, _params: schemas.ResetScenes) -> schemas.ResetScenesResponse:
+        # A front that connects again starts from no scene: the data pipelines stay in the db
+        scenes = self.get_scenes()
+        for scene in scenes.values():
+            scene.dispose()
+        scenes.clear()
+        return schemas.ResetScenesResponse()
+
     @typed_rpc(viewer_prefix, schemas.add_to_scene_route)
     def add_to_scene(self, params: schemas.AddToScene) -> schemas.AddToSceneResponse:
         self.add_object(self.get_scene(params.scene_id), params.id)

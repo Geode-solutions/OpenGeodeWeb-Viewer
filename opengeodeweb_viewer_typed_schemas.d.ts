@@ -1145,6 +1145,12 @@ export interface ViewerResetVisualizationParams {
 export interface ViewerResetVisualizationResponse {
 }
 
+export interface ViewerResetScenesParams {
+}
+
+export interface ViewerResetScenesResponse {
+}
+
 export interface ViewerResetRulerParams {
     scene_id: string;
 }
@@ -1533,6 +1539,7 @@ export interface Schemas {
       readonly set_background_color: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_background_color"] & TypedSchema<ViewerSetBackgroundColorParams, ViewerSetBackgroundColorResponse>;
       readonly ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["ruler"] & TypedSchema<ViewerRulerParams, ViewerRulerResponse>;
       readonly reset_visualization: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_visualization"] & TypedSchema<ViewerResetVisualizationParams, ViewerResetVisualizationResponse>;
+      readonly reset_scenes: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_scenes"] & TypedSchema<ViewerResetScenesParams, ViewerResetScenesResponse>;
       readonly reset_ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_ruler"] & TypedSchema<ViewerResetRulerParams, ViewerResetRulerResponse>;
       readonly reset_camera: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_camera"] & TypedSchema<ViewerResetCameraParams, ViewerResetCameraResponse>;
       readonly render: (typeof json)["opengeodeweb_viewer"]["viewer"]["render"] & TypedSchema<ViewerRenderParams, ViewerRenderResponse>;

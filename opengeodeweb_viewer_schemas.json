@@ -6026,6 +6026,20 @@
           "additionalProperties": false
         }
       },
+      "reset_scenes": {
+        "$id": "opengeodeweb_viewer.viewer.reset_scenes",
+        "rpc": "reset_scenes",
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "response": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
       "reset_ruler": {
         "$id": "opengeodeweb_viewer.viewer.reset_ruler",
         "rpc": "reset_ruler",
