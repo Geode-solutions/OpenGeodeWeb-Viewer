@@ -45,15 +45,11 @@ from opengeodeweb_viewer.basemap_pipeline import (
     drape_planes,
     update_basemaps,
 )
-from opengeodeweb_viewer.orientation_marker import style_marker
 from opengeodeweb_viewer.rpc.viewer.schemas.threshold import Attribute, Location
 from opengeodeweb_viewer.text_style import (
-    TextStyle,
     apply_text_property,
-    style_grid_scale,
 )
 from opengeodeweb_viewer.vtk_pipeline import (
-    RulerPipeline,
     ViewerData,
     VtkPipeline,
 )
@@ -62,9 +58,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
     from collections.abc import Set as AbstractSet
 
-    from vtkmodules.vtkInteractionWidgets import vtkOrientationMarkerWidget
     from vtkmodules.vtkRenderingAnnotation import (
-        vtkAxesActor,
         vtkCubeAxesActor,
         vtkScalarBarActor,
     )
@@ -72,6 +66,7 @@ if TYPE_CHECKING:
 
     from opengeodeweb_viewer.rpc.viewer.schemas.clipping_planes import Plane
     from opengeodeweb_viewer.rpc.viewer.schemas.slice import SliceElement
+    from opengeodeweb_viewer.scene import Scene, SceneObject
 
 logger = logging.getLogger(__name__)
 
@@ -114,54 +109,38 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         super().__init__()
         self.DATA_FOLDER_PATH = os.getenv("DATA_FOLDER_PATH", ".")
 
+    def getView(self, view_id: str) -> vtkRenderWindow:  # noqa: N802 VTK override
+        for scene in self.get_scenes().values():
+            if scene.view_id == str(view_id):
+                return scene.render_window
+        return super().getView(view_id)
+
     def get_data_base(self) -> dict[str, VtkPipeline]:
         return cast("dict[str, VtkPipeline]", self.getSharedObject("db"))
 
     def get_vtk_pipeline(self, data_id: str) -> VtkPipeline:
         return self.get_data_base()[data_id]
 
-    def get_grid_scale(self) -> vtkCubeAxesActor | None:
-        return cast("vtkCubeAxesActor | None", self.getSharedObject("grid_scale"))
+    def get_scenes(self) -> dict[str, Scene]:
+        return cast("dict[str, Scene]", self.getSharedObject("scenes"))
 
-    def set_grid_scale(self, grid_scale: vtkCubeAxesActor) -> None:
-        self.coreServer.setSharedObject("grid_scale", grid_scale)
+    def get_scene(self, scene_id: str) -> Scene:
+        scene = self.get_scenes().get(scene_id)
+        if scene is None:
+            raise ValueError(
+                {
+                    "code": 404,
+                    "name": "Not found",
+                    "description": f"Scene {scene_id} not found",
+                }
+            )
+        return scene
 
-    def get_axes(self) -> vtkAxesActor | None:
-        return cast("vtkAxesActor | None", self.getSharedObject("axes"))
+    def get_scene_object(self, scene_id: str, data_id: str) -> SceneObject:
+        return self.get_scene(scene_id).objects[data_id]
 
-    def set_axes(self, axes: vtkAxesActor) -> None:
-        self.coreServer.setSharedObject("axes", axes)
-
-    def get_widget(self) -> vtkOrientationMarkerWidget | None:
-        return cast("vtkOrientationMarkerWidget | None", self.getSharedObject("widget"))
-
-    def set_widget(self, widget: vtkOrientationMarkerWidget) -> None:
-        self.coreServer.setSharedObject("widget", widget)
-
-    def get_ruler(self) -> RulerPipeline | None:
-        return cast("RulerPipeline | None", self.getSharedObject("ruler"))
-
-    def set_ruler(self, ruler: RulerPipeline) -> None:
-        self.coreServer.setSharedObject("ruler", ruler)
-
-    def get_scene_text_style(self) -> TextStyle:
-        style = self.getSharedObject("text_style")
-        return style if isinstance(style, TextStyle) else TextStyle()
-
-    def set_scene_text_style(self, style: TextStyle) -> None:
-        self.coreServer.setSharedObject("text_style", style)
-
-    def apply_scene_text_style(self) -> None:
-        style = self.get_scene_text_style()
-        grid_scale = self.get_grid_scale()
-        if grid_scale is not None:
-            style_grid_scale(grid_scale, style)
-        widget = self.get_widget()
-        if widget is not None:
-            style_marker(widget.GetOrientationMarker(), style)
-        ruler = self.get_ruler()
-        if ruler is not None:
-            ruler.set_text_color(None if style.is_default else style.rgb, style.opacity)
+    def apply_scene_text_style(self, scene_id: str) -> None:
+        self.get_scene(scene_id).apply_text_style()
         self.update_scalar_bars_layout()
 
     def get_viewer_data(self, data_id: str) -> ViewerData:
@@ -201,9 +180,6 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             raise RuntimeError(msg)
 
         return str(Path(data_folder_path) / data_id / filename)
-
-    def get_renderer(self) -> vtkRenderer:
-        return cast("vtkRenderer", self.getSharedObject("renderer"))
 
     def reset_camera_clipping_range(self) -> None:
         renderer = self.get_renderer()

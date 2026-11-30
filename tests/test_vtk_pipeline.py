@@ -12,29 +12,28 @@ from vtkmodules.vtkCommonDataModel import (
 from vtkmodules.vtkCommonExecutionModel import vtkTrivialProducer
 from vtkmodules.vtkFiltersGeneral import vtkShrinkFilter
 from vtkmodules.vtkFiltersSources import vtkCubeSource, vtkLineSource
-from vtkmodules.vtkIOXML import vtkXMLMultiBlockDataReader
 from vtkmodules.vtkRenderingCore import (
     vtkCompositeDataDisplayAttributes,
     vtkCompositePolyDataMapper,
 )
 
 # Local application imports
+from opengeodeweb_viewer.scene import SceneObject
 from opengeodeweb_viewer.vtk_pipeline import STACKING_GAP_RATIO, VtkPipeline
 
 
 def test_sync_block_display_attributes_drops_replaced_blocks() -> None:
     mapper = vtkCompositePolyDataMapper()
     mapper.SetCompositeDataDisplayAttributes(vtkCompositeDataDisplayAttributes())
-    pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), mapper)
+    scene_object = SceneObject(mapper)
     source_block = vtkPolyData()
     destination_block = vtkPolyData()
-    pipeline.block_data_sets = [source_block]
     attributes = mapper.GetCompositeDataDisplayAttributes()
     attributes.SetBlockVisibility(source_block, False)  # noqa: FBT003 VTK API
     attributes.SetBlockOpacity(source_block, 0.5)
     attributes.SetBlockColor(source_block, [1.0, 0.0, 0.0])
 
-    pipeline.sync_block_display_attributes([destination_block])
+    scene_object.sync_block_display_attributes([source_block], [destination_block])
 
     attributes = mapper.GetCompositeDataDisplayAttributes()
     assert not attributes.GetBlockVisibility(destination_block)
@@ -113,7 +112,7 @@ def explode(
     model_source.SetOutput(model)
     mapper = vtkCompositePolyDataMapper()
     mapper.SetCompositeDataDisplayAttributes(vtkCompositeDataDisplayAttributes())
-    pipeline = VtkPipeline(model_source, mapper)  # type: ignore[arg-type]
+    pipeline = VtkPipeline(model_source)  # type: ignore[arg-type]
     shrink_filter = vtkShrinkFilter()
     shrink_filter.SetShrinkFactor(shrink_factor)
     shrink_filter.SetInputConnection(model_source.GetOutputPort())
@@ -229,7 +228,7 @@ def test_explode_blocks_shows_shared_lines_along_each_block() -> None:
 def test_exploded_bounds_follow_explode_factor() -> None:
     model_source = vtkTrivialProducer()
     model_source.SetOutput(stacked_model())
-    pipeline = VtkPipeline(model_source, vtkCompositePolyDataMapper())  # type: ignore[arg-type]
+    pipeline = VtkPipeline(model_source)  # type: ignore[arg-type]
     assert pipeline.exploded_bounds() == pytest.approx([0, 30, 0, 10, 0, 10])
     pipeline.explode_factor = 0.5
     assert pipeline.exploded_bounds() == pytest.approx([0, 30, 0, 10, 0, 10 + (4 + GAP) / 2])

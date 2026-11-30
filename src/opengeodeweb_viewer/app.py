@@ -8,7 +8,6 @@ from pathlib import Path
 
 from opengeodeweb_microservice.database import connection
 from vtkmodules.vtkCommonCore import vtkFileOutputWindow, vtkOutputWindow
-from vtkmodules.vtkRenderingCore import vtkRenderer, vtkRenderWindow
 from vtkmodules.web import protocols as vtk_protocols
 
 # Third party imports
@@ -96,14 +95,7 @@ class _Server(VtkTypingMixin, ServerProtocol):
         vtk_std_err_out = vtkOutputWindow()
         vtk_std_err_out.SetInstance(err_out)
 
-        if not _Server.view:
-            renderer = vtkRenderer()
-            render_window = vtkRenderWindow()
-            render_window.AddRenderer(renderer)
-            self.setSharedObject("renderer", renderer)
-            self.getApplication().GetObjectIdMap().SetActiveObject("VIEW", render_window)
-
-            render_window.SetOffScreenRendering(not _Server.debug)
+        self.setSharedObject("scenes", {})
 
 
 # =============================================================================
