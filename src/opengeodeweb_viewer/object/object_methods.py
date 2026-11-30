@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, Any
 # Third party imports
 from vtkmodules.vtkCommonCore import VTK_COLOR_MODE_DIRECT_SCALARS, reference
 from vtkmodules.vtkCommonDataModel import (
-    vtkDataSet,
     vtkMultiBlockDataSet,
 )
 from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
@@ -18,6 +17,7 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
+from opengeodeweb_viewer.basemap_pipeline import style_basemap_object
 from opengeodeweb_viewer.scene import SceneObject
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView, scene_object_of
@@ -82,6 +82,8 @@ class VtkObjectView(VtkView):
         scene.objects[data_id] = scene_object
         scene_object.actor.SetMapper(mapper)
         self.configure_actor(scene_object, data_id)
+        if pipeline.basemap is not None:
+            style_basemap_object(pipeline.basemap, scene_object)
         mapper.SetResolveCoincidentTopologyLineOffsetParameters(1, -0.1)
         mapper.SetResolveCoincidentTopologyPolygonOffsetParameters(2, 0)
         mapper.SetResolveCoincidentTopologyPointOffsetParameter(-2)
@@ -136,146 +138,152 @@ class VtkObjectView(VtkView):
         self.mark_basemaps_dirty([data_id])
         self.deregister_object(data_id)
 
-    def set_visibility(self, data_id: str, *, visibility: bool) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
-        pipeline.visibility = visibility
-        pipeline.actor.SetVisibility(visibility)
-        self.set_style_actors_visibility(pipeline, visibility=visibility)
+    def scene_and_object(self, scene_id: str, data_id: str) -> tuple[Scene, SceneObject]:
+        scene = self.get_scene(scene_id)
+        return scene, scene_object_of(scene, data_id)
+
+    def set_visibility(self, scene_id: str, data_id: str, *, visibility: bool) -> None:
+        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene_object.visibility = visibility
+        scene_object.actor.SetVisibility(visibility)
+        self.set_style_actors_visibility(scene_object, visibility=visibility)
         self.mark_basemaps_dirty([data_id])
         if not visibility:
-            pipeline.scalar_bar.VisibilityOff()
-            for scalar_bar in pipeline.scalar_bars.values():
+            scene_object.scalar_bar.VisibilityOff()
+            for scalar_bar in scene_object.scalar_bars.values():
                 scalar_bar.actor.VisibilityOff()
-            if pipeline.points_scalar_bar is not None:
-                pipeline.points_scalar_bar.VisibilityOff()
-            if pipeline.edges_scalar_bar is not None:
-                pipeline.edges_scalar_bar.VisibilityOff()
+            if scene_object.points_scalar_bar is not None:
+                scene_object.points_scalar_bar.VisibilityOff()
+            if scene_object.edges_scalar_bar is not None:
+                scene_object.edges_scalar_bar.VisibilityOff()
         else:
-            if self.maps_scalars(pipeline.mapper):
-                pipeline.scalar_bar.VisibilityOn()
-            self.update_style_scalar_bars_visibility(pipeline)
-        self.update_scalar_bars_layout()
+            if self.maps_scalars(scene_object.mapper):
+                scene_object.scalar_bar.VisibilityOn()
+            self.update_style_scalar_bars_visibility(scene_object)
+        self.update_scalar_bars_layout(scene)
 
-    def set_style_actors_visibility(self, pipeline: VtkPipeline, *, visibility: bool) -> None:
-        if pipeline.points_actor is not None:
-            pipeline.points_actor.SetVisibility(visibility and pipeline.points_visibility)
-        for size_actor in pipeline.points_size_actors.values():
+    @staticmethod
+    def set_style_actors_visibility(scene_object: SceneObject, *, visibility: bool) -> None:
+        if scene_object.points_actor is not None:
+            scene_object.points_actor.SetVisibility(visibility and scene_object.points_visibility)
+        for size_actor in scene_object.points_size_actors.values():
             size_actor.actor.SetVisibility(visibility)
-        if pipeline.edges_actor is not None:
-            pipeline.edges_actor.SetVisibility(visibility and pipeline.edges_visibility)
-        for width_actor in pipeline.edges_width_actors.values():
+        if scene_object.edges_actor is not None:
+            scene_object.edges_actor.SetVisibility(visibility and scene_object.edges_visibility)
+        for width_actor in scene_object.edges_width_actors.values():
             width_actor.actor.SetVisibility(visibility)
 
-    def set_opacity(self, data_id: str, opacity: float) -> None:
-        actor = self.get_vtk_pipeline(data_id).actor
+    def set_opacity(self, scene_id: str, data_id: str, opacity: float) -> None:
+        actor = self.get_scene_object(scene_id, data_id).actor
         actor.GetProperty().SetOpacity(opacity)
 
-    def set_color(self, data_id: str, color: ColorClassProtocol) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
-        pipeline.mapper.ScalarVisibilityOff()
-        actor = pipeline.actor
+    def set_color(self, scene_id: str, data_id: str, color: ColorClassProtocol) -> None:
+        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene_object.mapper.ScalarVisibilityOff()
+        actor = scene_object.actor
         actor.GetProperty().SetColor([color.red / 255, color.green / 255, color.blue / 255])
         actor.GetProperty().SetOpacity(color.alpha)
         # Points and edges bars that reused the polygons one now show their own
-        pipeline.scalar_bar.VisibilityOff()
-        self.update_style_scalar_bars_visibility(pipeline)
-        self.update_scalar_bars_layout()
+        scene_object.scalar_bar.VisibilityOff()
+        self.update_style_scalar_bars_visibility(scene_object)
+        self.update_scalar_bars_layout(scene)
 
-    def set_edges_visibility(self, data_id: str, *, visibility: bool) -> None:
+    def set_edges_visibility(self, scene_id: str, data_id: str, *, visibility: bool) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "edges":
-            self.set_visibility(data_id, visibility=visibility)
+            self.set_visibility(scene_id, data_id, visibility=visibility)
             return
-        pipeline = self.get_vtk_pipeline(data_id)
-        if pipeline.edges_actor is None:
-            pipeline.actor.GetProperty().SetEdgeVisibility(visibility)
+        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        if scene_object.edges_actor is None:
+            scene_object.actor.GetProperty().SetEdgeVisibility(visibility)
             return
-        pipeline.edges_visibility = visibility
-        pipeline.edges_actor.SetVisibility(pipeline.actor.GetVisibility() and visibility)
-        self.update_style_scalar_bars_visibility(pipeline)
-        self.update_scalar_bars_layout()
+        scene_object.edges_visibility = visibility
+        scene_object.edges_actor.SetVisibility(scene_object.actor.GetVisibility() and visibility)
+        self.update_style_scalar_bars_visibility(scene_object)
+        self.update_scalar_bars_layout(scene)
 
-    def set_edges_width(self, data_id: str, width: float) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
+    def set_edges_width(self, scene_id: str, data_id: str, width: float) -> None:
+        scene_object = self.get_scene_object(scene_id, data_id)
         if self.get_viewer_data(data_id).viewer_elements_type == "edges":
-            pipeline.actor.GetProperty().SetLineWidth(width)
+            scene_object.actor.GetProperty().SetLineWidth(width)
             return
         # VTK draws polygon edges with the line width, the edge width property is not rendered
-        pipeline.actor.GetProperty().SetLineWidth(width)
-        if pipeline.edges_actor is not None:
-            pipeline.edges_actor.GetProperty().SetLineWidth(width)
+        scene_object.actor.GetProperty().SetLineWidth(width)
+        if scene_object.edges_actor is not None:
+            scene_object.edges_actor.GetProperty().SetLineWidth(width)
 
-    def set_edges_color(self, data_id: str, color: ColorClassProtocol) -> None:
+    def set_edges_color(self, scene_id: str, data_id: str, color: ColorClassProtocol) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "edges":
-            self.set_color(data_id, color)
+            self.set_color(scene_id, data_id, color)
             return
-        pipeline = self.get_vtk_pipeline(data_id)
+        scene, scene_object = self.scene_and_object(scene_id, data_id)
         rgb = [color.red / 255, color.green / 255, color.blue / 255]
-        pipeline.actor.GetProperty().SetEdgeColor(rgb)
-        if pipeline.edges_actor is None or pipeline.edges_mapper is None:
+        scene_object.actor.GetProperty().SetEdgeColor(rgb)
+        if scene_object.edges_actor is None or scene_object.edges_mapper is None:
             return
         # A constant color replaces the edges attribute and its scalar bar
-        pipeline.edges_mapper.ScalarVisibilityOff()
-        pipeline.edges_actor.GetProperty().SetColor(rgb)
-        pipeline.edges_actor.GetProperty().SetOpacity(color.alpha)
-        if pipeline.edges_scalar_bar is not None:
-            pipeline.edges_scalar_bar.SetLookupTable(None)
-        pipeline.edges_color_map_key = None
-        self.update_style_scalar_bars_visibility(pipeline)
-        self.update_scalar_bars_layout()
+        scene_object.edges_mapper.ScalarVisibilityOff()
+        scene_object.edges_actor.GetProperty().SetColor(rgb)
+        scene_object.edges_actor.GetProperty().SetOpacity(color.alpha)
+        if scene_object.edges_scalar_bar is not None:
+            scene_object.edges_scalar_bar.SetLookupTable(None)
+        scene_object.edges_color_map_key = None
+        self.update_style_scalar_bars_visibility(scene_object)
+        self.update_scalar_bars_layout(scene)
 
-    def set_edges_opacity(self, data_id: str, opacity: float) -> None:
+    def set_edges_opacity(self, scene_id: str, data_id: str, opacity: float) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "edges":
-            self.set_opacity(data_id, opacity)
+            self.set_opacity(scene_id, data_id, opacity)
             return
-        pipeline = self.get_vtk_pipeline(data_id)
-        if pipeline.edges_actor is not None:
-            pipeline.edges_actor.GetProperty().SetOpacity(opacity)
+        scene_object = self.get_scene_object(scene_id, data_id)
+        if scene_object.edges_actor is not None:
+            scene_object.edges_actor.GetProperty().SetOpacity(opacity)
 
-    def set_points_visibility(self, data_id: str, *, visibility: bool) -> None:
+    def set_points_visibility(self, scene_id: str, data_id: str, *, visibility: bool) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "points":
-            self.set_visibility(data_id, visibility=visibility)
+            self.set_visibility(scene_id, data_id, visibility=visibility)
+            return
+        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        if scene_object.points_actor is not None:
+            scene_object.points_visibility = visibility
+            scene_object.points_actor.SetVisibility(visibility)
+            self.update_style_scalar_bars_visibility(scene_object)
+            self.update_scalar_bars_layout(scene)
         else:
-            pipeline = self.get_vtk_pipeline(data_id)
-            if pipeline.points_actor is not None:
-                pipeline.points_visibility = visibility
-                pipeline.points_actor.SetVisibility(visibility)
-                self.update_style_scalar_bars_visibility(pipeline)
-                self.update_scalar_bars_layout()
-            else:
-                pipeline.actor.GetProperty().SetVertexVisibility(visibility)
+            scene_object.actor.GetProperty().SetVertexVisibility(visibility)
 
-    def set_points_size(self, data_id: str, size: float) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
-        pipeline.actor.GetProperty().SetPointSize(size)
-        if pipeline.points_actor is not None:
-            pipeline.points_actor.GetProperty().SetPointSize(size)
+    def set_points_size(self, scene_id: str, data_id: str, size: float) -> None:
+        scene_object = self.get_scene_object(scene_id, data_id)
+        scene_object.actor.GetProperty().SetPointSize(size)
+        if scene_object.points_actor is not None:
+            scene_object.points_actor.GetProperty().SetPointSize(size)
 
-    def ensure_points_actor(self, pipeline: VtkPipeline) -> vtkActor:
+    @staticmethod
+    def ensure_points_actor(
+        pipeline: VtkPipeline, scene: Scene, scene_object: SceneObject
+    ) -> vtkActor:
         # Points get their own actor so their scalars stay independent from the polygons
-        if pipeline.points_actor is not None:
-            return pipeline.points_actor
+        if scene_object.points_actor is not None:
+            return scene_object.points_actor
         mapper = vtkDataSetMapper()
         mapper.SetInputConnection(pipeline.filter.GetOutputPort())
         mapper.SetResolveCoincidentTopologyPointOffsetParameter(-2)
         actor = vtkActor()
         actor.SetMapper(mapper)
         actor.PickableOff()
-        main_property = pipeline.actor.GetProperty()
+        main_property = scene_object.actor.GetProperty()
         points_property = actor.GetProperty()
         points_property.SetRepresentationToPoints()
         points_property.SetPointSize(main_property.GetPointSize())
-        pipeline.points_visibility = bool(main_property.GetVertexVisibility())
-        actor.SetVisibility(pipeline.points_visibility)
+        scene_object.points_visibility = bool(main_property.GetVertexVisibility())
+        actor.SetVisibility(scene_object.points_visibility)
         main_property.VertexVisibilityOff()
         scalar_bar = vtkScalarBarActor()
         scalar_bar.VisibilityOff()
-        render_window = self.getView("-1")
-        renderer = render_window.GetRenderers().GetFirstRenderer()
-        renderer.AddActor(actor)
-        renderer.AddViewProp(scalar_bar)
-        pipeline.points_mapper = mapper
-        pipeline.points_actor = actor
-        pipeline.points_scalar_bar = scalar_bar
+        scene.renderer.AddActor(actor)
+        scene.renderer.AddViewProp(scalar_bar)
+        scene_object.points_mapper = mapper
+        scene_object.points_actor = actor
+        scene_object.points_scalar_bar = scalar_bar
         return actor
 
     @staticmethod
@@ -288,8 +296,8 @@ class VtkObjectView(VtkView):
         )
 
     @staticmethod
-    def polygons_color_map_key(pipeline: VtkPipeline) -> ColorMapKey | None:
-        mapper = pipeline.mapper
+    def polygons_color_map_key(scene_object: SceneObject) -> ColorMapKey | None:
+        mapper = scene_object.mapper
         if not VtkObjectView.maps_scalars(mapper):
             return None
         minimum, maximum = mapper.GetScalarRange()
@@ -298,30 +306,30 @@ class VtkObjectView(VtkView):
             mapper.GetArrayComponent(),
             minimum,
             maximum,
-            tuple(pipeline.color_map_points),
+            tuple(scene_object.color_map_points),
         )
 
-    def update_style_scalar_bars_visibility(self, pipeline: VtkPipeline) -> None:
+    def update_style_scalar_bars_visibility(self, scene_object: SceneObject) -> None:
         # Points and edges bars show only when no visible bar already holds the same attribute
-        visible = bool(pipeline.actor.GetVisibility())
-        polygons_key = self.polygons_color_map_key(pipeline)
+        visible = bool(scene_object.actor.GetVisibility())
+        polygons_key = self.polygons_color_map_key(scene_object)
         points_bar_visible = (
             visible
-            and pipeline.points_visibility
-            and pipeline.points_color_map_key is not None
-            and pipeline.points_color_map_key != polygons_key
+            and scene_object.points_visibility
+            and scene_object.points_color_map_key is not None
+            and scene_object.points_color_map_key != polygons_key
         )
-        if pipeline.points_scalar_bar is not None:
-            pipeline.points_scalar_bar.SetVisibility(points_bar_visible)
-        if pipeline.edges_scalar_bar is not None:
-            pipeline.edges_scalar_bar.SetVisibility(
+        if scene_object.points_scalar_bar is not None:
+            scene_object.points_scalar_bar.SetVisibility(points_bar_visible)
+        if scene_object.edges_scalar_bar is not None:
+            scene_object.edges_scalar_bar.SetVisibility(
                 visible
-                and pipeline.edges_visibility
-                and pipeline.edges_color_map_key is not None
-                and pipeline.edges_color_map_key != polygons_key
+                and scene_object.edges_visibility
+                and scene_object.edges_color_map_key is not None
+                and scene_object.edges_color_map_key != polygons_key
                 and not (
                     points_bar_visible
-                    and pipeline.edges_color_map_key == pipeline.points_color_map_key
+                    and scene_object.edges_color_map_key == scene_object.points_color_map_key
                 )
             )
 
@@ -341,10 +349,12 @@ class VtkObjectView(VtkView):
             EDGES_DEPTH_FACTOR_SHARE * (float(polygon_factor) - float(line_factor)), 0.0
         )
 
-    def ensure_edges_actor(self, pipeline: VtkPipeline) -> vtkActor:
+    def ensure_edges_actor(
+        self, pipeline: VtkPipeline, scene: Scene, scene_object: SceneObject
+    ) -> vtkActor:
         # Edges get their own actor so their scalars stay independent from the polygons
-        if pipeline.edges_actor is not None:
-            return pipeline.edges_actor
+        if scene_object.edges_actor is not None:
+            return scene_object.edges_actor
         mapper = vtkDataSetMapper()
         mapper.SetInputConnection(pipeline.filter.GetOutputPort())
         mapper.ScalarVisibilityOff()
@@ -352,57 +362,56 @@ class VtkObjectView(VtkView):
         actor = vtkActor()
         actor.SetMapper(mapper)
         actor.PickableOff()
-        main_property = pipeline.actor.GetProperty()
+        main_property = scene_object.actor.GetProperty()
         edges_property = actor.GetProperty()
         edges_property.SetRepresentationToWireframe()
         edges_property.SetLineWidth(main_property.GetLineWidth())
         edges_property.SetColor(*main_property.GetEdgeColor())
-        pipeline.edges_visibility = bool(main_property.GetEdgeVisibility())
-        actor.SetVisibility(pipeline.actor.GetVisibility() and pipeline.edges_visibility)
+        scene_object.edges_visibility = bool(main_property.GetEdgeVisibility())
+        actor.SetVisibility(scene_object.actor.GetVisibility() and scene_object.edges_visibility)
         main_property.EdgeVisibilityOff()
         scalar_bar = vtkScalarBarActor()
         scalar_bar.VisibilityOff()
-        render_window = self.getView("-1")
-        renderer = render_window.GetRenderers().GetFirstRenderer()
-        renderer.AddActor(actor)
-        renderer.AddViewProp(scalar_bar)
-        pipeline.edges_mapper = mapper
-        pipeline.edges_actor = actor
-        pipeline.edges_scalar_bar = scalar_bar
+        scene.renderer.AddActor(actor)
+        scene.renderer.AddViewProp(scalar_bar)
+        scene_object.edges_mapper = mapper
+        scene_object.edges_actor = actor
+        scene_object.edges_scalar_bar = scalar_bar
         return actor
 
-    def set_points_color(self, data_id: str, color: ColorClassProtocol) -> None:
+    def set_points_color(self, scene_id: str, data_id: str, color: ColorClassProtocol) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "points":
-            self.set_color(data_id, color)
+            self.set_color(scene_id, data_id, color)
             return
-        pipeline = self.get_vtk_pipeline(data_id)
+        scene, scene_object = self.scene_and_object(scene_id, data_id)
         rgb = [color.red / 255, color.green / 255, color.blue / 255]
-        pipeline.actor.GetProperty().SetVertexColor(rgb)
-        if pipeline.points_actor is None or pipeline.points_mapper is None:
+        scene_object.actor.GetProperty().SetVertexColor(rgb)
+        if scene_object.points_actor is None or scene_object.points_mapper is None:
             return
         # A constant color replaces the points attribute and its scalar bar
-        pipeline.points_mapper.ScalarVisibilityOff()
-        pipeline.points_actor.GetProperty().SetColor(rgb)
-        pipeline.points_actor.GetProperty().SetOpacity(color.alpha)
-        if pipeline.points_scalar_bar is not None:
-            pipeline.points_scalar_bar.SetLookupTable(None)
-        pipeline.points_color_map_key = None
-        self.update_style_scalar_bars_visibility(pipeline)
-        self.update_scalar_bars_layout()
+        scene_object.points_mapper.ScalarVisibilityOff()
+        scene_object.points_actor.GetProperty().SetColor(rgb)
+        scene_object.points_actor.GetProperty().SetOpacity(color.alpha)
+        if scene_object.points_scalar_bar is not None:
+            scene_object.points_scalar_bar.SetLookupTable(None)
+        scene_object.points_color_map_key = None
+        self.update_style_scalar_bars_visibility(scene_object)
+        self.update_scalar_bars_layout(scene)
 
-    def set_points_opacity(self, data_id: str, opacity: float) -> None:
+    def set_points_opacity(self, scene_id: str, data_id: str, opacity: float) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "points":
-            self.set_opacity(data_id, opacity)
+            self.set_opacity(scene_id, data_id, opacity)
             return
-        pipeline = self.get_vtk_pipeline(data_id)
-        if pipeline.points_actor is not None:
-            pipeline.points_actor.GetProperty().SetOpacity(opacity)
+        scene_object = self.get_scene_object(scene_id, data_id)
+        if scene_object.points_actor is not None:
+            scene_object.points_actor.GetProperty().SetOpacity(opacity)
 
     def set_blocks_visibility(
-        self, data_id: str, block_ids: list[int], *, visibility: bool
+        self, scene_id: str, data_id: str, block_ids: list[int], *, visibility: bool
     ) -> None:
         pipeline = self.get_vtk_pipeline(data_id)
-        mapper = pipeline.mapper
+        scene_object = self.get_scene_object(scene_id, data_id)
+        mapper = scene_object.mapper
         if not isinstance(mapper, vtkCompositePolyDataMapper):
             msg = "Mapper is not a vtkCompositePolyDataMapper"
             raise TypeError(msg)
@@ -411,34 +420,18 @@ class VtkObjectView(VtkView):
         logger.debug("visibility_attributes=%s", visibility_attributes)
         for block_id in block_ids:
             visibility_attributes.SetBlockVisibility(blocks[block_id], visibility)
-        pipeline.update_points_size_actors()
-        pipeline.update_edges_width_actors()
+        scene_object.update_points_size_actors(pipeline)
+        scene_object.update_edges_width_actors(pipeline)
         self.mark_basemaps_dirty([data_id])
         dataset = mapper.GetInputDataObject(0, 0)
         if not isinstance(dataset, vtkMultiBlockDataSet):
             return
         # Re-build a pruned dataset for the dedicated pick mapper
-        if pipeline.pick_mapper is None:
-            pipeline.pick_mapper = vtkCompositePolyDataMapper()
-        pipeline.pick_mapper.SetInputDataObject(
+        if scene_object.pick_mapper is None:
+            scene_object.pick_mapper = vtkCompositePolyDataMapper()
+        scene_object.pick_mapper.SetInputDataObject(
             pipeline.prune_hidden_blocks(dataset, visibility_attributes)
         )
-
-    def clear_colors(self, data_id: str) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
-        mapper = pipeline.mapper
-        reader = pipeline.reader
-        output = reader.GetOutputDataObject(0)
-        if isinstance(output, vtkDataSet):
-            output.GetPointData().SetActiveScalars("")
-            output.GetCellData().SetActiveScalars("")
-        elif isinstance(mapper, vtkCompositePolyDataMapper):
-            pipeline.clear_blocks_scalars()
-        mapper.ScalarVisibilityOff()
-        pipeline.scalar_bar.VisibilityOff()
-        for scalar_bar in pipeline.scalar_bars.values():
-            scalar_bar.actor.VisibilityOff()
-        self.update_scalar_bars_layout()
 
     def _apply_highlight_style(self, actor: vtkActor, mapper: vtkDataSetMapper) -> None:
         mapper.ScalarVisibilityOff()

@@ -10,10 +10,10 @@ from vtkmodules.vtkIOXML import vtkXMLPolyDataReader
 from vtkmodules.vtkRenderingAnnotation import vtkCubeAxesActor
 from vtkmodules.vtkRenderingCore import (
     vtkActor,
-    vtkDataSetMapper,
     vtkPolyDataMapper,
     vtkRenderer,
 )
+from vtkmodules.vtkWebCore import vtkWebApplication
 
 from opengeodeweb_viewer.rpc.mesh.mesh_protocols import (
     TILES_FOLDER,
@@ -21,6 +21,7 @@ from opengeodeweb_viewer.rpc.mesh.mesh_protocols import (
     check_source_folder,
 )
 from opengeodeweb_viewer.rpc.viewer.schemas.clipping_planes import Plane
+from opengeodeweb_viewer.scene import Scene
 from opengeodeweb_viewer.vtk_pipeline import BasemapState, VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView, basemap_clipping_filter
 
@@ -36,10 +37,12 @@ mesh_id = "12345678901234567890123456789012"
 def test_register_mesh(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     dataset_factory(data_id=mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
 
+    server.create_data_scene()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "hat.vtp"}],
     )
+    server.add_to_scene(mesh_id)
     assert server.compare_image("mesh/register.jpeg")
 
 
@@ -59,7 +62,7 @@ def test_visibility(server: ServerMonitor, dataset_factory: Callable[..., str]) 
 
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": False}],
+        [{"scene_id": "scene_1", "id": mesh_id, "visibility": False}],
     )
     assert server.compare_image("mesh/visibility.jpeg")
 
@@ -71,6 +74,7 @@ def test_color(server: ServerMonitor, dataset_factory: Callable[..., str]) -> No
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["color"]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "color": {"red": 50, "green": 2, "blue": 250, "alpha": 1.0},
             }
@@ -91,6 +95,7 @@ def test_apply_textures(server: ServerMonitor, dataset_factory: Callable[..., st
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["apply_textures"]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "textures": [
                     {
@@ -114,10 +119,12 @@ def _apply_basemap(server: ServerMonitor, dataset_factory: Callable[..., str]) -
         Path(os.environ["DATA_FOLDER_PATH"]) / basemap_id / TILES_FOLDER,
         dirs_exist_ok=True,
     )
+    server.create_data_scene()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": basemap_id, "name": "basemap"}],
     )
+    server.add_to_scene(basemap_id)
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["apply_basemap"]["rpc"],
         [
@@ -209,7 +216,7 @@ def test_basemap_clipping_keeps_texture_coordinates() -> None:
 
 class _SharedObjects:
     def __init__(self) -> None:
-        self.objects: dict[str, object] = {"db": {}}
+        self.objects: dict[str, object] = {"db": {}, "scenes": {}}
 
     def getSharedObject(self, key: str) -> object:  # noqa: N802 wslink API
         return self.objects.get(key)
@@ -227,7 +234,7 @@ def _view_with_basemap() -> tuple[VtkView, VtkPipeline]:
         reader = vtkXMLPolyDataReader()
         reader.SetFileName(str(Path(__file__).parent.parent / "data" / "basemap.vtp"))
         reader.Update()
-        database[data_id] = VtkPipeline(reader, vtkDataSetMapper())
+        database[data_id] = VtkPipeline(reader)
     basemap = database["basemap"]
     basemap.basemap = BasemapState(maps=[], images={}, layers={}, drape_ids=["data"])
     return view, basemap
@@ -246,7 +253,9 @@ def test_basemap_follows_the_clipping_of_its_draped_data() -> None:
 
 def test_basemap_drape_dirty_only_for_its_draped_data() -> None:
     view, _ = _view_with_basemap()
+    scene = Scene.create("scene_1", vtkWebApplication().GetObjectIdMap())
+    view.get_scenes()["scene_1"] = scene
     view.set_shrink(["other"], 0.5)
-    assert not view.getSharedObject("basemaps_dirty")
+    assert not scene.basemaps_dirty
     view.set_shrink(["data"], 0.5)
-    assert view.getSharedObject("basemaps_dirty")
+    assert scene.basemaps_dirty

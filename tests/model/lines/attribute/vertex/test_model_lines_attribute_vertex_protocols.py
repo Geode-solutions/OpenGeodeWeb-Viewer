@@ -31,13 +31,27 @@ def test_lines_vertex_attribute(server: ServerMonitor, dataset_factory: Callable
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only lines
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(14, 35)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(14, 35)),
+                "visibility": True,
+            }
+        ],
     )
 
     server.call(
@@ -47,6 +61,7 @@ def test_lines_vertex_attribute(server: ServerMonitor, dataset_factory: Callable
         ],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "unique vertices",
@@ -78,13 +93,27 @@ def test_lines_vertex_color_map(server: ServerMonitor, dataset_factory: Callable
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only lines
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(14, 35)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(14, 35)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute, item, color map & range
@@ -95,6 +124,7 @@ def test_lines_vertex_color_map(server: ServerMonitor, dataset_factory: Callable
         ],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "unique vertices",
@@ -129,13 +159,27 @@ def test_lines_vertex_color_map_range_update(
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only lines
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(14, 35)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(14, 35)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute
@@ -146,6 +190,7 @@ def test_lines_vertex_color_map_range_update(
         ],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "unique vertices",
@@ -177,6 +222,7 @@ def test_lines_vertex_color_map_range_update(
         ],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "unique vertices",
@@ -211,13 +257,27 @@ def test_lines_vertex_color_map_red_shift(
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only lines
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(14, 35)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(14, 35)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute
@@ -228,6 +288,7 @@ def test_lines_vertex_color_map_red_shift(
         ],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "unique vertices",
@@ -259,6 +320,7 @@ def test_lines_vertex_color_map_red_shift(
         ],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "unique vertices",
@@ -293,13 +355,27 @@ def test_lines_vertex_color_map_rainbow(
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only lines
     server.call(
         VtkModelLinesView.model_lines_prefix
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(14, 35)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(14, 35)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Rainbow Desaturated Map
@@ -310,6 +386,7 @@ def test_lines_vertex_color_map_rainbow(
         ],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "unique vertices",
@@ -365,6 +442,7 @@ def test_lines_vertex_color_map_rainbow(
         ],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "unique vertices",

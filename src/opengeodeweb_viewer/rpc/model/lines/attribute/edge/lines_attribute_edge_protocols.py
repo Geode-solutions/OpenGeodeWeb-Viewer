@@ -22,5 +22,5 @@ class VtkModelLinesAttributeEdgeView(VtkModelView):
     def set_model_lines_edge_attribute(
         self, params: schemas.Attribute
     ) -> schemas.AttributeResponse:
-        self.display_attribute_on_cells(params.id, params.block_ids, params)
+        self.display_attribute_on_cells(params.scene_id, params.id, params.block_ids, params)
         return schemas.AttributeResponse()

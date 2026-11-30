@@ -107,6 +107,7 @@ def test_set_text_style_then_attribute(
         ],
         [
             {
+                "scene_id": "scene_1",
                 "id": points_mesh_id,
                 "name": "lambert2SG",
                 "item": 0,
@@ -611,6 +612,20 @@ def test_shrink(server: ServerMonitor, dataset_factory: Callable[..., str]) -> N
         ],
     )
     assert server.compare_image("viewer/shrink.jpeg")
+
+
+def test_shrink_reaches_every_scene(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    show_mesh(server, dataset_factory)
+    server.create_scene("scene_2")
+    scene_rpc(server, "add_to_scene", {"scene_id": "scene_2", "id": mesh_id})
+    server.call(
+        VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
+        [{"scene_id": "scene_1", "ids": [mesh_id], "shrink_factor": 0.8}],
+    )
+    # The filter is on the shared data: the other scene shows it too
+    assert server.compare_image("viewer/shrink.jpeg", "scene_2")
 
 
 def test_explode_mesh(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:

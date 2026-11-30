@@ -10,11 +10,14 @@ from vtkmodules.vtkRenderingCore import vtkCompositePolyDataMapper
 # Local application imports
 from opengeodeweb_viewer.basemap_compose import basemap_texture, textures
 from opengeodeweb_viewer.basemap_drape import (
+    BASEMAP_POLYGON_OFFSET_UNITS,
     DETAIL_DRAPE_POLYGON_OFFSET_UNITS,
+    DETAIL_POLYGON_OFFSET_UNITS,
     clipped_to_bounds,
     drape_actor,
     drape_polydata,
     shown_top_surfaces,
+    style_basemap,
 )
 
 if TYPE_CHECKING:
@@ -35,6 +38,15 @@ def compose(basemap: BasemapState, shape: tuple[int, ...]) -> None:
         basemap.full_texture
         if around is full
         else (None if around is None else basemap_texture(around))
+    )
+
+
+def style_basemap_object(basemap: BasemapState, scene_object: SceneObject) -> None:
+    """A basemap is drawn the same in every scene: its actor gets the basemap style."""
+    style_basemap(
+        scene_object.actor,
+        scene_object.mapper,
+        BASEMAP_POLYGON_OFFSET_UNITS if basemap.detail_of is None else DETAIL_POLYGON_OFFSET_UNITS,
     )
 
 

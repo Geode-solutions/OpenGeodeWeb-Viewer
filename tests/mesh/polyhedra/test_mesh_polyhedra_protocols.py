@@ -27,10 +27,12 @@ def test_register_mesh(server: ServerMonitor, dataset_factory: Callable[..., str
         viewer_elements_type="polyhedra",
     )
 
+    server.create_data_scene()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "polyhedron_attribute.vtu"}],
     )
+    server.add_to_scene(mesh_id)
     assert server.compare_image("mesh/polyhedra/register.jpeg")
 
 
@@ -42,6 +44,7 @@ def test_polyhedra_color(server: ServerMonitor, dataset_factory: Callable[..., s
         + VtkMeshPolyhedraView.mesh_polyhedra_schemas_dict["color"]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "color": {"red": 255, "green": 0, "blue": 0, "alpha": 1.0},
             }
@@ -56,7 +59,7 @@ def test_polyhedra_opacity(server: ServerMonitor, dataset_factory: Callable[...,
     server.call(
         VtkMeshPolyhedraView.mesh_polyhedra_prefix
         + VtkMeshPolyhedraView.mesh_polyhedra_schemas_dict["opacity"]["rpc"],
-        [{"id": mesh_id, "opacity": 0.5}],
+        [{"scene_id": "scene_1", "id": mesh_id, "opacity": 0.5}],
     )
     assert server.compare_image("mesh/polyhedra/opacity.jpeg")
 
@@ -67,7 +70,7 @@ def test_polyhedra_visibility(server: ServerMonitor, dataset_factory: Callable[.
     server.call(
         VtkMeshPolyhedraView.mesh_polyhedra_prefix
         + VtkMeshPolyhedraView.mesh_polyhedra_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": False}],
+        [{"scene_id": "scene_1", "id": mesh_id, "visibility": False}],
     )
     assert server.compare_image("mesh/polyhedra/visibility.jpeg")
 
@@ -82,6 +85,7 @@ def test_polyhedra_clipping_plane(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "ids": [mesh_id],
                 "planes": [
                     {

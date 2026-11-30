@@ -14,6 +14,7 @@ class Size(DataClassJsonMixin):
 
     block_ids: BlockIds
     id: DataId
+    scene_id: str
     size: PointSize
 
 

@@ -14,6 +14,7 @@ class Opacity(DataClassJsonMixin):
 
     id: DataId
     opacity: OpacityType
+    scene_id: str
 
 
 @dataclass

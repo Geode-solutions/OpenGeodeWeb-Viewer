@@ -13,6 +13,7 @@ class Size(DataClassJsonMixin):
         print_dataclass(self)
 
     id: DataId
+    scene_id: str
     size: PointSize
 
 

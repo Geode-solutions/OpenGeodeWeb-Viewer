@@ -26,5 +26,7 @@ class VtkModelSurfacesEdgesAttributeVertexView(VtkModelView):
     def set_model_surfaces_edges_vertex_attribute(
         self, params: schemas.Attribute
     ) -> schemas.AttributeResponse:
-        self.set_component_edges_attribute(params.id, "surfaces", params.block_ids, params)
+        self.set_component_edges_attribute(
+            params.scene_id, params.id, "surfaces", params.block_ids, params
+        )
         return schemas.AttributeResponse()

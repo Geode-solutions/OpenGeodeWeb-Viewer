@@ -24,5 +24,5 @@ class VtkMeshPolyhedraAttributeVertexView(VtkMeshView):
     def set_mesh_polyhedra_vertex_attribute(
         self, params: schemas.Attribute
     ) -> schemas.AttributeResponse:
-        self.display_attribute_on_vertices(params.id, params)
+        self.display_attribute_on_vertices(params.scene_id, params.id, params)
         return schemas.AttributeResponse()

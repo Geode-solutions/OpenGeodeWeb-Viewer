@@ -23,6 +23,7 @@ class Color(DataClassJsonMixin):
     block_ids: BlockIds
     color_mode: ColorMode
     id: DataId
+    scene_id: str
     collection_id: Optional[GeodeId] = None
     color: Optional[ColorRGBA] = None
 

@@ -196,24 +196,27 @@ class VtkViewerView(VtkObjectView):
     @typed_rpc(viewer_prefix, schemas.update_data_route)
     def update_data(self, params: schemas.UpdateData) -> schemas.UpdateDataResponse:
         data = self.get_vtk_pipeline(params.id)
+        # Validates the scene: the new data reaches every scene showing it
+        self.get_scene_object(params.scene_id, params.id)
         reader = data.reader
         reader.Update()
-        mapper = self.get_scene_object(params.scene_id, params.id).mapper
-        tag: Any = reference(0)
         output = reader.GetOutputDataObject(0)
         if not isinstance(output, vtkDataSet):
             msg = "Output is not a vtkDataSet"
             raise TypeError(msg)
-
-        scalars = vtkAbstractMapper.GetAbstractScalars(
-            output,
-            mapper.GetScalarMode(),
-            mapper.GetArrayAccessMode(),
-            mapper.GetArrayId(),
-            mapper.GetArrayName(),
-            tag,
-        )
-        mapper.SetScalarRange(scalars.GetRange())
+        for scene_object in self.scene_objects_of(data):
+            mapper = scene_object.mapper
+            tag: Any = reference(0)
+            scalars = vtkAbstractMapper.GetAbstractScalars(
+                output,
+                mapper.GetScalarMode(),
+                mapper.GetArrayAccessMode(),
+                mapper.GetArrayId(),
+                mapper.GetArrayName(),
+                tag,
+            )
+            if scalars is not None:
+                mapper.SetScalarRange(scalars.GetRange())
         return schemas.UpdateDataResponse()
 
     @typed_rpc(viewer_prefix, schemas.get_point_position_route)

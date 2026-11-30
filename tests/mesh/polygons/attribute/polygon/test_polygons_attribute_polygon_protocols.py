@@ -31,10 +31,12 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
         viewer_elements_type="polygons",
     )
 
+    server.create_data_scene()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "triangulated_surface2d.vtp"}],
     )
+    server.add_to_scene(mesh_id)
 
 
 def test_polygons_polygon_color_map(
@@ -51,6 +53,7 @@ def test_polygons_polygon_color_map(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "name": "triangle_vertices",
                 "item": 0,
@@ -88,6 +91,7 @@ def test_polygons_polygon_color_map_range_update(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "name": "triangle_vertices",
                 "item": 0,
@@ -118,6 +122,7 @@ def test_polygons_polygon_color_map_range_update(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "name": "triangle_vertices",
                 "item": 0,
@@ -155,6 +160,7 @@ def test_polygons_polygon_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "name": "triangle_vertices",
                 "item": 0,
@@ -185,6 +191,7 @@ def test_polygons_polygon_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "name": "triangle_vertices",
                 "item": 0,
@@ -222,6 +229,7 @@ def test_polygons_polygon_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "name": "triangle_vertices",
                 "item": 0,
@@ -276,6 +284,7 @@ def test_polygons_polygon_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "name": "triangle_vertices",
                 "item": 0,
@@ -336,6 +345,7 @@ def test_polygons_polygon_attribute_item(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": mesh_id,
                 "name": "triangle_vertices",
                 "item": 1,

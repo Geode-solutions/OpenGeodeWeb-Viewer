@@ -4,7 +4,7 @@ import logging
 import math
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, cast, override
 
 import vtkmodules.vtkRenderingOpenGL2  # noqa: F401 registers the OpenGL render window backend
 
@@ -122,7 +122,8 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         super().__init__()
         self.DATA_FOLDER_PATH = os.getenv("DATA_FOLDER_PATH", ".")
 
-    def getView(self, view_id: str) -> vtkRenderWindow:  # noqa: N802 VTK override
+    @override
+    def getView(self, view_id: str) -> vtkRenderWindow:
         for scene in self.get_scenes().values():
             if scene.view_id == str(view_id):
                 return scene.render_window
@@ -604,13 +605,8 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         visible_bars: list[tuple[vtkScalarBarActor, str, str, VtkPipeline]] = []
         scalar_bar = scene_object.scalar_bar
         if scalar_bar.GetVisibility() and scalar_bar.GetLookupTable() is not None:
-            dataset = pipeline.filter.GetOutputDataObject(0)
-            scalars = (
-                dataset.GetPointData().GetScalars() or dataset.GetCellData().GetScalars()
-                if isinstance(dataset, vtkDataSet)
-                else None
-            )
-            attr_name = scalars.GetName() if scalars else "Attribute"
+            # The mapper of the scene colours by name: the shared data has no active scalars
+            attr_name = scene_object.mapper.GetArrayName() or "Attribute"
             visible_bars.append((scalar_bar, attr_name, data_id, pipeline))
 
         points_bar = scene_object.points_scalar_bar

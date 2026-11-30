@@ -19,10 +19,12 @@ def test_reset_project_after_import(
     # Mock
     pre_id = "00000000000000000000000123456789"
     dataset_factory(data_id=pre_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
+    server.create_data_scene()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": pre_id, "name": "hat.vtp"}],
     )
+    server.add_to_scene(pre_id)
     assert server.compare_image("mesh/register.jpeg") is True
 
     # Import
@@ -40,38 +42,42 @@ def test_reset_project_after_import(
         VtkUtilsView.utils_prefix + VtkUtilsView.utils_schemas_dict["import_project"]["rpc"]
     )
 
-    server.call(
-        VtkViewerView.viewer_prefix
-        + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"]
-    )
+    # The import disposed of the scenes: the client creates them again
+    server.create_scene()
     assert server.compare_image("viewer/reset_visualization.jpeg") is True
 
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": post_id, "name": "hat.vtp"}],
     )
+    server.add_to_scene(post_id)
     assert server.compare_image("viewer/import_project.jpeg") is True
 
 
 def test_scene_style_after_import(server: ServerMonitor) -> None:
-    server.call(
-        VtkViewerView.viewer_prefix
-        + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"]
-    )
+    server.create_scene()
     server.call(
         VtkUtilsView.utils_prefix + VtkUtilsView.utils_schemas_dict["import_project"]["rpc"]
     )
     server.get_result(
         VtkUtilsView.utils_prefix + VtkUtilsView.utils_schemas_dict["import_project"]["rpc"]
     )
+    server.create_scene()
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_text_style"]["rpc"],
-        [{"color": {"red": 255, "green": 0, "blue": 0}, "font_family": "arial", "opacity": 1.0}],
+        [
+            {
+                "scene_id": "scene_1",
+                "color": {"red": 255, "green": 0, "blue": 0},
+                "font_family": "arial",
+                "opacity": 1.0,
+            }
+        ],
     )
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_orientation_widget"]["rpc"],
-        [{"marker": "compass"}],
+        [{"scene_id": "scene_1", "marker": "compass"}],
     )
     assert server.compare_image("viewer/orientation_widget_compass.jpeg") is True
 

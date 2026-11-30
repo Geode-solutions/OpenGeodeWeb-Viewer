@@ -60,10 +60,12 @@ def register_model_cube_with_polygon_attribute(
 ) -> None:
     dataset_factory(data_id=model_id, viewable_file="cube.vtm")
     add_polygon_attribute_to_cube(model_id)
+    server.create_data_scene()
     server.call(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
         [{"id": model_id, "name": "cube.vtm"}],
     )
+    server.add_to_scene(model_id)
     assert server.compare_image("model/cube_register.jpeg")
 
 
@@ -77,13 +79,27 @@ def test_surfaces_polygon_attribute(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     server.call(
@@ -93,6 +109,7 @@ def test_surfaces_polygon_attribute(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "triangle_vertices",
@@ -126,13 +143,27 @@ def test_surfaces_polygon_color_map(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active polygon attribute, item, color map & range
@@ -143,6 +174,7 @@ def test_surfaces_polygon_color_map(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "triangle_vertices",
@@ -177,13 +209,27 @@ def test_surfaces_polygon_color_map_range_update(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active polygon attribute
@@ -194,6 +240,7 @@ def test_surfaces_polygon_color_map_range_update(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "triangle_vertices",
@@ -225,6 +272,7 @@ def test_surfaces_polygon_color_map_range_update(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "triangle_vertices",
@@ -259,13 +307,27 @@ def test_surfaces_polygon_color_map_red_shift(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active polygon attribute
@@ -276,6 +338,7 @@ def test_surfaces_polygon_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "triangle_vertices",
@@ -307,6 +370,7 @@ def test_surfaces_polygon_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "triangle_vertices",
@@ -341,13 +405,27 @@ def test_surfaces_polygon_color_map_rainbow(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Rainbow Desaturated Map
@@ -358,6 +436,7 @@ def test_surfaces_polygon_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "triangle_vertices",
@@ -413,6 +492,7 @@ def test_surfaces_polygon_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "triangle_vertices",

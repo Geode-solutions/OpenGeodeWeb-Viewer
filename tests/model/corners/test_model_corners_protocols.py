@@ -30,6 +30,7 @@ def test_corners_points_visibility(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -43,6 +44,7 @@ def test_corners_points_visibility(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "visibility": True,
@@ -61,6 +63,7 @@ def test_corners_points_color(server: ServerMonitor, dataset_factory: Callable[.
         + VtkModelCornersView.model_corners_schemas_dict["color"]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "color_mode": "constant",
@@ -80,6 +83,13 @@ def test_corners_points_random_color(
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["color"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 13)), "color_mode": "random"}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 13)),
+                "color_mode": "random",
+            }
+        ],
     )
     assert server.compare_image("model/corners/random_color.jpeg")

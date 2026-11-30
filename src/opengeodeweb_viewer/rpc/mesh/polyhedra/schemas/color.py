@@ -14,6 +14,7 @@ class Color(DataClassJsonMixin):
 
     color: ColorRGBA
     id: DataId
+    scene_id: str
 
 
 @dataclass

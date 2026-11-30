@@ -14,6 +14,7 @@ class Visibility(DataClassJsonMixin):
 
     block_ids: BlockIds
     id: DataId
+    scene_id: str
     visibility: VisibilityType
 
 

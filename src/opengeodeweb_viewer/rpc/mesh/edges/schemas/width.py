@@ -13,6 +13,7 @@ class Width(DataClassJsonMixin):
         print_dataclass(self)
 
     id: DataId
+    scene_id: str
     width: EdgeWidth
 
 

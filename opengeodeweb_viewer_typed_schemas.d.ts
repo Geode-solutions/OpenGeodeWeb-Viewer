@@ -2,1239 +2,1223 @@
 import type json from "./opengeodeweb_viewer_schemas.json";
 
 import type { DataId, GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum, BlockIds, ColorMapPoints, ColorRGB, ColorRGBA, EdgeWidth, Filename, Opacity, Point3D, PointSize, ViewerId, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import type {
+  AttributeItem,
+  AttributeName,
+  AttributeRangeMaximum,
+  AttributeRangeMinimum,
+  BlockIds,
+  ColorMapPoints,
+  ColorRGB,
+  ColorRGBA,
+  EdgeWidth,
+  Filename,
+  Opacity,
+  Point3D,
+  PointSize,
+  ViewerId,
+  Visibility,
+} from "@geode/opengeodeweb-viewer/schema_types";
 
 export interface GenericRegisterParams {
-    id:   DataId;
-    name: string;
+  id: DataId;
+  name: string;
 }
 
-export interface GenericRegisterResponse {
-}
+export interface GenericRegisterResponse {}
 
 export interface GenericDeregisterParams {
-    id: DataId;
+  id: DataId;
 }
 
-export interface GenericDeregisterResponse {
-}
+export interface GenericDeregisterResponse {}
 
 export interface ImageVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ImageVisibilityResponse {
-}
+export interface ImageVisibilityResponse {}
 
 export interface ImageRegisterParams {
-    id:   DataId;
-    name: string;
+  id: DataId;
+  name: string;
 }
 
-export interface ImageRegisterResponse {
-}
+export interface ImageRegisterResponse {}
 
 export interface ImageOpacityParams {
-    id:      DataId;
-    opacity: Opacity;
+  id: DataId;
+  opacity: Opacity;
+  scene_id: string;
 }
 
-export interface ImageOpacityResponse {
-}
+export interface ImageOpacityResponse {}
 
 export interface ImageDeregisterParams {
-    id: DataId;
+  id: DataId;
 }
 
-export interface ImageDeregisterResponse {
-}
+export interface ImageDeregisterResponse {}
 
 export interface MeshCellsAttributeCellAttributeParams {
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
 /**
  * Flat array of [value, r, g, b, ...]
  */
-export interface MeshCellsAttributeCellAttributeResponse {
-}
+export interface MeshCellsAttributeCellAttributeResponse {}
 
 export interface MeshCellsAttributeVertexAttributeParams {
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface MeshCellsAttributeVertexAttributeResponse {
-}
+export interface MeshCellsAttributeVertexAttributeResponse {}
 
 export interface MeshCellsVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface MeshCellsVisibilityResponse {
-}
+export interface MeshCellsVisibilityResponse {}
 
 export interface MeshCellsOpacityParams {
-    id:      DataId;
-    opacity: Opacity;
+  id: DataId;
+  opacity: Opacity;
+  scene_id: string;
 }
 
-export interface MeshCellsOpacityResponse {
-}
+export interface MeshCellsOpacityResponse {}
 
 export interface MeshCellsColorParams {
-    color: ColorRGBA;
-    id:    DataId;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface MeshCellsColorResponse {
-}
+export interface MeshCellsColorResponse {}
 
 export interface MeshEdgesAttributeEdgeAttributeParams {
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface MeshEdgesAttributeEdgeAttributeResponse {
-}
+export interface MeshEdgesAttributeEdgeAttributeResponse {}
 
 export interface MeshEdgesAttributeVertexAttributeParams {
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface MeshEdgesAttributeVertexAttributeResponse {
-}
+export interface MeshEdgesAttributeVertexAttributeResponse {}
 
 export interface MeshEdgesWidthParams {
-    id:    DataId;
-    width: EdgeWidth;
+  id: DataId;
+  scene_id: string;
+  width: EdgeWidth;
 }
 
-export interface MeshEdgesWidthResponse {
-}
+export interface MeshEdgesWidthResponse {}
 
 export interface MeshEdgesVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface MeshEdgesVisibilityResponse {
-}
+export interface MeshEdgesVisibilityResponse {}
 
 export interface MeshEdgesOpacityParams {
-    id:      DataId;
-    opacity: Opacity;
+  id: DataId;
+  opacity: Opacity;
+  scene_id: string;
 }
 
-export interface MeshEdgesOpacityResponse {
-}
+export interface MeshEdgesOpacityResponse {}
 
 export interface MeshEdgesColorParams {
-    color: ColorRGBA;
-    id:    DataId;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface MeshEdgesColorResponse {
-}
+export interface MeshEdgesColorResponse {}
 
 export interface MeshPointsAttributeVertexAttributeParams {
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface MeshPointsAttributeVertexAttributeResponse {
-}
+export interface MeshPointsAttributeVertexAttributeResponse {}
 
 export interface MeshPointsVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
 export interface MeshPointsVisibilityResponse {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  visibility: Visibility;
 }
 
 export interface MeshPointsSizeParams {
-    id:   DataId;
-    size: PointSize;
+  id: DataId;
+  scene_id: string;
+  size: PointSize;
 }
 
-export interface MeshPointsSizeResponse {
-}
+export interface MeshPointsSizeResponse {}
 
 export interface MeshPointsOpacityParams {
-    id:      DataId;
-    opacity: Opacity;
+  id: DataId;
+  opacity: Opacity;
+  scene_id: string;
 }
 
-export interface MeshPointsOpacityResponse {
-}
+export interface MeshPointsOpacityResponse {}
 
 export interface MeshPointsColorParams {
-    color: ColorRGBA;
-    id:    DataId;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface MeshPointsColorResponse {
-}
+export interface MeshPointsColorResponse {}
 
 export interface MeshPolygonsAttributePolygonAttributeParams {
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface MeshPolygonsAttributePolygonAttributeResponse {
-}
+export interface MeshPolygonsAttributePolygonAttributeResponse {}
 
 export interface MeshPolygonsAttributeVertexAttributeParams {
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface MeshPolygonsAttributeVertexAttributeResponse {
-}
+export interface MeshPolygonsAttributeVertexAttributeResponse {}
 
 export interface MeshPolygonsVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface MeshPolygonsVisibilityResponse {
-}
+export interface MeshPolygonsVisibilityResponse {}
 
 export interface MeshPolygonsOpacityParams {
-    id:      DataId;
-    opacity: Opacity;
+  id: DataId;
+  opacity: Opacity;
+  scene_id: string;
 }
 
-export interface MeshPolygonsOpacityResponse {
-}
+export interface MeshPolygonsOpacityResponse {}
 
 export interface MeshPolygonsColorParams {
-    color: ColorRGBA;
-    id:    DataId;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface MeshPolygonsColorResponse {
-}
+export interface MeshPolygonsColorResponse {}
 
 export interface MeshPolyhedraAttributePolyhedronAttributeParams {
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface MeshPolyhedraAttributePolyhedronAttributeResponse {
-}
+export interface MeshPolyhedraAttributePolyhedronAttributeResponse {}
 
 export interface MeshPolyhedraAttributeVertexAttributeParams {
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface MeshPolyhedraAttributeVertexAttributeResponse {
-}
+export interface MeshPolyhedraAttributeVertexAttributeResponse {}
 
 export interface MeshPolyhedraVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface MeshPolyhedraVisibilityResponse {
-}
+export interface MeshPolyhedraVisibilityResponse {}
 
 export interface MeshPolyhedraOpacityParams {
-    id:      DataId;
-    opacity: Opacity;
+  id: DataId;
+  opacity: Opacity;
+  scene_id: string;
 }
 
-export interface MeshPolyhedraOpacityResponse {
-}
+export interface MeshPolyhedraOpacityResponse {}
 
 export interface MeshPolyhedraColorParams {
-    color: ColorRGBA;
-    id:    DataId;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface MeshPolyhedraColorResponse {
-}
+export interface MeshPolyhedraColorResponse {}
 
 export interface MeshVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface MeshVisibilityResponse {
-}
+export interface MeshVisibilityResponse {}
 
 export interface MeshRegisterParams {
-    id:   DataId;
-    name: string;
+  id: DataId;
+  name: string;
 }
 
-export interface MeshRegisterResponse {
-}
+export interface MeshRegisterResponse {}
 
 export interface MeshHighlightParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface MeshHighlightResponse {
-}
+export interface MeshHighlightResponse {}
 
 export interface MeshDeregisterParams {
-    id: DataId;
+  id: DataId;
 }
 
-export interface MeshDeregisterResponse {
-}
+export interface MeshDeregisterResponse {}
 
 export interface MeshColorParams {
-    color: ColorRGBA;
-    id:    DataId;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface MeshColorResponse {
-}
+export interface MeshColorResponse {}
 
 export interface MeshBasemapLayersParams {
-    id:     DataId;
-    layers: Layer[];
+  id: DataId;
+  layers: Layer[];
 }
 
 export interface Layer {
-    crop:    boolean;
-    map:     string;
-    opacity: Opacity;
-    visible: boolean;
+  crop: boolean;
+  map: string;
+  opacity: Opacity;
+  visible: boolean;
 }
 
-export interface MeshBasemapLayersResponse {
-}
+export interface MeshBasemapLayersResponse {}
 
 export interface MeshBasemapDrapeParams {
-    data_ids: string[];
-    id:       DataId;
+  data_ids: string[];
+  id: DataId;
 }
 
-export interface MeshBasemapDrapeResponse {
-}
+export interface MeshBasemapDrapeResponse {}
 
 export interface MeshApplyTexturesParams {
-    id:       DataId;
-    textures: MeshApplyTexturesParamsTexture[];
+  id: DataId;
+  scene_id: string;
+  textures: MeshApplyTexturesParamsTexture[];
 }
 
 export interface MeshApplyTexturesParamsTexture {
-    id:           DataId;
-    texture_name: string;
+  id: DataId;
+  texture_name: string;
 }
 
-export interface MeshApplyTexturesResponse {
-}
+export interface MeshApplyTexturesResponse {}
 
 export interface MeshApplyBasemapParams {
-    columns:    number;
-    detail_of?: string;
-    id:         DataId;
-    layers:     MapState[];
-    maps:       Map[];
-    rows:       number;
+  columns: number;
+  detail_of?: string;
+  id: DataId;
+  layers: MapState[];
+  maps: Map[];
+  rows: number;
 }
 
 export interface MapState {
-    crop:    boolean;
-    map:     string;
-    opacity: Opacity;
-    visible: boolean;
+  crop: boolean;
+  map: string;
+  opacity: Opacity;
+  visible: boolean;
 }
 
 export interface Map {
-    map:     string;
-    sources: string[];
+  map: string;
+  sources: string[];
 }
 
-export interface MeshApplyBasemapResponse {
-}
+export interface MeshApplyBasemapResponse {}
 
 export interface ModelBlocksAttributePolyhedronAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelBlocksAttributePolyhedronAttributeResponse {
-}
+export interface ModelBlocksAttributePolyhedronAttributeResponse {}
 
 export interface ModelBlocksAttributeVertexAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelBlocksAttributeVertexAttributeResponse {
-}
+export interface ModelBlocksAttributeVertexAttributeResponse {}
 
 export interface ModelBlocksEdgesAttributeVertexAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelBlocksEdgesAttributeVertexAttributeResponse {
-}
+export interface ModelBlocksEdgesAttributeVertexAttributeResponse {}
 
 export interface ModelBlocksEdgesWidthParams {
-    block_ids: BlockIds;
-    id:        DataId;
-    width:     EdgeWidth;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  width: EdgeWidth;
 }
 
-export interface ModelBlocksEdgesWidthResponse {
-}
+export interface ModelBlocksEdgesWidthResponse {}
 
 export interface ModelBlocksEdgesVisibilityParams {
-    block_ids:  BlockIds;
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelBlocksEdgesVisibilityResponse {
-}
+export interface ModelBlocksEdgesVisibilityResponse {}
 
 export interface ModelBlocksEdgesColorParams {
-    block_ids: BlockIds;
-    color:     ColorRGBA;
-    id:        DataId;
+  block_ids: BlockIds;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface ModelBlocksEdgesColorResponse {
-}
+export interface ModelBlocksEdgesColorResponse {}
 
 export interface ModelBlocksPointsAttributeVertexAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelBlocksPointsAttributeVertexAttributeResponse {
-}
+export interface ModelBlocksPointsAttributeVertexAttributeResponse {}
 
 export interface ModelBlocksPointsVisibilityParams {
-    block_ids:  BlockIds;
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelBlocksPointsVisibilityResponse {
-}
+export interface ModelBlocksPointsVisibilityResponse {}
 
 export interface ModelBlocksPointsSizeParams {
-    block_ids: BlockIds;
-    id:        DataId;
-    size:      PointSize;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  size: PointSize;
 }
 
-export interface ModelBlocksPointsSizeResponse {
-}
+export interface ModelBlocksPointsSizeResponse {}
 
 export interface ModelBlocksPointsColorParams {
-    block_ids: BlockIds;
-    color:     ColorRGBA;
-    id:        DataId;
+  block_ids: BlockIds;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface ModelBlocksPointsColorResponse {
-}
+export interface ModelBlocksPointsColorResponse {}
 
 export interface ModelBlocksVisibilityParams {
-    block_ids:  BlockIds;
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelBlocksVisibilityResponse {
-}
+export interface ModelBlocksVisibilityResponse {}
 
 export interface ModelBlocksColorParams {
-    block_ids:      BlockIds;
-    collection_id?: GeodeId;
-    color?:         ColorRGBA;
-    color_mode:     ColorMode;
-    id:             DataId;
+  block_ids: BlockIds;
+  collection_id?: GeodeId;
+  color?: ColorRGBA;
+  color_mode: ColorMode;
+  id: DataId;
+  scene_id: string;
 }
 
 export type ColorMode = "constant" | "random";
 
 export interface ModelBlocksColorResponse {
-    colors: ModelBlocksColorResponseColor[];
+  colors: ModelBlocksColorResponseColor[];
 }
 
 export interface ModelBlocksColorResponseColor {
-    color:     ColorRGBA;
-    geode_id:  GeodeId;
-    viewer_id: ViewerId;
+  color: ColorRGBA;
+  geode_id: GeodeId;
+  viewer_id: ViewerId;
 }
 
 export interface ModelCornersAttributeVertexAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelCornersAttributeVertexAttributeResponse {
-}
+export interface ModelCornersAttributeVertexAttributeResponse {}
 
 export interface ModelCornersVisibilityParams {
-    block_ids:  BlockIds;
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelCornersVisibilityResponse {
-}
+export interface ModelCornersVisibilityResponse {}
 
 export interface ModelCornersColorParams {
-    block_ids:      BlockIds;
-    collection_id?: GeodeId;
-    color?:         ColorRGBA;
-    color_mode:     ColorMode;
-    id:             DataId;
+  block_ids: BlockIds;
+  collection_id?: GeodeId;
+  color?: ColorRGBA;
+  color_mode: ColorMode;
+  id: DataId;
+  scene_id: string;
 }
 
 export interface ModelCornersColorResponse {
-    colors: ModelCornersColorResponseColor[];
+  colors: ModelCornersColorResponseColor[];
 }
 
 export interface ModelCornersColorResponseColor {
-    color:     ColorRGBA;
-    geode_id:  GeodeId;
-    viewer_id: ViewerId;
+  color: ColorRGBA;
+  geode_id: GeodeId;
+  viewer_id: ViewerId;
 }
 
 export interface ModelEdgesWidthParams {
-    id:    DataId;
-    width: EdgeWidth;
+  id: DataId;
+  scene_id: string;
+  width: EdgeWidth;
 }
 
-export interface ModelEdgesWidthResponse {
-}
+export interface ModelEdgesWidthResponse {}
 
 export interface ModelEdgesVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelEdgesVisibilityResponse {
-}
+export interface ModelEdgesVisibilityResponse {}
 
 export interface ModelLinesAttributeEdgeAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelLinesAttributeEdgeAttributeResponse {
-}
+export interface ModelLinesAttributeEdgeAttributeResponse {}
 
 export interface ModelLinesAttributeVertexAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelLinesAttributeVertexAttributeResponse {
-}
+export interface ModelLinesAttributeVertexAttributeResponse {}
 
 export interface ModelLinesPointsAttributeVertexAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelLinesPointsAttributeVertexAttributeResponse {
-}
+export interface ModelLinesPointsAttributeVertexAttributeResponse {}
 
 export interface ModelLinesPointsVisibilityParams {
-    block_ids:  BlockIds;
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelLinesPointsVisibilityResponse {
-}
+export interface ModelLinesPointsVisibilityResponse {}
 
 export interface ModelLinesPointsSizeParams {
-    block_ids: BlockIds;
-    id:        DataId;
-    size:      PointSize;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  size: PointSize;
 }
 
-export interface ModelLinesPointsSizeResponse {
-}
+export interface ModelLinesPointsSizeResponse {}
 
 export interface ModelLinesPointsColorParams {
-    block_ids: BlockIds;
-    color:     ColorRGBA;
-    id:        DataId;
+  block_ids: BlockIds;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface ModelLinesPointsColorResponse {
-}
+export interface ModelLinesPointsColorResponse {}
 
 export interface ModelLinesVisibilityParams {
-    block_ids:  BlockIds;
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelLinesVisibilityResponse {
-}
+export interface ModelLinesVisibilityResponse {}
 
 export interface ModelLinesColorParams {
-    block_ids:      BlockIds;
-    collection_id?: GeodeId;
-    color?:         ColorRGBA;
-    color_mode:     ColorMode;
-    id:             DataId;
+  block_ids: BlockIds;
+  collection_id?: GeodeId;
+  color?: ColorRGBA;
+  color_mode: ColorMode;
+  id: DataId;
+  scene_id: string;
 }
 
 export interface ModelLinesColorResponse {
-    colors: ModelLinesColorResponseColor[];
+  colors: ModelLinesColorResponseColor[];
 }
 
 export interface ModelLinesColorResponseColor {
-    color:     ColorRGBA;
-    geode_id:  GeodeId;
-    viewer_id: ViewerId;
+  color: ColorRGBA;
+  geode_id: GeodeId;
+  viewer_id: ViewerId;
 }
 
 export interface ModelPointsVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelPointsVisibilityResponse {
-}
+export interface ModelPointsVisibilityResponse {}
 
 export interface ModelPointsSizeParams {
-    id:   DataId;
-    size: PointSize;
+  id: DataId;
+  scene_id: string;
+  size: PointSize;
 }
 
-export interface ModelPointsSizeResponse {
-}
+export interface ModelPointsSizeResponse {}
 
 export interface ModelVisibilityParams {
-    id:         DataId;
-    visibility: Visibility;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelVisibilityResponse {
-}
+export interface ModelVisibilityResponse {}
 
 export interface ModelRegisterParams {
-    id:   DataId;
-    name: string;
+  id: DataId;
+  name: string;
 }
 
-export interface ModelRegisterResponse {
-}
+export interface ModelRegisterResponse {}
 
 export interface ModelHighlightParams {
-    block_ids:  ViewerId[];
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: ViewerId[];
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelHighlightResponse {
-}
+export interface ModelHighlightResponse {}
 
 export interface ModelGetBlocksBoundsParams {
-    block_ids: ViewerId[];
-    id:        DataId;
+  block_ids: ViewerId[];
+  id: DataId;
 }
 
 export interface ModelGetBlocksBoundsResponse {
-    bounds: number[];
+  bounds: number[];
 }
 
 export interface ModelDeregisterParams {
-    id: DataId;
+  id: DataId;
 }
 
-export interface ModelDeregisterResponse {
-}
+export interface ModelDeregisterResponse {}
 
 export interface ModelSurfacesAttributePolygonAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelSurfacesAttributePolygonAttributeResponse {
-}
+export interface ModelSurfacesAttributePolygonAttributeResponse {}
 
 export interface ModelSurfacesAttributeVertexAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelSurfacesAttributeVertexAttributeResponse {
-}
+export interface ModelSurfacesAttributeVertexAttributeResponse {}
 
 export interface ModelSurfacesEdgesAttributeVertexAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelSurfacesEdgesAttributeVertexAttributeResponse {
-}
+export interface ModelSurfacesEdgesAttributeVertexAttributeResponse {}
 
 export interface ModelSurfacesEdgesWidthParams {
-    block_ids: BlockIds;
-    id:        DataId;
-    width:     EdgeWidth;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  width: EdgeWidth;
 }
 
-export interface ModelSurfacesEdgesWidthResponse {
-}
+export interface ModelSurfacesEdgesWidthResponse {}
 
 export interface ModelSurfacesEdgesVisibilityParams {
-    block_ids:  BlockIds;
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelSurfacesEdgesVisibilityResponse {
-}
+export interface ModelSurfacesEdgesVisibilityResponse {}
 
 export interface ModelSurfacesEdgesColorParams {
-    block_ids: BlockIds;
-    color:     ColorRGBA;
-    id:        DataId;
+  block_ids: BlockIds;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface ModelSurfacesEdgesColorResponse {
-}
+export interface ModelSurfacesEdgesColorResponse {}
 
 export interface ModelSurfacesPointsAttributeVertexAttributeParams {
-    block_ids:      BlockIds;
-    id:             DataId;
-    item:           AttributeItem;
-    maximum:        AttributeRangeMaximum;
-    minimum:        AttributeRangeMinimum;
-    name:           AttributeName;
-    no_data_color?: ColorRGBA;
-    points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  block_ids: BlockIds;
+  id: DataId;
+  item: AttributeItem;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: AttributeName;
+  no_data_color?: ColorRGBA;
+  points: ColorMapPoints; // Flat array of [value, r, g, b, ...]
+  scene_id: string;
 }
 
-export interface ModelSurfacesPointsAttributeVertexAttributeResponse {
-}
+export interface ModelSurfacesPointsAttributeVertexAttributeResponse {}
 
 export interface ModelSurfacesPointsVisibilityParams {
-    block_ids:  BlockIds;
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelSurfacesPointsVisibilityResponse {
-}
+export interface ModelSurfacesPointsVisibilityResponse {}
 
 export interface ModelSurfacesPointsSizeParams {
-    block_ids: BlockIds;
-    id:        DataId;
-    size:      PointSize;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  size: PointSize;
 }
 
-export interface ModelSurfacesPointsSizeResponse {
-}
+export interface ModelSurfacesPointsSizeResponse {}
 
 export interface ModelSurfacesPointsColorParams {
-    block_ids: BlockIds;
-    color:     ColorRGBA;
-    id:        DataId;
+  block_ids: BlockIds;
+  color: ColorRGBA;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface ModelSurfacesPointsColorResponse {
-}
+export interface ModelSurfacesPointsColorResponse {}
 
 export interface ModelSurfacesVisibilityParams {
-    block_ids:  BlockIds;
-    id:         DataId;
-    visibility: Visibility;
+  block_ids: BlockIds;
+  id: DataId;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ModelSurfacesVisibilityResponse {
-}
+export interface ModelSurfacesVisibilityResponse {}
 
 export interface ModelSurfacesColorParams {
-    block_ids:      BlockIds;
-    collection_id?: GeodeId;
-    color?:         ColorRGBA;
-    color_mode:     ColorMode;
-    id:             DataId;
+  block_ids: BlockIds;
+  collection_id?: GeodeId;
+  color?: ColorRGBA;
+  color_mode: ColorMode;
+  id: DataId;
+  scene_id: string;
 }
 
 export interface ModelSurfacesColorResponse {
-    colors: ModelSurfacesColorResponseColor[];
+  colors: ModelSurfacesColorResponseColor[];
 }
 
 export interface ModelSurfacesColorResponseColor {
-    color:     ColorRGBA;
-    geode_id:  GeodeId;
-    viewer_id: ViewerId;
+  color: ColorRGBA;
+  geode_id: GeodeId;
+  viewer_id: ViewerId;
 }
 
 export interface ModelSurfacesApplyTexturesParams {
-    id:       DataId;
-    textures: ModelSurfacesApplyTexturesParamsTexture[];
+  id: DataId;
+  scene_id: string;
+  textures: ModelSurfacesApplyTexturesParamsTexture[];
 }
 
 export interface ModelSurfacesApplyTexturesParamsTexture {
-    texture_file_name: string;
-    texture_name:      string;
+  texture_file_name: string;
+  texture_name: string;
 }
 
-export interface ModelSurfacesApplyTexturesResponse {
-}
+export interface ModelSurfacesApplyTexturesResponse {}
 
-export interface RenderingWarningsParams {
-}
+export interface RenderingWarningsParams {}
 
 export interface RenderingWarningsResponse {
-    warnings: string[];
+  warnings: string[];
 }
 
-export interface ReleaseDatabaseParams {
-}
+export interface ReleaseDatabaseParams {}
 
-export interface ReleaseDatabaseResponse {
-}
+export interface ReleaseDatabaseResponse {}
 
-export interface KillParams {
-}
+export interface KillParams {}
 
-export interface KillResponse {
-}
+export interface KillResponse {}
 
-export interface ImportProjectParams {
-}
+export interface ImportProjectParams {}
 
-export interface ImportProjectResponse {
-}
+export interface ImportProjectResponse {}
 
 export interface ViewerUpdateDataParams {
-    id:       DataId;
-    scene_id: string;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface ViewerUpdateDataResponse {
-}
+export interface ViewerUpdateDataResponse {}
 
 export interface ViewerUpdateCameraParams {
-    camera_options: CameraOptions;
-    scene_id:       string;
-    [property: string]: any;
+  camera_options: CameraOptions;
+  scene_id: string;
+  [property: string]: any;
 }
 
 export interface CameraOptions {
-    clipping_range: number[];
-    focal_point:    number[];
-    position:       number[];
-    view_angle:     number;
-    view_up:        number[];
-    [property: string]: any;
+  clipping_range: number[];
+  focal_point: number[];
+  position: number[];
+  view_angle: number;
+  view_up: number[];
+  [property: string]: any;
 }
 
-export interface ViewerUpdateCameraResponse {
-}
+export interface ViewerUpdateCameraResponse {}
 
 export interface ViewerThresholdParams {
-    attributes: AttributeElement[];
-    ids:        DataId[];
-    scene_id:   string;
+  attributes: AttributeElement[];
+  ids: DataId[];
+  scene_id: string;
 }
 
 export interface AttributeElement {
-    item:     AttributeItem;
-    location: Location;
-    maximum:  AttributeRangeMaximum;
-    minimum:  AttributeRangeMinimum;
-    name:     string;
+  item: AttributeItem;
+  location: Location;
+  maximum: AttributeRangeMaximum;
+  minimum: AttributeRangeMinimum;
+  name: string;
 }
 
 export type Location = "point" | "cell";
 
-export interface ViewerThresholdResponse {
-}
+export interface ViewerThresholdResponse {}
 
 export interface ViewerTakeScreenshotParams {
-    filename:           Filename;
-    height?:            number;
-    include_background: boolean;
-    output_extension:   OutputExtension;
-    scene_id:           string;
-    width?:             number;
+  filename: Filename;
+  height?: number;
+  include_background: boolean;
+  output_extension: OutputExtension;
+  scene_id: string;
+  width?: number;
 }
 
 export type OutputExtension = "png" | "jpg";
 
 export interface ViewerTakeScreenshotResponse {
-    blob: any; // Image file content, sent as binary
+  blob: any; // Image file content, sent as binary
 }
 
 export interface ViewerSliceParams {
-    ids:      DataId[];
-    scene_id: string;
-    slices:   Slice[];
+  ids: DataId[];
+  scene_id: string;
+  slices: Slice[];
 }
 
 export interface Slice {
-    axis:  number;
-    index: number;
+  axis: number;
+  index: number;
 }
 
 export interface ViewerSliceResponse {
-    max_indices: number[];
+  max_indices: number[];
 }
 
 export interface ViewerShrinkParams {
-    ids:           DataId[];
-    scene_id:      string;
-    shrink_factor: number;
+  ids: DataId[];
+  scene_id: string;
+  shrink_factor: number;
 }
 
-export interface ViewerShrinkResponse {
-}
+export interface ViewerShrinkResponse {}
 
 export interface ViewerSetZScalingParams {
-    scene_id: string;
-    z_scale:  number;
+  scene_id: string;
+  z_scale: number;
 }
 
-export interface ViewerSetZScalingResponse {
-}
+export interface ViewerSetZScalingResponse {}
 
 export interface ViewerSetTextStyleParams {
-    color:       ColorRGB;
-    font_family: FontFamily;
-    opacity:     Opacity;
-    scene_id:    string;
+  color: ColorRGB;
+  font_family: FontFamily;
+  opacity: Opacity;
+  scene_id: string;
 }
 
 export type FontFamily = "arial" | "courier" | "times";
 
-export interface ViewerSetTextStyleResponse {
-}
+export interface ViewerSetTextStyleResponse {}
 
 export interface ViewerSetOrientationWidgetParams {
-    marker:   Marker;
-    scene_id: string;
+  marker: Marker;
+  scene_id: string;
 }
 
 export type Marker = "axes" | "compass" | "none";
 
-export interface ViewerSetOrientationWidgetResponse {
-}
+export interface ViewerSetOrientationWidgetResponse {}
 
 export interface ViewerSetBackgroundColorParams {
-    color:    ColorRGB;
-    scene_id: string;
+  color: ColorRGB;
+  scene_id: string;
 }
 
-export interface ViewerSetBackgroundColorResponse {
-}
+export interface ViewerSetBackgroundColorResponse {}
 
 export interface ViewerRulerParams {
-    points:   Array<number[]>;
-    scene_id: string;
+  points: Array<number[]>;
+  scene_id: string;
 }
 
 export interface ViewerRulerResponse {
-    distance: number;
-    point1:   number[];
-    point2?:  number[];
+  distance: number;
+  point1: number[];
+  point2?: number[];
 }
 
 export interface ViewerResetVisualizationParams {
-    scene_id: string;
+  scene_id: string;
 }
 
-export interface ViewerResetVisualizationResponse {
-}
+export interface ViewerResetVisualizationResponse {}
 
 export interface ViewerResetRulerParams {
-    scene_id: string;
+  scene_id: string;
 }
 
-export interface ViewerResetRulerResponse {
-}
+export interface ViewerResetRulerResponse {}
 
 export interface ViewerResetCameraParams {
-    scene_id: string;
+  scene_id: string;
 }
 
-export interface ViewerResetCameraResponse {
-}
+export interface ViewerResetCameraResponse {}
 
 export interface ViewerRenderParams {
-    scene_id: string;
+  scene_id: string;
 }
 
-export interface ViewerRenderResponse {
-}
+export interface ViewerRenderResponse {}
 
 export interface ViewerRemoveFromSceneParams {
-    id:       DataId;
-    scene_id: string;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface ViewerRemoveFromSceneResponse {
-}
+export interface ViewerRemoveFromSceneResponse {}
 
 export interface ViewerPreviewPointsParams {
-    closed?:  boolean;
-    points:   Point3D[];
-    scene_id: string;
-    style:    Style;
+  closed?: boolean;
+  points: Point3D[];
+  scene_id: string;
+  style: Style;
 }
 
 export type Style = "points" | "curve" | "surface";
 
-export interface ViewerPreviewPointsResponse {
-}
+export interface ViewerPreviewPointsResponse {}
 
 export interface ViewerPickedIDSParams {
-    ids:      DataId[];
-    scene_id: string;
-    x:        number;
-    y:        number;
+  ids: DataId[];
+  scene_id: string;
+  x: number;
+  y: number;
 }
 
 export interface ViewerPickedIDSResponse {
-    array_ids:  DataId[];
-    viewer_id?: ViewerId;
+  array_ids: DataId[];
+  viewer_id?: ViewerId;
 }
 
 export interface ViewerPickColormapParams {
-    scene_id: string;
-    x:        number;
-    y:        number;
-    [property: string]: any;
+  scene_id: string;
+  x: number;
+  y: number;
+  [property: string]: any;
 }
 
 export interface ViewerPickColormapResponse {
-    block_ids?: ViewerId[];
-    data_id?:   string;
+  block_ids?: ViewerId[];
+  data_id?: string;
 }
 
 export interface ViewerHighlightParams {
-    field_type: PickedFieldType;
-    ids:        DataId[];
-    scene_id:   string;
-    x:          number;
-    y:          number;
+  field_type: PickedFieldType;
+  ids: DataId[];
+  scene_id: string;
+  x: number;
+  y: number;
 }
 
 export type PickedFieldType = "CELL" | "POINT";
 
 export interface ViewerHighlightResponse {
-    attributes?: { [key: string]: number[] | number };
-    field_type?: PickedFieldType;
-    geode_id?:   GeodeId;
-    id?:         DataId;
-    picked_id?:  number;
+  attributes?: { [key: string]: number[] | number };
+  field_type?: PickedFieldType;
+  geode_id?: GeodeId;
+  id?: DataId;
+  picked_id?: number;
 }
 
 export interface ViewerGridScaleParams {
-    scene_id:   string;
-    visibility: Visibility;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ViewerGridScaleResponse {
-}
+export interface ViewerGridScaleResponse {}
 
 export interface ViewerGetPointPositionParams {
-    scene_id: string;
-    x:        number;
-    y:        number;
+  scene_id: string;
+  x: number;
+  y: number;
 }
 
 export type ViewerGetPointPositionResponse = Point3D;
 
 export interface ViewerExplodeParams {
-    explode_factor: number;
-    ids:            DataId[];
-    scene_id:       string;
+  explode_factor: number;
+  ids: DataId[];
+  scene_id: string;
 }
 
 export interface ViewerExplodeResponse {
-    exploded_bounds: ExplodedBound[];
+  exploded_bounds: ExplodedBound[];
 }
 
 export interface ExplodedBound {
-    bounds: number[];
-    id:     DataId;
+  bounds: number[];
+  id: DataId;
 }
 
 export interface ViewerDeleteSceneParams {
-    scene_id: string;
+  scene_id: string;
 }
 
-export interface ViewerDeleteSceneResponse {
-}
+export interface ViewerDeleteSceneResponse {}
 
 export interface ViewerCreateSceneParams {
-    scene_id: string;
+  scene_id: string;
 }
 
 export interface ViewerCreateSceneResponse {
-    view_id: string;
+  view_id: string;
 }
 
 export interface ViewerClippingPlanesParams {
-    ids:      DataId[];
-    planes:   Plane[];
-    scene_id: string;
+  ids: DataId[];
+  planes: Plane[];
+  scene_id: string;
 }
 
 export interface Plane {
-    color?: ColorRGBA;
-    normal: number[];
-    origin: number[];
+  color?: ColorRGBA;
+  normal: number[];
+  origin: number[];
 }
 
-export interface ViewerClippingPlanesResponse {
-}
+export interface ViewerClippingPlanesResponse {}
 
 export interface ViewerAxesParams {
-    scene_id:   string;
-    visibility: Visibility;
+  scene_id: string;
+  visibility: Visibility;
 }
 
-export interface ViewerAxesResponse {
-}
+export interface ViewerAxesResponse {}
 
 export interface ViewerAddToSceneParams {
-    id:       DataId;
-    scene_id: string;
+  id: DataId;
+  scene_id: string;
 }
 
-export interface ViewerAddToSceneResponse {
-}
+export interface ViewerAddToSceneResponse {}
 
 export interface ErrorResponse {
-    code:        number;
-    description: string;
-    name:        string;
+  code: number;
+  description: string;
+  name: string;
 }
 
 // `__params` and `__response` only exist at type level, to infer request/response types from a schema.
@@ -1247,234 +1231,415 @@ export type TypedSchema<Params, Response> = {
 export interface Schemas {
   readonly opengeodeweb_viewer: {
     readonly generic: {
-      readonly register: (typeof json)["opengeodeweb_viewer"]["generic"]["register"] & TypedSchema<GenericRegisterParams, GenericRegisterResponse>;
-      readonly deregister: (typeof json)["opengeodeweb_viewer"]["generic"]["deregister"] & TypedSchema<GenericDeregisterParams, GenericDeregisterResponse>;
+      readonly register: (typeof json)["opengeodeweb_viewer"]["generic"]["register"] &
+        TypedSchema<GenericRegisterParams, GenericRegisterResponse>;
+      readonly deregister: (typeof json)["opengeodeweb_viewer"]["generic"]["deregister"] &
+        TypedSchema<GenericDeregisterParams, GenericDeregisterResponse>;
     };
     readonly image: {
-      readonly visibility: (typeof json)["opengeodeweb_viewer"]["image"]["visibility"] & TypedSchema<ImageVisibilityParams, ImageVisibilityResponse>;
-      readonly register: (typeof json)["opengeodeweb_viewer"]["image"]["register"] & TypedSchema<ImageRegisterParams, ImageRegisterResponse>;
-      readonly opacity: (typeof json)["opengeodeweb_viewer"]["image"]["opacity"] & TypedSchema<ImageOpacityParams, ImageOpacityResponse>;
-      readonly deregister: (typeof json)["opengeodeweb_viewer"]["image"]["deregister"] & TypedSchema<ImageDeregisterParams, ImageDeregisterResponse>;
+      readonly visibility: (typeof json)["opengeodeweb_viewer"]["image"]["visibility"] &
+        TypedSchema<ImageVisibilityParams, ImageVisibilityResponse>;
+      readonly register: (typeof json)["opengeodeweb_viewer"]["image"]["register"] &
+        TypedSchema<ImageRegisterParams, ImageRegisterResponse>;
+      readonly opacity: (typeof json)["opengeodeweb_viewer"]["image"]["opacity"] &
+        TypedSchema<ImageOpacityParams, ImageOpacityResponse>;
+      readonly deregister: (typeof json)["opengeodeweb_viewer"]["image"]["deregister"] &
+        TypedSchema<ImageDeregisterParams, ImageDeregisterResponse>;
     };
     readonly mesh: {
       readonly cells: {
         readonly attribute: {
           readonly cell: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["attribute"]["cell"]["attribute"] & TypedSchema<MeshCellsAttributeCellAttributeParams, MeshCellsAttributeCellAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["attribute"]["cell"]["attribute"] &
+              TypedSchema<
+                MeshCellsAttributeCellAttributeParams,
+                MeshCellsAttributeCellAttributeResponse
+              >;
           };
           readonly vertex: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["attribute"]["vertex"]["attribute"] & TypedSchema<MeshCellsAttributeVertexAttributeParams, MeshCellsAttributeVertexAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["attribute"]["vertex"]["attribute"] &
+              TypedSchema<
+                MeshCellsAttributeVertexAttributeParams,
+                MeshCellsAttributeVertexAttributeResponse
+              >;
           };
         };
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["visibility"] & TypedSchema<MeshCellsVisibilityParams, MeshCellsVisibilityResponse>;
-        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["opacity"] & TypedSchema<MeshCellsOpacityParams, MeshCellsOpacityResponse>;
-        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["color"] & TypedSchema<MeshCellsColorParams, MeshCellsColorResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["visibility"] &
+          TypedSchema<MeshCellsVisibilityParams, MeshCellsVisibilityResponse>;
+        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["opacity"] &
+          TypedSchema<MeshCellsOpacityParams, MeshCellsOpacityResponse>;
+        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["cells"]["color"] &
+          TypedSchema<MeshCellsColorParams, MeshCellsColorResponse>;
       };
       readonly edges: {
         readonly attribute: {
           readonly edge: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["attribute"]["edge"]["attribute"] & TypedSchema<MeshEdgesAttributeEdgeAttributeParams, MeshEdgesAttributeEdgeAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["attribute"]["edge"]["attribute"] &
+              TypedSchema<
+                MeshEdgesAttributeEdgeAttributeParams,
+                MeshEdgesAttributeEdgeAttributeResponse
+              >;
           };
           readonly vertex: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["attribute"]["vertex"]["attribute"] & TypedSchema<MeshEdgesAttributeVertexAttributeParams, MeshEdgesAttributeVertexAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["attribute"]["vertex"]["attribute"] &
+              TypedSchema<
+                MeshEdgesAttributeVertexAttributeParams,
+                MeshEdgesAttributeVertexAttributeResponse
+              >;
           };
         };
-        readonly width: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["width"] & TypedSchema<MeshEdgesWidthParams, MeshEdgesWidthResponse>;
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["visibility"] & TypedSchema<MeshEdgesVisibilityParams, MeshEdgesVisibilityResponse>;
-        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["opacity"] & TypedSchema<MeshEdgesOpacityParams, MeshEdgesOpacityResponse>;
-        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["color"] & TypedSchema<MeshEdgesColorParams, MeshEdgesColorResponse>;
+        readonly width: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["width"] &
+          TypedSchema<MeshEdgesWidthParams, MeshEdgesWidthResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["visibility"] &
+          TypedSchema<MeshEdgesVisibilityParams, MeshEdgesVisibilityResponse>;
+        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["opacity"] &
+          TypedSchema<MeshEdgesOpacityParams, MeshEdgesOpacityResponse>;
+        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["edges"]["color"] &
+          TypedSchema<MeshEdgesColorParams, MeshEdgesColorResponse>;
       };
       readonly points: {
         readonly attribute: {
           readonly vertex: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["attribute"]["vertex"]["attribute"] & TypedSchema<MeshPointsAttributeVertexAttributeParams, MeshPointsAttributeVertexAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["attribute"]["vertex"]["attribute"] &
+              TypedSchema<
+                MeshPointsAttributeVertexAttributeParams,
+                MeshPointsAttributeVertexAttributeResponse
+              >;
           };
         };
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["visibility"] & TypedSchema<MeshPointsVisibilityParams, MeshPointsVisibilityResponse>;
-        readonly size: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["size"] & TypedSchema<MeshPointsSizeParams, MeshPointsSizeResponse>;
-        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["opacity"] & TypedSchema<MeshPointsOpacityParams, MeshPointsOpacityResponse>;
-        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["color"] & TypedSchema<MeshPointsColorParams, MeshPointsColorResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["visibility"] &
+          TypedSchema<MeshPointsVisibilityParams, MeshPointsVisibilityResponse>;
+        readonly size: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["size"] &
+          TypedSchema<MeshPointsSizeParams, MeshPointsSizeResponse>;
+        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["opacity"] &
+          TypedSchema<MeshPointsOpacityParams, MeshPointsOpacityResponse>;
+        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["points"]["color"] &
+          TypedSchema<MeshPointsColorParams, MeshPointsColorResponse>;
       };
       readonly polygons: {
         readonly attribute: {
           readonly polygon: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["attribute"]["polygon"]["attribute"] & TypedSchema<MeshPolygonsAttributePolygonAttributeParams, MeshPolygonsAttributePolygonAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["attribute"]["polygon"]["attribute"] &
+              TypedSchema<
+                MeshPolygonsAttributePolygonAttributeParams,
+                MeshPolygonsAttributePolygonAttributeResponse
+              >;
           };
           readonly vertex: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["attribute"]["vertex"]["attribute"] & TypedSchema<MeshPolygonsAttributeVertexAttributeParams, MeshPolygonsAttributeVertexAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["attribute"]["vertex"]["attribute"] &
+              TypedSchema<
+                MeshPolygonsAttributeVertexAttributeParams,
+                MeshPolygonsAttributeVertexAttributeResponse
+              >;
           };
         };
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["visibility"] & TypedSchema<MeshPolygonsVisibilityParams, MeshPolygonsVisibilityResponse>;
-        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["opacity"] & TypedSchema<MeshPolygonsOpacityParams, MeshPolygonsOpacityResponse>;
-        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["color"] & TypedSchema<MeshPolygonsColorParams, MeshPolygonsColorResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["visibility"] &
+          TypedSchema<MeshPolygonsVisibilityParams, MeshPolygonsVisibilityResponse>;
+        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["opacity"] &
+          TypedSchema<MeshPolygonsOpacityParams, MeshPolygonsOpacityResponse>;
+        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["polygons"]["color"] &
+          TypedSchema<MeshPolygonsColorParams, MeshPolygonsColorResponse>;
       };
       readonly polyhedra: {
         readonly attribute: {
           readonly polyhedron: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["attribute"]["polyhedron"]["attribute"] & TypedSchema<MeshPolyhedraAttributePolyhedronAttributeParams, MeshPolyhedraAttributePolyhedronAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["attribute"]["polyhedron"]["attribute"] &
+              TypedSchema<
+                MeshPolyhedraAttributePolyhedronAttributeParams,
+                MeshPolyhedraAttributePolyhedronAttributeResponse
+              >;
           };
           readonly vertex: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["attribute"]["vertex"]["attribute"] & TypedSchema<MeshPolyhedraAttributeVertexAttributeParams, MeshPolyhedraAttributeVertexAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["attribute"]["vertex"]["attribute"] &
+              TypedSchema<
+                MeshPolyhedraAttributeVertexAttributeParams,
+                MeshPolyhedraAttributeVertexAttributeResponse
+              >;
           };
         };
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["visibility"] & TypedSchema<MeshPolyhedraVisibilityParams, MeshPolyhedraVisibilityResponse>;
-        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["opacity"] & TypedSchema<MeshPolyhedraOpacityParams, MeshPolyhedraOpacityResponse>;
-        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["color"] & TypedSchema<MeshPolyhedraColorParams, MeshPolyhedraColorResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["visibility"] &
+          TypedSchema<MeshPolyhedraVisibilityParams, MeshPolyhedraVisibilityResponse>;
+        readonly opacity: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["opacity"] &
+          TypedSchema<MeshPolyhedraOpacityParams, MeshPolyhedraOpacityResponse>;
+        readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["polyhedra"]["color"] &
+          TypedSchema<MeshPolyhedraColorParams, MeshPolyhedraColorResponse>;
       };
-      readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["visibility"] & TypedSchema<MeshVisibilityParams, MeshVisibilityResponse>;
-      readonly register: (typeof json)["opengeodeweb_viewer"]["mesh"]["register"] & TypedSchema<MeshRegisterParams, MeshRegisterResponse>;
-      readonly highlight: (typeof json)["opengeodeweb_viewer"]["mesh"]["highlight"] & TypedSchema<MeshHighlightParams, MeshHighlightResponse>;
-      readonly deregister: (typeof json)["opengeodeweb_viewer"]["mesh"]["deregister"] & TypedSchema<MeshDeregisterParams, MeshDeregisterResponse>;
-      readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["color"] & TypedSchema<MeshColorParams, MeshColorResponse>;
-      readonly basemap_layers: (typeof json)["opengeodeweb_viewer"]["mesh"]["basemap_layers"] & TypedSchema<MeshBasemapLayersParams, MeshBasemapLayersResponse>;
-      readonly basemap_drape: (typeof json)["opengeodeweb_viewer"]["mesh"]["basemap_drape"] & TypedSchema<MeshBasemapDrapeParams, MeshBasemapDrapeResponse>;
-      readonly apply_textures: (typeof json)["opengeodeweb_viewer"]["mesh"]["apply_textures"] & TypedSchema<MeshApplyTexturesParams, MeshApplyTexturesResponse>;
-      readonly apply_basemap: (typeof json)["opengeodeweb_viewer"]["mesh"]["apply_basemap"] & TypedSchema<MeshApplyBasemapParams, MeshApplyBasemapResponse>;
+      readonly visibility: (typeof json)["opengeodeweb_viewer"]["mesh"]["visibility"] &
+        TypedSchema<MeshVisibilityParams, MeshVisibilityResponse>;
+      readonly register: (typeof json)["opengeodeweb_viewer"]["mesh"]["register"] &
+        TypedSchema<MeshRegisterParams, MeshRegisterResponse>;
+      readonly highlight: (typeof json)["opengeodeweb_viewer"]["mesh"]["highlight"] &
+        TypedSchema<MeshHighlightParams, MeshHighlightResponse>;
+      readonly deregister: (typeof json)["opengeodeweb_viewer"]["mesh"]["deregister"] &
+        TypedSchema<MeshDeregisterParams, MeshDeregisterResponse>;
+      readonly color: (typeof json)["opengeodeweb_viewer"]["mesh"]["color"] &
+        TypedSchema<MeshColorParams, MeshColorResponse>;
+      readonly basemap_layers: (typeof json)["opengeodeweb_viewer"]["mesh"]["basemap_layers"] &
+        TypedSchema<MeshBasemapLayersParams, MeshBasemapLayersResponse>;
+      readonly basemap_drape: (typeof json)["opengeodeweb_viewer"]["mesh"]["basemap_drape"] &
+        TypedSchema<MeshBasemapDrapeParams, MeshBasemapDrapeResponse>;
+      readonly apply_textures: (typeof json)["opengeodeweb_viewer"]["mesh"]["apply_textures"] &
+        TypedSchema<MeshApplyTexturesParams, MeshApplyTexturesResponse>;
+      readonly apply_basemap: (typeof json)["opengeodeweb_viewer"]["mesh"]["apply_basemap"] &
+        TypedSchema<MeshApplyBasemapParams, MeshApplyBasemapResponse>;
     };
     readonly model: {
       readonly blocks: {
         readonly attribute: {
           readonly polyhedron: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["attribute"]["polyhedron"]["attribute"] & TypedSchema<ModelBlocksAttributePolyhedronAttributeParams, ModelBlocksAttributePolyhedronAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["attribute"]["polyhedron"]["attribute"] &
+              TypedSchema<
+                ModelBlocksAttributePolyhedronAttributeParams,
+                ModelBlocksAttributePolyhedronAttributeResponse
+              >;
           };
           readonly vertex: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["attribute"]["vertex"]["attribute"] & TypedSchema<ModelBlocksAttributeVertexAttributeParams, ModelBlocksAttributeVertexAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["attribute"]["vertex"]["attribute"] &
+              TypedSchema<
+                ModelBlocksAttributeVertexAttributeParams,
+                ModelBlocksAttributeVertexAttributeResponse
+              >;
           };
         };
         readonly edges: {
           readonly attribute: {
             readonly vertex: {
-              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["edges"]["attribute"]["vertex"]["attribute"] & TypedSchema<ModelBlocksEdgesAttributeVertexAttributeParams, ModelBlocksEdgesAttributeVertexAttributeResponse>;
+              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["edges"]["attribute"]["vertex"]["attribute"] &
+                TypedSchema<
+                  ModelBlocksEdgesAttributeVertexAttributeParams,
+                  ModelBlocksEdgesAttributeVertexAttributeResponse
+                >;
             };
           };
-          readonly width: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["edges"]["width"] & TypedSchema<ModelBlocksEdgesWidthParams, ModelBlocksEdgesWidthResponse>;
-          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["edges"]["visibility"] & TypedSchema<ModelBlocksEdgesVisibilityParams, ModelBlocksEdgesVisibilityResponse>;
-          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["edges"]["color"] & TypedSchema<ModelBlocksEdgesColorParams, ModelBlocksEdgesColorResponse>;
+          readonly width: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["edges"]["width"] &
+            TypedSchema<ModelBlocksEdgesWidthParams, ModelBlocksEdgesWidthResponse>;
+          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["edges"]["visibility"] &
+            TypedSchema<ModelBlocksEdgesVisibilityParams, ModelBlocksEdgesVisibilityResponse>;
+          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["edges"]["color"] &
+            TypedSchema<ModelBlocksEdgesColorParams, ModelBlocksEdgesColorResponse>;
         };
         readonly points: {
           readonly attribute: {
             readonly vertex: {
-              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["points"]["attribute"]["vertex"]["attribute"] & TypedSchema<ModelBlocksPointsAttributeVertexAttributeParams, ModelBlocksPointsAttributeVertexAttributeResponse>;
+              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["points"]["attribute"]["vertex"]["attribute"] &
+                TypedSchema<
+                  ModelBlocksPointsAttributeVertexAttributeParams,
+                  ModelBlocksPointsAttributeVertexAttributeResponse
+                >;
             };
           };
-          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["points"]["visibility"] & TypedSchema<ModelBlocksPointsVisibilityParams, ModelBlocksPointsVisibilityResponse>;
-          readonly size: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["points"]["size"] & TypedSchema<ModelBlocksPointsSizeParams, ModelBlocksPointsSizeResponse>;
-          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["points"]["color"] & TypedSchema<ModelBlocksPointsColorParams, ModelBlocksPointsColorResponse>;
+          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["points"]["visibility"] &
+            TypedSchema<ModelBlocksPointsVisibilityParams, ModelBlocksPointsVisibilityResponse>;
+          readonly size: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["points"]["size"] &
+            TypedSchema<ModelBlocksPointsSizeParams, ModelBlocksPointsSizeResponse>;
+          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["points"]["color"] &
+            TypedSchema<ModelBlocksPointsColorParams, ModelBlocksPointsColorResponse>;
         };
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["visibility"] & TypedSchema<ModelBlocksVisibilityParams, ModelBlocksVisibilityResponse>;
-        readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["color"] & TypedSchema<ModelBlocksColorParams, ModelBlocksColorResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["visibility"] &
+          TypedSchema<ModelBlocksVisibilityParams, ModelBlocksVisibilityResponse>;
+        readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["blocks"]["color"] &
+          TypedSchema<ModelBlocksColorParams, ModelBlocksColorResponse>;
       };
       readonly corners: {
         readonly attribute: {
           readonly vertex: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["corners"]["attribute"]["vertex"]["attribute"] & TypedSchema<ModelCornersAttributeVertexAttributeParams, ModelCornersAttributeVertexAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["corners"]["attribute"]["vertex"]["attribute"] &
+              TypedSchema<
+                ModelCornersAttributeVertexAttributeParams,
+                ModelCornersAttributeVertexAttributeResponse
+              >;
           };
         };
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["corners"]["visibility"] & TypedSchema<ModelCornersVisibilityParams, ModelCornersVisibilityResponse>;
-        readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["corners"]["color"] & TypedSchema<ModelCornersColorParams, ModelCornersColorResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["corners"]["visibility"] &
+          TypedSchema<ModelCornersVisibilityParams, ModelCornersVisibilityResponse>;
+        readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["corners"]["color"] &
+          TypedSchema<ModelCornersColorParams, ModelCornersColorResponse>;
       };
       readonly edges: {
-        readonly width: (typeof json)["opengeodeweb_viewer"]["model"]["edges"]["width"] & TypedSchema<ModelEdgesWidthParams, ModelEdgesWidthResponse>;
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["edges"]["visibility"] & TypedSchema<ModelEdgesVisibilityParams, ModelEdgesVisibilityResponse>;
+        readonly width: (typeof json)["opengeodeweb_viewer"]["model"]["edges"]["width"] &
+          TypedSchema<ModelEdgesWidthParams, ModelEdgesWidthResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["edges"]["visibility"] &
+          TypedSchema<ModelEdgesVisibilityParams, ModelEdgesVisibilityResponse>;
       };
       readonly lines: {
         readonly attribute: {
           readonly edge: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["attribute"]["edge"]["attribute"] & TypedSchema<ModelLinesAttributeEdgeAttributeParams, ModelLinesAttributeEdgeAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["attribute"]["edge"]["attribute"] &
+              TypedSchema<
+                ModelLinesAttributeEdgeAttributeParams,
+                ModelLinesAttributeEdgeAttributeResponse
+              >;
           };
           readonly vertex: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["attribute"]["vertex"]["attribute"] & TypedSchema<ModelLinesAttributeVertexAttributeParams, ModelLinesAttributeVertexAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["attribute"]["vertex"]["attribute"] &
+              TypedSchema<
+                ModelLinesAttributeVertexAttributeParams,
+                ModelLinesAttributeVertexAttributeResponse
+              >;
           };
         };
         readonly points: {
           readonly attribute: {
             readonly vertex: {
-              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["points"]["attribute"]["vertex"]["attribute"] & TypedSchema<ModelLinesPointsAttributeVertexAttributeParams, ModelLinesPointsAttributeVertexAttributeResponse>;
+              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["points"]["attribute"]["vertex"]["attribute"] &
+                TypedSchema<
+                  ModelLinesPointsAttributeVertexAttributeParams,
+                  ModelLinesPointsAttributeVertexAttributeResponse
+                >;
             };
           };
-          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["points"]["visibility"] & TypedSchema<ModelLinesPointsVisibilityParams, ModelLinesPointsVisibilityResponse>;
-          readonly size: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["points"]["size"] & TypedSchema<ModelLinesPointsSizeParams, ModelLinesPointsSizeResponse>;
-          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["points"]["color"] & TypedSchema<ModelLinesPointsColorParams, ModelLinesPointsColorResponse>;
+          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["points"]["visibility"] &
+            TypedSchema<ModelLinesPointsVisibilityParams, ModelLinesPointsVisibilityResponse>;
+          readonly size: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["points"]["size"] &
+            TypedSchema<ModelLinesPointsSizeParams, ModelLinesPointsSizeResponse>;
+          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["points"]["color"] &
+            TypedSchema<ModelLinesPointsColorParams, ModelLinesPointsColorResponse>;
         };
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["visibility"] & TypedSchema<ModelLinesVisibilityParams, ModelLinesVisibilityResponse>;
-        readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["color"] & TypedSchema<ModelLinesColorParams, ModelLinesColorResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["visibility"] &
+          TypedSchema<ModelLinesVisibilityParams, ModelLinesVisibilityResponse>;
+        readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["lines"]["color"] &
+          TypedSchema<ModelLinesColorParams, ModelLinesColorResponse>;
       };
       readonly points: {
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["points"]["visibility"] & TypedSchema<ModelPointsVisibilityParams, ModelPointsVisibilityResponse>;
-        readonly size: (typeof json)["opengeodeweb_viewer"]["model"]["points"]["size"] & TypedSchema<ModelPointsSizeParams, ModelPointsSizeResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["points"]["visibility"] &
+          TypedSchema<ModelPointsVisibilityParams, ModelPointsVisibilityResponse>;
+        readonly size: (typeof json)["opengeodeweb_viewer"]["model"]["points"]["size"] &
+          TypedSchema<ModelPointsSizeParams, ModelPointsSizeResponse>;
       };
-      readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["visibility"] & TypedSchema<ModelVisibilityParams, ModelVisibilityResponse>;
-      readonly register: (typeof json)["opengeodeweb_viewer"]["model"]["register"] & TypedSchema<ModelRegisterParams, ModelRegisterResponse>;
-      readonly highlight: (typeof json)["opengeodeweb_viewer"]["model"]["highlight"] & TypedSchema<ModelHighlightParams, ModelHighlightResponse>;
-      readonly get_blocks_bounds: (typeof json)["opengeodeweb_viewer"]["model"]["get_blocks_bounds"] & TypedSchema<ModelGetBlocksBoundsParams, ModelGetBlocksBoundsResponse>;
-      readonly deregister: (typeof json)["opengeodeweb_viewer"]["model"]["deregister"] & TypedSchema<ModelDeregisterParams, ModelDeregisterResponse>;
+      readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["visibility"] &
+        TypedSchema<ModelVisibilityParams, ModelVisibilityResponse>;
+      readonly register: (typeof json)["opengeodeweb_viewer"]["model"]["register"] &
+        TypedSchema<ModelRegisterParams, ModelRegisterResponse>;
+      readonly highlight: (typeof json)["opengeodeweb_viewer"]["model"]["highlight"] &
+        TypedSchema<ModelHighlightParams, ModelHighlightResponse>;
+      readonly get_blocks_bounds: (typeof json)["opengeodeweb_viewer"]["model"]["get_blocks_bounds"] &
+        TypedSchema<ModelGetBlocksBoundsParams, ModelGetBlocksBoundsResponse>;
+      readonly deregister: (typeof json)["opengeodeweb_viewer"]["model"]["deregister"] &
+        TypedSchema<ModelDeregisterParams, ModelDeregisterResponse>;
       readonly surfaces: {
         readonly attribute: {
           readonly polygon: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["attribute"]["polygon"]["attribute"] & TypedSchema<ModelSurfacesAttributePolygonAttributeParams, ModelSurfacesAttributePolygonAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["attribute"]["polygon"]["attribute"] &
+              TypedSchema<
+                ModelSurfacesAttributePolygonAttributeParams,
+                ModelSurfacesAttributePolygonAttributeResponse
+              >;
           };
           readonly vertex: {
-            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["attribute"]["vertex"]["attribute"] & TypedSchema<ModelSurfacesAttributeVertexAttributeParams, ModelSurfacesAttributeVertexAttributeResponse>;
+            readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["attribute"]["vertex"]["attribute"] &
+              TypedSchema<
+                ModelSurfacesAttributeVertexAttributeParams,
+                ModelSurfacesAttributeVertexAttributeResponse
+              >;
           };
         };
         readonly edges: {
           readonly attribute: {
             readonly vertex: {
-              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["edges"]["attribute"]["vertex"]["attribute"] & TypedSchema<ModelSurfacesEdgesAttributeVertexAttributeParams, ModelSurfacesEdgesAttributeVertexAttributeResponse>;
+              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["edges"]["attribute"]["vertex"]["attribute"] &
+                TypedSchema<
+                  ModelSurfacesEdgesAttributeVertexAttributeParams,
+                  ModelSurfacesEdgesAttributeVertexAttributeResponse
+                >;
             };
           };
-          readonly width: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["edges"]["width"] & TypedSchema<ModelSurfacesEdgesWidthParams, ModelSurfacesEdgesWidthResponse>;
-          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["edges"]["visibility"] & TypedSchema<ModelSurfacesEdgesVisibilityParams, ModelSurfacesEdgesVisibilityResponse>;
-          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["edges"]["color"] & TypedSchema<ModelSurfacesEdgesColorParams, ModelSurfacesEdgesColorResponse>;
+          readonly width: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["edges"]["width"] &
+            TypedSchema<ModelSurfacesEdgesWidthParams, ModelSurfacesEdgesWidthResponse>;
+          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["edges"]["visibility"] &
+            TypedSchema<ModelSurfacesEdgesVisibilityParams, ModelSurfacesEdgesVisibilityResponse>;
+          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["edges"]["color"] &
+            TypedSchema<ModelSurfacesEdgesColorParams, ModelSurfacesEdgesColorResponse>;
         };
         readonly points: {
           readonly attribute: {
             readonly vertex: {
-              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["points"]["attribute"]["vertex"]["attribute"] & TypedSchema<ModelSurfacesPointsAttributeVertexAttributeParams, ModelSurfacesPointsAttributeVertexAttributeResponse>;
+              readonly attribute: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["points"]["attribute"]["vertex"]["attribute"] &
+                TypedSchema<
+                  ModelSurfacesPointsAttributeVertexAttributeParams,
+                  ModelSurfacesPointsAttributeVertexAttributeResponse
+                >;
             };
           };
-          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["points"]["visibility"] & TypedSchema<ModelSurfacesPointsVisibilityParams, ModelSurfacesPointsVisibilityResponse>;
-          readonly size: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["points"]["size"] & TypedSchema<ModelSurfacesPointsSizeParams, ModelSurfacesPointsSizeResponse>;
-          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["points"]["color"] & TypedSchema<ModelSurfacesPointsColorParams, ModelSurfacesPointsColorResponse>;
+          readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["points"]["visibility"] &
+            TypedSchema<ModelSurfacesPointsVisibilityParams, ModelSurfacesPointsVisibilityResponse>;
+          readonly size: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["points"]["size"] &
+            TypedSchema<ModelSurfacesPointsSizeParams, ModelSurfacesPointsSizeResponse>;
+          readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["points"]["color"] &
+            TypedSchema<ModelSurfacesPointsColorParams, ModelSurfacesPointsColorResponse>;
         };
-        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["visibility"] & TypedSchema<ModelSurfacesVisibilityParams, ModelSurfacesVisibilityResponse>;
-        readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["color"] & TypedSchema<ModelSurfacesColorParams, ModelSurfacesColorResponse>;
-        readonly apply_textures: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["apply_textures"] & TypedSchema<ModelSurfacesApplyTexturesParams, ModelSurfacesApplyTexturesResponse>;
+        readonly visibility: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["visibility"] &
+          TypedSchema<ModelSurfacesVisibilityParams, ModelSurfacesVisibilityResponse>;
+        readonly color: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["color"] &
+          TypedSchema<ModelSurfacesColorParams, ModelSurfacesColorResponse>;
+        readonly apply_textures: (typeof json)["opengeodeweb_viewer"]["model"]["surfaces"]["apply_textures"] &
+          TypedSchema<ModelSurfacesApplyTexturesParams, ModelSurfacesApplyTexturesResponse>;
       };
     };
-    readonly rendering_warnings: (typeof json)["opengeodeweb_viewer"]["rendering_warnings"] & TypedSchema<RenderingWarningsParams, RenderingWarningsResponse>;
-    readonly release_database: (typeof json)["opengeodeweb_viewer"]["release_database"] & TypedSchema<ReleaseDatabaseParams, ReleaseDatabaseResponse>;
-    readonly kill: (typeof json)["opengeodeweb_viewer"]["kill"] & TypedSchema<KillParams, KillResponse>;
-    readonly import_project: (typeof json)["opengeodeweb_viewer"]["import_project"] & TypedSchema<ImportProjectParams, ImportProjectResponse>;
+    readonly rendering_warnings: (typeof json)["opengeodeweb_viewer"]["rendering_warnings"] &
+      TypedSchema<RenderingWarningsParams, RenderingWarningsResponse>;
+    readonly release_database: (typeof json)["opengeodeweb_viewer"]["release_database"] &
+      TypedSchema<ReleaseDatabaseParams, ReleaseDatabaseResponse>;
+    readonly kill: (typeof json)["opengeodeweb_viewer"]["kill"] &
+      TypedSchema<KillParams, KillResponse>;
+    readonly import_project: (typeof json)["opengeodeweb_viewer"]["import_project"] &
+      TypedSchema<ImportProjectParams, ImportProjectResponse>;
     readonly viewer: {
-      readonly update_data: (typeof json)["opengeodeweb_viewer"]["viewer"]["update_data"] & TypedSchema<ViewerUpdateDataParams, ViewerUpdateDataResponse>;
-      readonly update_camera: (typeof json)["opengeodeweb_viewer"]["viewer"]["update_camera"] & TypedSchema<ViewerUpdateCameraParams, ViewerUpdateCameraResponse>;
-      readonly threshold: (typeof json)["opengeodeweb_viewer"]["viewer"]["threshold"] & TypedSchema<ViewerThresholdParams, ViewerThresholdResponse>;
-      readonly take_screenshot: (typeof json)["opengeodeweb_viewer"]["viewer"]["take_screenshot"] & TypedSchema<ViewerTakeScreenshotParams, ViewerTakeScreenshotResponse>;
-      readonly slice: (typeof json)["opengeodeweb_viewer"]["viewer"]["slice"] & TypedSchema<ViewerSliceParams, ViewerSliceResponse>;
-      readonly shrink: (typeof json)["opengeodeweb_viewer"]["viewer"]["shrink"] & TypedSchema<ViewerShrinkParams, ViewerShrinkResponse>;
-      readonly set_z_scaling: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_z_scaling"] & TypedSchema<ViewerSetZScalingParams, ViewerSetZScalingResponse>;
-      readonly set_text_style: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_text_style"] & TypedSchema<ViewerSetTextStyleParams, ViewerSetTextStyleResponse>;
-      readonly set_orientation_widget: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_orientation_widget"] & TypedSchema<ViewerSetOrientationWidgetParams, ViewerSetOrientationWidgetResponse>;
-      readonly set_background_color: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_background_color"] & TypedSchema<ViewerSetBackgroundColorParams, ViewerSetBackgroundColorResponse>;
-      readonly ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["ruler"] & TypedSchema<ViewerRulerParams, ViewerRulerResponse>;
-      readonly reset_visualization: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_visualization"] & TypedSchema<ViewerResetVisualizationParams, ViewerResetVisualizationResponse>;
-      readonly reset_ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_ruler"] & TypedSchema<ViewerResetRulerParams, ViewerResetRulerResponse>;
-      readonly reset_camera: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_camera"] & TypedSchema<ViewerResetCameraParams, ViewerResetCameraResponse>;
-      readonly render: (typeof json)["opengeodeweb_viewer"]["viewer"]["render"] & TypedSchema<ViewerRenderParams, ViewerRenderResponse>;
-      readonly remove_from_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["remove_from_scene"] & TypedSchema<ViewerRemoveFromSceneParams, ViewerRemoveFromSceneResponse>;
-      readonly preview_points: (typeof json)["opengeodeweb_viewer"]["viewer"]["preview_points"] & TypedSchema<ViewerPreviewPointsParams, ViewerPreviewPointsResponse>;
-      readonly picked_ids: (typeof json)["opengeodeweb_viewer"]["viewer"]["picked_ids"] & TypedSchema<ViewerPickedIDSParams, ViewerPickedIDSResponse>;
-      readonly pick_colormap: (typeof json)["opengeodeweb_viewer"]["viewer"]["pick_colormap"] & TypedSchema<ViewerPickColormapParams, ViewerPickColormapResponse>;
-      readonly highlight: (typeof json)["opengeodeweb_viewer"]["viewer"]["highlight"] & TypedSchema<ViewerHighlightParams, ViewerHighlightResponse>;
-      readonly grid_scale: (typeof json)["opengeodeweb_viewer"]["viewer"]["grid_scale"] & TypedSchema<ViewerGridScaleParams, ViewerGridScaleResponse>;
-      readonly get_point_position: (typeof json)["opengeodeweb_viewer"]["viewer"]["get_point_position"] & TypedSchema<ViewerGetPointPositionParams, ViewerGetPointPositionResponse>;
-      readonly explode: (typeof json)["opengeodeweb_viewer"]["viewer"]["explode"] & TypedSchema<ViewerExplodeParams, ViewerExplodeResponse>;
-      readonly delete_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["delete_scene"] & TypedSchema<ViewerDeleteSceneParams, ViewerDeleteSceneResponse>;
-      readonly create_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["create_scene"] & TypedSchema<ViewerCreateSceneParams, ViewerCreateSceneResponse>;
-      readonly clipping_planes: (typeof json)["opengeodeweb_viewer"]["viewer"]["clipping_planes"] & TypedSchema<ViewerClippingPlanesParams, ViewerClippingPlanesResponse>;
-      readonly axes: (typeof json)["opengeodeweb_viewer"]["viewer"]["axes"] & TypedSchema<ViewerAxesParams, ViewerAxesResponse>;
-      readonly add_to_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["add_to_scene"] & TypedSchema<ViewerAddToSceneParams, ViewerAddToSceneResponse>;
+      readonly update_data: (typeof json)["opengeodeweb_viewer"]["viewer"]["update_data"] &
+        TypedSchema<ViewerUpdateDataParams, ViewerUpdateDataResponse>;
+      readonly update_camera: (typeof json)["opengeodeweb_viewer"]["viewer"]["update_camera"] &
+        TypedSchema<ViewerUpdateCameraParams, ViewerUpdateCameraResponse>;
+      readonly threshold: (typeof json)["opengeodeweb_viewer"]["viewer"]["threshold"] &
+        TypedSchema<ViewerThresholdParams, ViewerThresholdResponse>;
+      readonly take_screenshot: (typeof json)["opengeodeweb_viewer"]["viewer"]["take_screenshot"] &
+        TypedSchema<ViewerTakeScreenshotParams, ViewerTakeScreenshotResponse>;
+      readonly slice: (typeof json)["opengeodeweb_viewer"]["viewer"]["slice"] &
+        TypedSchema<ViewerSliceParams, ViewerSliceResponse>;
+      readonly shrink: (typeof json)["opengeodeweb_viewer"]["viewer"]["shrink"] &
+        TypedSchema<ViewerShrinkParams, ViewerShrinkResponse>;
+      readonly set_z_scaling: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_z_scaling"] &
+        TypedSchema<ViewerSetZScalingParams, ViewerSetZScalingResponse>;
+      readonly set_text_style: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_text_style"] &
+        TypedSchema<ViewerSetTextStyleParams, ViewerSetTextStyleResponse>;
+      readonly set_orientation_widget: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_orientation_widget"] &
+        TypedSchema<ViewerSetOrientationWidgetParams, ViewerSetOrientationWidgetResponse>;
+      readonly set_background_color: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_background_color"] &
+        TypedSchema<ViewerSetBackgroundColorParams, ViewerSetBackgroundColorResponse>;
+      readonly ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["ruler"] &
+        TypedSchema<ViewerRulerParams, ViewerRulerResponse>;
+      readonly reset_visualization: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_visualization"] &
+        TypedSchema<ViewerResetVisualizationParams, ViewerResetVisualizationResponse>;
+      readonly reset_ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_ruler"] &
+        TypedSchema<ViewerResetRulerParams, ViewerResetRulerResponse>;
+      readonly reset_camera: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_camera"] &
+        TypedSchema<ViewerResetCameraParams, ViewerResetCameraResponse>;
+      readonly render: (typeof json)["opengeodeweb_viewer"]["viewer"]["render"] &
+        TypedSchema<ViewerRenderParams, ViewerRenderResponse>;
+      readonly remove_from_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["remove_from_scene"] &
+        TypedSchema<ViewerRemoveFromSceneParams, ViewerRemoveFromSceneResponse>;
+      readonly preview_points: (typeof json)["opengeodeweb_viewer"]["viewer"]["preview_points"] &
+        TypedSchema<ViewerPreviewPointsParams, ViewerPreviewPointsResponse>;
+      readonly picked_ids: (typeof json)["opengeodeweb_viewer"]["viewer"]["picked_ids"] &
+        TypedSchema<ViewerPickedIDSParams, ViewerPickedIDSResponse>;
+      readonly pick_colormap: (typeof json)["opengeodeweb_viewer"]["viewer"]["pick_colormap"] &
+        TypedSchema<ViewerPickColormapParams, ViewerPickColormapResponse>;
+      readonly highlight: (typeof json)["opengeodeweb_viewer"]["viewer"]["highlight"] &
+        TypedSchema<ViewerHighlightParams, ViewerHighlightResponse>;
+      readonly grid_scale: (typeof json)["opengeodeweb_viewer"]["viewer"]["grid_scale"] &
+        TypedSchema<ViewerGridScaleParams, ViewerGridScaleResponse>;
+      readonly get_point_position: (typeof json)["opengeodeweb_viewer"]["viewer"]["get_point_position"] &
+        TypedSchema<ViewerGetPointPositionParams, ViewerGetPointPositionResponse>;
+      readonly explode: (typeof json)["opengeodeweb_viewer"]["viewer"]["explode"] &
+        TypedSchema<ViewerExplodeParams, ViewerExplodeResponse>;
+      readonly delete_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["delete_scene"] &
+        TypedSchema<ViewerDeleteSceneParams, ViewerDeleteSceneResponse>;
+      readonly create_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["create_scene"] &
+        TypedSchema<ViewerCreateSceneParams, ViewerCreateSceneResponse>;
+      readonly clipping_planes: (typeof json)["opengeodeweb_viewer"]["viewer"]["clipping_planes"] &
+        TypedSchema<ViewerClippingPlanesParams, ViewerClippingPlanesResponse>;
+      readonly axes: (typeof json)["opengeodeweb_viewer"]["viewer"]["axes"] &
+        TypedSchema<ViewerAxesParams, ViewerAxesResponse>;
+      readonly add_to_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["add_to_scene"] &
+        TypedSchema<ViewerAddToSceneParams, ViewerAddToSceneResponse>;
     };
   };
 }

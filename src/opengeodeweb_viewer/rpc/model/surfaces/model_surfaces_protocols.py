@@ -22,17 +22,12 @@ class VtkModelSurfacesView(VtkModelView):
     def set_model_surfaces_polygons_visibility(
         self, params: schemas.Visibility
     ) -> schemas.VisibilityResponse:
-        self.set_blocks_visibility(params.id, params.block_ids, visibility=params.visibility)
+        self.set_blocks_visibility(
+            params.scene_id, params.id, params.block_ids, visibility=params.visibility
+        )
         return schemas.VisibilityResponse()
 
     @typed_rpc(model_surfaces_prefix, schemas.color_route)
     def set_model_surfaces_color(self, params: schemas.Color) -> schemas.ColorResponse:
-        pipeline = self.get_vtk_pipeline(params.id)
-        colors = self.apply_color(
-            pipeline,
-            params.block_ids,
-            params.color_mode.value,
-            params.color,
-            params.collection_id,
-        )
+        colors = self.apply_color(params)
         return schemas.ColorResponse.from_dict({"colors": colors})

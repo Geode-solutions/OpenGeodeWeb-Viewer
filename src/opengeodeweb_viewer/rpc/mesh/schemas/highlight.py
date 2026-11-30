@@ -13,6 +13,7 @@ class Highlight(DataClassJsonMixin):
         print_dataclass(self)
 
     id: DataId
+    scene_id: str
     visibility: Visibility
 
 

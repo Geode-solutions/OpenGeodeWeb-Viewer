@@ -15,6 +15,7 @@ class Color(DataClassJsonMixin):
     block_ids: BlockIds
     color: ColorRGBA
     id: DataId
+    scene_id: str
 
 
 @dataclass

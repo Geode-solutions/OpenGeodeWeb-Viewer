@@ -15,6 +15,7 @@ class Highlight(DataClassJsonMixin):
 
     block_ids: List[ViewerId]
     id: DataId
+    scene_id: str
     visibility: Visibility
 
 

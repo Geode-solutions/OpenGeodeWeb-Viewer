@@ -37,13 +37,27 @@ def test_corners_vertex_attribute(
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only corners
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 13)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 13)),
+                "visibility": True,
+            }
+        ],
     )
 
     server.call(
@@ -53,6 +67,7 @@ def test_corners_vertex_attribute(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -86,13 +101,27 @@ def test_corners_vertex_color_map(
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only corners
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 13)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 13)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute, item, color map & range
@@ -103,6 +132,7 @@ def test_corners_vertex_color_map(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -137,13 +167,27 @@ def test_corners_vertex_color_map_range_update(
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only corners
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 13)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 13)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute
@@ -154,6 +198,7 @@ def test_corners_vertex_color_map_range_update(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -185,6 +230,7 @@ def test_corners_vertex_color_map_range_update(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -219,13 +265,27 @@ def test_corners_vertex_color_map_red_shift(
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only corners
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 13)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 13)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute
@@ -236,6 +296,7 @@ def test_corners_vertex_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -267,6 +328,7 @@ def test_corners_vertex_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -301,13 +363,27 @@ def test_corners_vertex_color_map_rainbow(
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only corners
     server.call(
         VtkModelCornersView.model_corners_prefix
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 13)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 13)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Rainbow Desaturated Map
@@ -318,6 +394,7 @@ def test_corners_vertex_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -373,6 +450,7 @@ def test_corners_vertex_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",

@@ -40,13 +40,27 @@ def test_surfaces_vertex_attribute(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     server.call(
@@ -56,6 +70,7 @@ def test_surfaces_vertex_attribute(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "unique vertices",
@@ -89,13 +104,27 @@ def test_surfaces_vertex_color_map(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute, item, color map & range
@@ -106,6 +135,7 @@ def test_surfaces_vertex_color_map(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "unique vertices",
@@ -140,13 +170,27 @@ def test_surfaces_vertex_color_map_range_update(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute
@@ -157,6 +201,7 @@ def test_surfaces_vertex_color_map_range_update(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "unique vertices",
@@ -188,6 +233,7 @@ def test_surfaces_vertex_color_map_range_update(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "unique vertices",
@@ -222,13 +268,27 @@ def test_surfaces_vertex_color_map_red_shift(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute
@@ -239,6 +299,7 @@ def test_surfaces_vertex_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "unique vertices",
@@ -270,6 +331,7 @@ def test_surfaces_vertex_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "unique vertices",
@@ -304,13 +366,27 @@ def test_surfaces_vertex_color_map_rainbow(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Rainbow Desaturated Map
@@ -321,6 +397,7 @@ def test_surfaces_vertex_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "unique vertices",
@@ -376,6 +453,7 @@ def test_surfaces_vertex_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "unique vertices",
@@ -433,13 +511,27 @@ def test_surfaces_vertex_attribute_item(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 50)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 50)),
+                "visibility": False,
+            }
+        ],
     )
     # Show only surfaces
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(36, 47)), "visibility": True}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(36, 47)),
+                "visibility": True,
+            }
+        ],
     )
 
     # Set active vertex attribute with item
@@ -450,6 +542,7 @@ def test_surfaces_vertex_attribute_item(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "name": "unique vertices",
@@ -483,12 +576,19 @@ def test_surfaces_vertex_attribute_interpolates_through_colormap(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": list(range(1, 21)), "visibility": False}],
+        [
+            {
+                "scene_id": "scene_1",
+                "id": model_id,
+                "block_ids": list(range(1, 21)),
+                "visibility": False,
+            }
+        ],
     )
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": surface_ids, "visibility": True}],
+        [{"scene_id": "scene_1", "id": model_id, "block_ids": surface_ids, "visibility": True}],
     )
 
     server.call(
@@ -498,6 +598,7 @@ def test_surfaces_vertex_attribute_interpolates_through_colormap(
         ]["rpc"],
         [
             {
+                "scene_id": "scene_1",
                 "id": model_id,
                 "block_ids": surface_ids,
                 "name": "geode_implicit_attribute",

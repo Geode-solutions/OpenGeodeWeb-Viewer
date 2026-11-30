@@ -2,6 +2,10 @@
   "rpc": "size",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "id": {
       "title": "DataId"
     },
@@ -13,6 +17,7 @@
     }
   },
   "required": [
+    "scene_id",
     "id",
     "block_ids",
     "size"

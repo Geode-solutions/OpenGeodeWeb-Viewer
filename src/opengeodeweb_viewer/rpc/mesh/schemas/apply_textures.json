@@ -2,6 +2,10 @@
   "rpc": "apply_textures",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "id": {
       "title": "DataId"
     },
@@ -28,6 +32,7 @@
     }
   },
   "required": [
+    "scene_id",
     "id",
     "textures"
   ],
