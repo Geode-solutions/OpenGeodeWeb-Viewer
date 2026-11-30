@@ -12,8 +12,7 @@ from vtkmodules.vtkCommonDataModel import (
 from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
 from vtkmodules.vtkRenderingCore import (
     VTK_GET_ARRAY_BY_NAME,
-    VTK_SCALAR_MODE_USE_CELL_DATA,
-    VTK_SCALAR_MODE_USE_POINT_DATA,
+    VTK_SCALAR_MODE_USE_CELL_FIELD_DATA,
     VTK_SCALAR_MODE_USE_POINT_FIELD_DATA,
     vtkActor,
     vtkColorTransferFunction,
@@ -108,12 +107,11 @@ class SceneObject:
         block = pipeline.block_data_sets[block_id]
         if not isinstance(block, vtkDataSet):
             return
-        block.GetPointData().SetActiveScalars("")
-        block.GetCellData().SetActiveScalars("")
         if isinstance(self.mapper, vtkCompositePolyDataMapper):
             attributes = self.mapper.GetCompositeDataDisplayAttributes()
             attributes.SetBlockScalarVisibility(block, False)  # noqa: FBT003 VTK API
             attributes.RemoveBlockLookupTable(block)
+            attributes.RemoveBlockArrayAccessMode(block)
             attributes.RemoveBlockArrayName(block)
             attributes.RemoveBlockArrayComponent(block)
             attributes.RemoveBlockScalarRange(block)
@@ -137,7 +135,6 @@ class SceneObject:
             return
         is_point = style["attribute_location"] == "point"
         field_data = block.GetPointData() if is_point else block.GetCellData()
-        other_field_data = block.GetCellData() if is_point else block.GetPointData()
         scalar_array = field_data.GetArray(style["name"])
         if not scalar_array:
             return
@@ -153,18 +150,22 @@ class SceneObject:
         # DeepCopy leaves the no data color behind
         lut.SetNanColor(source_lut.GetNanColor())
         lut.SetNanOpacity(source_lut.GetNanOpacity())
-        field_data.SetActiveScalars(style["name"])
-        other_field_data.SetActiveScalars("")
         if isinstance(self.mapper, vtkCompositePolyDataMapper):
             attributes = self.mapper.GetCompositeDataDisplayAttributes()
             attributes.RemoveBlockColor(block)
             attributes.SetBlockLookupTable(block, lut)
+            # Field data mode colours by name: the shared block active scalars stay untouched
+            attributes.SetBlockArrayAccessMode(block, VTK_GET_ARRAY_BY_NAME)
             attributes.SetBlockArrayName(block, style["name"])
             attributes.SetBlockArrayComponent(block, item)
             attributes.SetBlockScalarRange(block, vtkVector2d(style["minimum"], style["maximum"]))
             attributes.SetBlockScalarMode(
                 block,
-                (VTK_SCALAR_MODE_USE_POINT_DATA if is_point else VTK_SCALAR_MODE_USE_CELL_DATA),
+                (
+                    VTK_SCALAR_MODE_USE_POINT_FIELD_DATA
+                    if is_point
+                    else VTK_SCALAR_MODE_USE_CELL_FIELD_DATA
+                ),
             )
             attributes.SetBlockInterpolateScalarsBeforeMapping(block, is_point)
             attributes.SetBlockScalarVisibility(block, True)  # noqa: FBT003 VTK API
@@ -172,6 +173,15 @@ class SceneObject:
         self.mapper.SetColorModeToMapScalars()
         self.mapper.InterpolateScalarsBeforeMappingOn()
         self.mapper.Modified()
+
+    def color_by_array(self, name: str, item: int, *, is_point: bool) -> None:
+        """Colour a plain mapper by name: the shared data active scalars stay untouched."""
+        self.mapper.ScalarVisibilityOn()
+        if is_point:
+            self.mapper.SetScalarModeToUsePointFieldData()
+        else:
+            self.mapper.SetScalarModeToUseCellFieldData()
+        self.mapper.ColorByArrayComponent(name, item)
 
     def update_style_actor_attributes(
         self,
