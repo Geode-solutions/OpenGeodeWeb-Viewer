@@ -22,6 +22,7 @@ class Slice(DataClassJsonMixin):
         print_dataclass(self)
 
     ids: List[DataId]
+    scene_id: str
     slices: List[SliceElement]
 
 

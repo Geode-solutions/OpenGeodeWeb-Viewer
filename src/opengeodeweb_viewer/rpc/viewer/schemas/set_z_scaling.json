@@ -2,12 +2,17 @@
   "rpc": "set_z_scaling",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "z_scale": {
       "type": "number",
       "minimum": 1
     }
   },
   "required": [
+    "scene_id",
     "z_scale"
   ],
   "additionalProperties": false,

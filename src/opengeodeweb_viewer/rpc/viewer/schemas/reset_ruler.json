@@ -1,8 +1,15 @@
 {
   "rpc": "reset_ruler",
   "type": "object",
-  "properties": {},
-  "required": [],
+  "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "scene_id"
+  ],
   "additionalProperties": false,
   "response": {
     "type": "object",

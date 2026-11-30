@@ -2,6 +2,10 @@
   "rpc": "picked_ids",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "x": {
       "type": "number"
     },
@@ -16,6 +20,7 @@
     }
   },
   "required": [
+    "scene_id",
     "x",
     "y",
     "ids"

@@ -2,6 +2,10 @@
   "rpc": "update_camera",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "camera_options": {
       "type": "object",
       "properties": {
@@ -51,6 +55,7 @@
     }
   },
   "required": [
+    "scene_id",
     "camera_options"
   ],
   "response": {

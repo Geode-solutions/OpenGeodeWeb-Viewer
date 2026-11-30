@@ -2,11 +2,16 @@
   "rpc": "grid_scale",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "visibility": {
       "title": "Visibility"
     }
   },
   "required": [
+    "scene_id",
     "visibility"
   ],
   "additionalProperties": false,

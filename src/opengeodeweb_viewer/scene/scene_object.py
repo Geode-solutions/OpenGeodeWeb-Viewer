@@ -7,6 +7,7 @@ from vtkmodules.vtkCommonDataModel import (
     vtkDataObject,
     vtkDataSet,
     vtkMultiBlockDataSet,
+    vtkPolyData,
     vtkVector2d,
 )
 from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
@@ -77,6 +78,8 @@ class SceneObject:
     edges_block_styles: dict[int, ModelEdgesStyle] = field(default_factory=dict)
     # Set by apply_basemap on a basemap: its drape over the georeferenced data
     drape_actor: vtkActor | None = None
+    # Base only: the top surfaces it drapes in this scene, for its detail
+    draped_surfaces: list[vtkPolyData] = field(default_factory=list)
 
     def connect_mappers(self, pipeline: VtkPipeline) -> None:
         self.mapper.SetInputConnection(pipeline.filter.GetOutputPort())

@@ -10,6 +10,7 @@ class GetPointPosition(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
+    scene_id: str
     x: int
     y: int
 

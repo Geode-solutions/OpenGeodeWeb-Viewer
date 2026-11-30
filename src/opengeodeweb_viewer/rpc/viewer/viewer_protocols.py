@@ -1,7 +1,7 @@
 # Standard library imports
 import math
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 from opengeodeweb_microservice.schemas import get_schemas_dict
 from vtkmodules.vtkCommonCore import reference, vtkPoints, vtkUnsignedCharArray
@@ -13,16 +13,9 @@ from vtkmodules.vtkCommonDataModel import (
     vtkPolyData,
 )
 from vtkmodules.vtkCommonTransforms import vtkTransform
-from vtkmodules.vtkInteractionStyle import vtkInteractorStyleTrackball
-from vtkmodules.vtkInteractionWidgets import vtkOrientationMarkerWidget
 
 # Third party imports
 from vtkmodules.vtkIOImage import vtkJPEGWriter, vtkPNGWriter
-from vtkmodules.vtkRenderingAnnotation import (
-    vtkAxesActor,
-    vtkCubeAxesActor,
-    vtkScalarBarActor,
-)
 from vtkmodules.vtkRenderingCore import (
     vtkAbstractMapper,
     vtkActor,
@@ -34,7 +27,6 @@ from vtkmodules.vtkRenderingCore import (
     vtkWindowToImageFilter,
     vtkWorldPointPicker,
 )
-from vtkmodules.vtkRenderingUI import vtkGenericRenderWindowInteractor
 
 from opengeodeweb_viewer.object.object_methods import VtkObjectView
 from opengeodeweb_viewer.orientation_marker import NO_MARKER, build_marker, style_marker
@@ -45,7 +37,10 @@ from opengeodeweb_viewer.text_style import TextStyle
 from opengeodeweb_viewer.typed_rpc import typed_rpc
 
 # Local application imports
-from opengeodeweb_viewer.vtk_pipeline import ClippingPlanePreview, RulerPipeline
+from opengeodeweb_viewer.vtk_pipeline import ClippingPlanePreview
+
+if TYPE_CHECKING:
+    from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
 
 MIN_CLOSED_CURVE_POINTS = 2
 MIN_SURFACE_POINTS = 3
@@ -57,8 +52,6 @@ class VtkViewerView(VtkObjectView):
 
     def __init__(self) -> None:
         super().__init__()
-        self._preview_actor: vtkActor | None = None
-        self._clipping_plane_previews: list[ClippingPlanePreview] = []
 
     @typed_rpc(viewer_prefix, schemas.create_scene_route)
     def create_scene(self, params: schemas.CreateScene) -> schemas.CreateSceneResponse:
@@ -94,54 +87,9 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.reset_visualization_route)
     def reset_visualization(
-        self, _params: schemas.ResetVisualization
+        self, params: schemas.ResetVisualization
     ) -> schemas.ResetVisualizationResponse:
-        render_window = self.getView("-1")
-        renderer = render_window.GetRenderers().GetFirstRenderer()
-        renderer.RemoveAllViewProps()
-        self._clipping_plane_previews = []
-
-        grid_scale = vtkCubeAxesActor()
-        grid_scale.SetCamera(renderer.GetActiveCamera())
-        grid_scale.DrawXGridlinesOn()
-        grid_scale.DrawYGridlinesOn()
-        grid_scale.DrawZGridlinesOn()
-        grid_scale.SetGridLineLocation(grid_scale.VTK_GRID_LINES_FURTHEST)
-        grid_scale.SetFlyModeToOuterEdges()
-        grid_scale.SetXTitle("X")
-        grid_scale.SetYTitle("Y")
-        grid_scale.SetZTitle("Z")
-
-        grid_scale.VisibilityOff()
-        self.set_grid_scale(grid_scale)
-
-        renderer.AddActor(grid_scale)
-
-        render_window_interactor = vtkGenericRenderWindowInteractor()
-        render_window_interactor.SetRenderWindow(render_window)
-        style = vtkInteractorStyleTrackball()
-        render_window_interactor.SetInteractorStyle(style)
-        render_window_interactor.EnableRenderOff()
-        widget = vtkOrientationMarkerWidget()
-        widget.SetInteractor(render_window_interactor)
-        widget.SetViewport(0.8, 0.0, 1, 0.2)
-        axes = vtkAxesActor()
-        widget.SetOrientationMarker(axes)
-        widget.EnabledOn()
-        widget.InteractiveOff()
-
-        self.set_axes(axes)
-        self.set_widget(widget)
-        ruler = RulerPipeline()
-        ruler.add_to_renderer(renderer)
-        self.set_ruler(ruler)
-
-        self.set_scene_text_style(TextStyle())
-        self.apply_scene_text_style()
-
-        renderer.SetBackground([180 / 255, 180 / 255, 180 / 255])
-
-        renderer.ResetCamera()
+        self.get_scene(params.scene_id).reset()
         return schemas.ResetVisualizationResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_background_color_route)
@@ -149,32 +97,28 @@ class VtkViewerView(VtkObjectView):
         self, params: schemas.SetBackgroundColor
     ) -> schemas.SetBackgroundColorResponse:
         color = params.color
-        render_window = self.getView("-1")
-        renderer = render_window.GetRenderers().GetFirstRenderer()
-
+        renderer = self.get_scene(params.scene_id).renderer
         renderer.SetBackground([color.red / 255, color.green / 255, color.blue / 255])
         return schemas.SetBackgroundColorResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_text_style_route)
     def update_text_style(self, params: schemas.SetTextStyle) -> schemas.SetTextStyleResponse:
         color = params.color
-        self.set_scene_text_style(
-            TextStyle(
-                color=(color.red, color.green, color.blue),
-                font_family=params.font_family.value,
-                opacity=params.opacity,
-            )
+        scene = self.get_scene(params.scene_id)
+        scene.text_style = TextStyle(
+            color=(color.red, color.green, color.blue),
+            font_family=params.font_family.value,
+            opacity=params.opacity,
         )
-        self.apply_scene_text_style()
+        self.apply_scene_text_style(params.scene_id)
         return schemas.SetTextStyleResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_orientation_widget_route)
     def update_orientation_widget(
         self, params: schemas.SetOrientationWidget
     ) -> schemas.SetOrientationWidgetResponse:
-        widget = self.get_widget()
-        if widget is None:
-            return schemas.SetOrientationWidgetResponse()
+        scene = self.get_scene(params.scene_id)
+        widget = scene.widget
         visibility = widget.GetOrientationMarker().GetVisibility()
         widget.EnabledOff()
         if params.marker.value == NO_MARKER:
@@ -184,7 +128,7 @@ class VtkViewerView(VtkObjectView):
             widget.GetOrientationMarker().SetVisibility(visibility)
             return schemas.SetOrientationWidgetResponse()
         marker = build_marker(params.marker.value)
-        style_marker(marker, self.get_scene_text_style())
+        style_marker(marker, scene.text_style)
         widget.SetOrientationMarker(marker)
         widget.EnabledOn()
         widget.InteractiveOff()
@@ -192,14 +136,13 @@ class VtkViewerView(VtkObjectView):
         return schemas.SetOrientationWidgetResponse()
 
     @typed_rpc(viewer_prefix, schemas.reset_camera_route)
-    def reset_camera(self, _params: schemas.ResetCamera) -> schemas.ResetCameraResponse:
-        render_window = self.getView("-1")
-        render_window.GetRenderers().GetFirstRenderer().ResetCamera()
+    def reset_camera(self, params: schemas.ResetCamera) -> schemas.ResetCameraResponse:
+        self.get_scene(params.scene_id).renderer.ResetCamera()
         return schemas.ResetCameraResponse()
 
     @typed_rpc(viewer_prefix, schemas.take_screenshot_route)
     def take_screenshot(self, params: schemas.TakeScreenshot) -> schemas.TakeScreenshotResponse:
-        render_window = self.getView("-1")
+        render_window = self.get_scene(params.scene_id).render_window
 
         w2if = vtkWindowToImageFilter()
         include_background = params.include_background
@@ -255,7 +198,7 @@ class VtkViewerView(VtkObjectView):
         data = self.get_vtk_pipeline(params.id)
         reader = data.reader
         reader.Update()
-        mapper = data.mapper
+        mapper = self.get_scene_object(params.scene_id, params.id).mapper
         tag: Any = reference(0)
         output = reader.GetOutputDataObject(0)
         if not isinstance(output, vtkDataSet):
@@ -277,7 +220,7 @@ class VtkViewerView(VtkObjectView):
     def get_point_position(
         self, params: schemas.GetPointPosition
     ) -> schemas.GetPointPositionResponse:
-        renderer = self.get_renderer()
+        renderer = self.get_scene(params.scene_id).renderer
         # If clicking on an object
         prop_picker = vtkPropPicker()
         if prop_picker.Pick(params.x, params.y, 0.0, renderer):
@@ -291,21 +234,20 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.pick_colormap_route)
     def pick_colormap(self, params: schemas.PickColormap) -> schemas.PickColormapResponse:
-
-        render_window = self.getView("-1")
-        size = render_window.GetSize()
+        scene = self.get_scene(params.scene_id)
+        size = scene.render_window.GetSize()
         nx = params.x / size[0]
         ny = 1.0 - (params.y / size[1])
 
-        for data_id, pipeline in self.get_data_base().items():
+        for data_id, scene_object in scene.objects.items():
             # A model has one scalar bar per attribute, each coloring some of its blocks
-            if isinstance(pipeline.mapper, vtkCompositePolyDataMapper):
-                for scalar_bar in pipeline.scalar_bars.values():
+            if isinstance(scene_object.mapper, vtkCompositePolyDataMapper):
+                for scalar_bar in scene_object.scalar_bars.values():
                     if self.is_scalar_bar_clicked(scalar_bar.actor, nx, ny):
                         return schemas.PickColormapResponse(
                             data_id=data_id, block_ids=scalar_bar.block_ids
                         )
-            elif self.is_scalar_bar_clicked(pipeline.scalar_bar, nx, ny):
+            elif self.is_scalar_bar_clicked(scene_object.scalar_bar, nx, ny):
                 return schemas.PickColormapResponse(data_id=data_id)
 
         return schemas.PickColormapResponse()
@@ -335,13 +277,16 @@ class VtkViewerView(VtkObjectView):
     @typed_rpc(viewer_prefix, schemas.picked_ids_route)
     def picked_ids(self, params: schemas.PickedIDS) -> schemas.PickedIDSResponse:
         picker = vtkCellPicker(tolerance=0.005)
+        scene = self.get_scene(params.scene_id)
         # Retrieve all actors under the clicked coordinates
         actors, flat_index = self.pick_actors_under_coordinate(
-            params.ids, params.x, params.y, picker
+            scene, params.ids, params.x, params.y, picker
         )
         # Filter pipeline IDs whose actors are in the picked list
         array_ids = [
-            data_id for data_id in params.ids if self.get_vtk_pipeline(data_id).actor in actors
+            data_id
+            for data_id in params.ids
+            if self.get_scene_object(params.scene_id, data_id).actor in actors
         ]
         if not array_ids:
             return schemas.PickedIDSResponse(array_ids=[])
@@ -350,33 +295,28 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.grid_scale_route)
     def toggle_grid_scale(self, params: schemas.GridScale) -> schemas.GridScaleResponse:
-        grid_scale = self.get_grid_scale()
-        if grid_scale is not None:
-            grid_scale.SetVisibility(params.visibility)
+        self.get_scene(params.scene_id).grid_scale.SetVisibility(params.visibility)
         return schemas.GridScaleResponse()
 
     @typed_rpc(viewer_prefix, schemas.axes_route)
     def toggle_axes(self, params: schemas.Axes) -> schemas.AxesResponse:
-        widget = self.get_widget()
-        if widget is not None:
-            widget.GetOrientationMarker().SetVisibility(params.visibility)
+        self.get_scene(params.scene_id).widget.GetOrientationMarker().SetVisibility(
+            params.visibility
+        )
         return schemas.AxesResponse()
 
     @typed_rpc(viewer_prefix, schemas.update_camera_route)
     def update_camera(self, params: schemas.UpdateCamera) -> schemas.UpdateCameraResponse:
         camera_options = params.camera_options
-
-        render_window = self.getView("-1")
-        camera = render_window.GetRenderers().GetFirstRenderer().GetActiveCamera()
+        scene = self.get_scene(params.scene_id)
+        camera = scene.renderer.GetActiveCamera()
 
         camera.SetFocalPoint(camera_options.focal_point)
         camera.SetViewUp(camera_options.view_up)
         camera.SetPosition(camera_options.position)
         camera.SetViewAngle(camera_options.view_angle)
         camera.SetClippingRange(camera_options.clipping_range)
-        ruler = self.get_ruler()
-        if ruler is not None:
-            ruler.update_scale(self.get_renderer())
+        scene.ruler.update_scale(scene.renderer)
         return schemas.UpdateCameraResponse()
 
     @typed_rpc(viewer_prefix, schemas.render_route)
@@ -386,24 +326,26 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.highlight_route)
     def set_highlight(self, params: schemas.Highlight) -> schemas.HighlightResponse:
+        scene = self.get_scene(params.scene_id)
         # Clear previous highlights
-        self.clear_highlights(params.ids)
+        self.clear_highlights(scene, params.ids)
         picker = vtkCellPicker(tolerance=0.005)
         # Perform pick operation to identify clicked pipeline and primitive ID
         data_id, id_to_select = self.pick_cell_or_point(
-            params.ids, params.x, params.y, params.field_type.value, picker
+            scene, params.ids, (params.x, params.y), params.field_type.value, picker
         )
         if not data_id or id_to_select == -1:
-            self.render(-1)
+            self.render(params.scene_id)
             return schemas.HighlightResponse()
         # Retrieve picked composite block information
         pipeline = self.get_vtk_pipeline(data_id)
-        dataset, geode_id = self.get_composite_block_info(pipeline, picker)
+        scene_object = self.get_scene_object(params.scene_id, data_id)
+        dataset, geode_id = self.get_composite_block_info(pipeline, scene_object, picker)
         # Update highlight visibility and extract attributes from the picked element
-        self.update_highlight(pipeline, id_to_select, params.field_type.value, dataset)
-        self.render(-1)
+        self.update_highlight(scene_object, id_to_select, params.field_type.value, dataset)
+        self.render(params.scene_id)
         data_attributes = self.extract_picked_attributes(
-            pipeline, id_to_select, params.field_type.value, dataset
+            scene_object, id_to_select, params.field_type.value, dataset
         )
         return schemas.HighlightResponse(
             id=data_id,
@@ -417,17 +359,20 @@ class VtkViewerView(VtkObjectView):
     def set_clipping_planes_rpc(
         self, params: schemas.ClippingPlanes
     ) -> schemas.ClippingPlanesResponse:
+        scene = self.get_scene(params.scene_id)
         self.set_clipping_planes(params.ids, params.planes)
-        self._update_clipping_plane_previews(params.ids, params.planes)
+        self._update_clipping_plane_previews(scene, params.ids, params.planes)
         return schemas.ClippingPlanesResponse()
 
     @typed_rpc(viewer_prefix, schemas.shrink_route)
     def set_shrink_rpc(self, params: schemas.Shrink) -> schemas.ShrinkResponse:
+        self.get_scene(params.scene_id)
         self.set_shrink(params.ids, params.shrink_factor)
         return schemas.ShrinkResponse()
 
     @typed_rpc(viewer_prefix, schemas.explode_route)
     def set_explode_rpc(self, params: schemas.Explode) -> schemas.ExplodeResponse:
+        self.get_scene(params.scene_id)
         exploded_bounds = self.set_explode(params.ids, params.explode_factor)
         return schemas.ExplodeResponse(
             exploded_bounds=[
@@ -438,75 +383,77 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.slice_route)
     def set_slice_rpc(self, params: schemas.Slice) -> schemas.SliceResponse:
+        self.get_scene(params.scene_id)
         return schemas.SliceResponse(max_indices=self.set_slice(params.ids, params.slices))
 
     @typed_rpc(viewer_prefix, schemas.threshold_route)
     def set_threshold_rpc(self, params: schemas.Threshold) -> schemas.ThresholdResponse:
+        self.get_scene(params.scene_id)
         self.set_threshold(params.ids, params.attributes)
         return schemas.ThresholdResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_z_scaling_route)
     def set_z_scaling(self, params: schemas.SetZScaling) -> schemas.SetZScalingResponse:
-        render_window = self.getView("-1")
-        renderer = render_window.GetRenderers().GetFirstRenderer()
-        cam = renderer.GetActiveCamera()
+        scene = self.get_scene(params.scene_id)
+        cam = scene.renderer.GetActiveCamera()
         transform = vtkTransform()
         transform.Scale(1, 1, params.z_scale)
         cam.SetModelTransformMatrix(transform.GetMatrix())
-        grid_scale = self.get_grid_scale()
-        if grid_scale is not None:
-            grid_scale.SetUse2DMode(True)  # noqa: FBT003 VTK API
+        scene.grid_scale.SetUse2DMode(True)  # noqa: FBT003 VTK API
         return schemas.SetZScalingResponse()
 
     @typed_rpc(viewer_prefix, schemas.preview_points_route)
     def preview_points(self, params: schemas.PreviewPoints) -> schemas.PreviewPointsResponse:
+        scene = self.get_scene(params.scene_id)
         points_data = params.points
         style_name = params.style.value if hasattr(params.style, "value") else params.style
 
         if not points_data:
-            if self._preview_actor is not None:
-                self.get_renderer().RemoveActor(self._preview_actor)
-                self._preview_actor = None
-                self.render(-1)
+            if scene.preview_actor is not None:
+                scene.renderer.RemoveActor(scene.preview_actor)
+                scene.preview_actor = None
+                self.render(params.scene_id)
             return schemas.PreviewPointsResponse()
-        self._ensure_preview_actor()
-        self._preview_points.Reset()
-        self._preview_verts.Reset()
+        polydata = self._ensure_preview_polydata(scene)
+        points = polydata.GetPoints()
+        verts = polydata.GetVerts()
+        points.Reset()
+        verts.Reset()
 
         colors = vtkUnsignedCharArray()
         colors.SetName("Colors")
         colors.SetNumberOfComponents(3)
 
         for i, pt in enumerate(points_data):
-            self._preview_points.InsertNextPoint(pt.x, pt.y, pt.z)
-            self._preview_verts.InsertNextCell(1, [i])
+            points.InsertNextPoint(pt.x, pt.y, pt.z)
+            verts.InsertNextCell(1, [i])
             if style_name in ["curve", "surface"] and i == 0:
                 colors.InsertNextTuple3(60, 153, 131)
             else:
                 colors.InsertNextTuple3(102, 102, 102)
 
-        self._preview_polydata.GetPointData().SetScalars(colors)
-        self._preview_polydata.GetPointData().SetActiveScalars("Colors")
+        polydata.GetPointData().SetScalars(colors)
+        polydata.GetPointData().SetActiveScalars("Colors")
 
         lines, polys = self._preview_cells(style_name, len(points_data), closed=bool(params.closed))
-        self._preview_polydata.SetLines(lines)
-        self._preview_polydata.SetPolys(polys)
-        self._preview_polydata.Modified()
-        self.render(-1)
+        polydata.SetLines(lines)
+        polydata.SetPolys(polys)
+        polydata.Modified()
+        self.render(params.scene_id)
         return schemas.PreviewPointsResponse()
 
     def _update_clipping_plane_previews(
-        self, data_ids: list[str], planes_data: list[schemas.Plane]
+        self, scene: Scene, data_ids: list[str], planes_data: list[schemas.Plane]
     ) -> None:
         # Unclipping some data must keep the previews of the data still clipped
         if not planes_data and any(
-            pipeline.clipping_filter is not None for pipeline in self.get_data_base().values()
+            self.get_vtk_pipeline(data_id).clipping_filter is not None for data_id in scene.objects
         ):
             return
-        renderer = self.get_renderer()
-        for preview in self._clipping_plane_previews:
+        renderer = scene.renderer
+        for preview in scene.clipping_plane_previews:
             renderer.RemoveActor(preview.actor)
-        self._clipping_plane_previews = []
+        scene.clipping_plane_previews = []
         # Unclipped bounds of the targets, so successive calls do not shrink the previews
         bounding_box = vtkBoundingBox()
         bounds = [0.0] * 6
@@ -526,25 +473,25 @@ class VtkViewerView(VtkObjectView):
                 color=plane_info.color,
             )
             renderer.AddActor(preview.actor)
-            self._clipping_plane_previews.append(preview)
+            scene.clipping_plane_previews.append(preview)
 
-    def _ensure_preview_actor(self) -> None:
-        if self._preview_actor is None:
-            self._preview_points = vtkPoints()
-            self._preview_verts = vtkCellArray()
-            self._preview_polydata = vtkPolyData()
-            self._preview_polydata.SetPoints(self._preview_points)
-            self._preview_polydata.SetVerts(self._preview_verts)
-            self._preview_mapper = vtkDataSetMapper()
-            self._preview_mapper.SetInputData(self._preview_polydata)
-            self._preview_mapper.ScalarVisibilityOn()
-            self._preview_mapper.SetColorModeToDirectScalars()
-            self._preview_actor = vtkActor()
-            self._preview_actor.SetMapper(self._preview_mapper)
-            prop = self._preview_actor.GetProperty()
+    @staticmethod
+    def _ensure_preview_polydata(scene: Scene) -> vtkPolyData:
+        if scene.preview_actor is None:
+            polydata = vtkPolyData()
+            polydata.SetPoints(vtkPoints())
+            polydata.SetVerts(vtkCellArray())
+            mapper = vtkDataSetMapper()
+            mapper.SetInputData(polydata)
+            mapper.ScalarVisibilityOn()
+            mapper.SetColorModeToDirectScalars()
+            scene.preview_actor = vtkActor()
+            scene.preview_actor.SetMapper(mapper)
+            prop = scene.preview_actor.GetProperty()
             prop.SetPointSize(10)
             prop.SetLineWidth(2)
-            self.get_renderer().AddActor(self._preview_actor)
+            scene.renderer.AddActor(scene.preview_actor)
+        return cast("vtkPolyData", scene.preview_actor.GetMapper().GetInput())
 
     @staticmethod
     def _preview_cells(
@@ -563,23 +510,15 @@ class VtkViewerView(VtkObjectView):
             polys.InsertNextCell(point_count, list(range(point_count)))
         return lines, polys
 
-    def _get_initialized_ruler(self) -> RulerPipeline:
-        ruler = self.get_ruler()
-        if ruler is None:
-            msg = "Ruler is not initialized"
-            raise RuntimeError(msg)
-        return ruler
-
     @typed_rpc(viewer_prefix, schemas.ruler_route)
     def set_ruler_rpc(self, params: schemas.Ruler) -> schemas.RulerResponse:
-        ruler = self._get_initialized_ruler()
+        scene = self.get_scene(params.scene_id)
         point1 = params.points[0]
         point2 = params.points[1] if len(params.points) > 1 else None
-        distance = ruler.set_endpoints(point1, point2, renderer=self.get_renderer())
+        distance = scene.ruler.set_endpoints(point1, point2, renderer=scene.renderer)
         return schemas.RulerResponse(distance=distance, point1=point1, point2=point2)
 
     @typed_rpc(viewer_prefix, schemas.reset_ruler_route)
-    def reset_ruler(self, _params: schemas.ResetRuler) -> schemas.ResetRulerResponse:
-        ruler = self._get_initialized_ruler()
-        ruler.reset()
+    def reset_ruler(self, params: schemas.ResetRuler) -> schemas.ResetRulerResponse:
+        self.get_scene(params.scene_id).ruler.reset()
         return schemas.ResetRulerResponse()

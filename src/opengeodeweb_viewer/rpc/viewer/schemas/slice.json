@@ -2,6 +2,10 @@
   "rpc": "slice",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "ids": {
       "type": "array",
       "items": {
@@ -32,6 +36,7 @@
     }
   },
   "required": [
+    "scene_id",
     "ids",
     "slices"
   ],

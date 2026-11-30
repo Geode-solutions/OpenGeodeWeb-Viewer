@@ -33,6 +33,7 @@ class Threshold(DataClassJsonMixin):
 
     attributes: List[Attribute]
     ids: List[DataId]
+    scene_id: str
 
 
 @dataclass

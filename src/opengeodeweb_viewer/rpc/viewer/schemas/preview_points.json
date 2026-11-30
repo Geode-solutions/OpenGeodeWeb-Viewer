@@ -2,6 +2,10 @@
   "rpc": "preview_points",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "points": {
       "type": "array",
       "items": {
@@ -21,6 +25,7 @@
     }
   },
   "required": [
+    "scene_id",
     "points",
     "style"
   ],

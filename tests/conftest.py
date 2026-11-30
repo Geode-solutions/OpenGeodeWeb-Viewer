@@ -119,17 +119,20 @@ class ServerMonitor:
         view_id = str(self.get_result("opengeodeweb_viewer.viewer.create_scene")["view_id"])
         self.view_ids[scene_id] = view_id
         self.call("viewport.image.push.observer.add", [view_id])
-        self._drain_initial_messages()
+        self._drain_initial_messages(view_id)
         return view_id
 
     def compare_image(self, filename: str, scene_id: str = "scene_1") -> bool:
         view_id = self.view_ids[scene_id]
-        self.call(
-            VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["render"]["rpc"],
-            [{"scene_id": scene_id}],
+        render_rpc = (
+            VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["render"]["rpc"]
         )
+        self.call(render_rpc, [{"scene_id": scene_id}])
         while True:
             response = self.get_response()
+            if response.get("id") == "rpc:" + render_rpc and "error" in response:
+                msg = f"{render_rpc} failed: {response['error']}"
+                raise RuntimeError(msg)
             result = response.get("result")
             if not isinstance(result, dict) or "image" not in result:
                 logger.info("response = %s", response)
@@ -153,7 +156,7 @@ class ServerMonitor:
             }
         )
 
-    def _drain_initial_messages(self, timeout: float = 10.0) -> None:
+    def _drain_initial_messages(self, view_id: str, timeout: float = 10.0) -> None:
         self.ws.settimeout(timeout)
         self.get_result("viewport.image.push.observer.add")
         # A fresh view then publishes its initial image, a reused one may not
@@ -161,7 +164,11 @@ class ServerMonitor:
         try:
             while True:
                 result = self.get_response().get("result")
-                if isinstance(result, dict) and "image" in result:
+                if (
+                    isinstance(result, dict)
+                    and "image" in result
+                    and str(result.get("id")) == view_id
+                ):
                     return
         except WebSocketTimeoutException:
             logger.info("No initial image received")

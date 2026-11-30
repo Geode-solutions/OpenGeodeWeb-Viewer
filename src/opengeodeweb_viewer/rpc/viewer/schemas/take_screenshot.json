@@ -2,6 +2,10 @@
   "rpc": "take_screenshot",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "filename": {
       "title": "Filename"
     },
@@ -28,6 +32,7 @@
     }
   },
   "required": [
+    "scene_id",
     "filename",
     "output_extension",
     "include_background"

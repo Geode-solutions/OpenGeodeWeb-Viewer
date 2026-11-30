@@ -21,6 +21,7 @@ class SetTextStyle(DataClassJsonMixin):
     color: ColorRGB
     font_family: FontFamily
     opacity: Opacity
+    scene_id: str
 
 
 @dataclass

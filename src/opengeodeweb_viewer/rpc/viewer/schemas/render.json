@@ -7,7 +7,9 @@
       "minLength": 1
     }
   },
-  "required": [],
+  "required": [
+    "scene_id"
+  ],
   "additionalProperties": false,
   "response": {
     "type": "object",

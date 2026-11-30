@@ -5090,6 +5090,10 @@
         "rpc": "update_data",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -5098,6 +5102,7 @@
           }
         },
         "required": [
+          "scene_id",
           "id"
         ],
         "additionalProperties": false,
@@ -5113,6 +5118,10 @@
         "rpc": "update_camera",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "camera_options": {
             "type": "object",
             "properties": {
@@ -5162,6 +5171,7 @@
           }
         },
         "required": [
+          "scene_id",
           "camera_options"
         ],
         "response": {
@@ -5176,6 +5186,10 @@
         "rpc": "threshold",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -5227,6 +5241,7 @@
           }
         },
         "required": [
+          "scene_id",
           "ids",
           "attributes"
         ],
@@ -5243,6 +5258,10 @@
         "rpc": "take_screenshot",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "filename": {
             "title": "Filename",
             "type": "string",
@@ -5271,6 +5290,7 @@
           }
         },
         "required": [
+          "scene_id",
           "filename",
           "output_extension",
           "include_background"
@@ -5294,6 +5314,10 @@
         "rpc": "slice",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -5327,6 +5351,7 @@
           }
         },
         "required": [
+          "scene_id",
           "ids",
           "slices"
         ],
@@ -5354,6 +5379,10 @@
         "rpc": "shrink",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -5370,6 +5399,7 @@
           }
         },
         "required": [
+          "scene_id",
           "ids",
           "shrink_factor"
         ],
@@ -5386,12 +5416,17 @@
         "rpc": "set_z_scaling",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "z_scale": {
             "type": "number",
             "minimum": 1
           }
         },
         "required": [
+          "scene_id",
           "z_scale"
         ],
         "additionalProperties": false,
@@ -5407,6 +5442,10 @@
         "rpc": "set_text_style",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "color": {
             "title": "ColorRGB",
             "type": "object",
@@ -5450,6 +5489,7 @@
           }
         },
         "required": [
+          "scene_id",
           "color",
           "font_family",
           "opacity"
@@ -5467,6 +5507,10 @@
         "rpc": "set_orientation_widget",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "marker": {
             "type": "string",
             "enum": [
@@ -5477,6 +5521,7 @@
           }
         },
         "required": [
+          "scene_id",
           "marker"
         ],
         "additionalProperties": false,
@@ -5492,6 +5537,10 @@
         "rpc": "set_background_color",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "color": {
             "title": "ColorRGB",
             "type": "object",
@@ -5521,6 +5570,7 @@
           }
         },
         "required": [
+          "scene_id",
           "color"
         ],
         "additionalProperties": false,
@@ -5536,6 +5586,10 @@
         "rpc": "ruler",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "points": {
             "type": "array",
             "items": {
@@ -5551,6 +5605,7 @@
           }
         },
         "required": [
+          "scene_id",
           "points"
         ],
         "additionalProperties": false,
@@ -5584,8 +5639,15 @@
         "$id": "opengeodeweb_viewer.viewer.reset_visualization",
         "rpc": "reset_visualization",
         "type": "object",
-        "properties": {},
-        "required": [],
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "scene_id"
+        ],
         "additionalProperties": false,
         "response": {
           "type": "object",
@@ -5598,8 +5660,15 @@
         "$id": "opengeodeweb_viewer.viewer.reset_ruler",
         "rpc": "reset_ruler",
         "type": "object",
-        "properties": {},
-        "required": [],
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "scene_id"
+        ],
         "additionalProperties": false,
         "response": {
           "type": "object",
@@ -5612,8 +5681,15 @@
         "$id": "opengeodeweb_viewer.viewer.reset_camera",
         "rpc": "reset_camera",
         "type": "object",
-        "properties": {},
-        "required": [],
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "scene_id"
+        ],
         "additionalProperties": false,
         "response": {
           "type": "object",
@@ -5632,7 +5708,9 @@
             "minLength": 1
           }
         },
-        "required": [],
+        "required": [
+          "scene_id"
+        ],
         "additionalProperties": false,
         "response": {
           "type": "object",
@@ -5674,6 +5752,10 @@
         "rpc": "preview_points",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "points": {
             "type": "array",
             "items": {
@@ -5711,6 +5793,7 @@
           }
         },
         "required": [
+          "scene_id",
           "points",
           "style"
         ],
@@ -5727,6 +5810,10 @@
         "rpc": "picked_ids",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "x": {
             "type": "number"
           },
@@ -5744,6 +5831,7 @@
           }
         },
         "required": [
+          "scene_id",
           "x",
           "y",
           "ids"
@@ -5778,6 +5866,10 @@
         "rpc": "pick_colormap",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "x": {
             "type": "number"
           },
@@ -5786,6 +5878,7 @@
           }
         },
         "required": [
+          "scene_id",
           "x",
           "y"
         ],
@@ -5812,6 +5905,10 @@
         "rpc": "highlight",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "x": {
             "type": "number"
           },
@@ -5835,6 +5932,7 @@
           }
         },
         "required": [
+          "scene_id",
           "x",
           "y",
           "field_type",
@@ -5892,12 +5990,17 @@
         "rpc": "grid_scale",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "visibility": {
             "title": "Visibility",
             "type": "boolean"
           }
         },
         "required": [
+          "scene_id",
           "visibility"
         ],
         "additionalProperties": false,
@@ -5913,6 +6016,10 @@
         "rpc": "get_point_position",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "x": {
             "type": "integer"
           },
@@ -5921,6 +6028,7 @@
           }
         },
         "required": [
+          "scene_id",
           "x",
           "y"
         ],
@@ -5951,6 +6059,10 @@
         "rpc": "explode",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -5967,6 +6079,7 @@
           }
         },
         "required": [
+          "scene_id",
           "ids",
           "explode_factor"
         ],
@@ -6061,6 +6174,10 @@
         "rpc": "clipping_planes",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -6134,6 +6251,7 @@
           }
         },
         "required": [
+          "scene_id",
           "ids",
           "planes"
         ],
@@ -6150,12 +6268,17 @@
         "rpc": "axes",
         "type": "object",
         "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "visibility": {
             "title": "Visibility",
             "type": "boolean"
           }
         },
         "required": [
+          "scene_id",
           "visibility"
         ],
         "additionalProperties": false,

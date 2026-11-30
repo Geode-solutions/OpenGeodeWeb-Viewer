@@ -20,6 +20,7 @@ class PreviewPoints(DataClassJsonMixin):
         print_dataclass(self)
 
     points: List[Point3D]
+    scene_id: str
     style: Style
     closed: Optional[bool] = None
 

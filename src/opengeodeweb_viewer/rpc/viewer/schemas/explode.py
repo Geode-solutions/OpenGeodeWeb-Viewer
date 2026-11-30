@@ -14,6 +14,7 @@ class Explode(DataClassJsonMixin):
 
     explode_factor: float
     ids: List[DataId]
+    scene_id: str
 
 
 @dataclass

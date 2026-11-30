@@ -12,6 +12,7 @@ class PickColormap(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
+    scene_id: str
     x: float
     y: float
 

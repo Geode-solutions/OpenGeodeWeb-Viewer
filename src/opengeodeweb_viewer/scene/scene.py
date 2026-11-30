@@ -70,6 +70,9 @@ class Scene:
     def reset(self) -> None:
         renderer = self.renderer
         renderer.RemoveAllViewProps()
+        # The props of the objects went with them
+        self.objects.clear()
+        self.preview_actor = None
         self.clipping_plane_previews = []
 
         grid_scale = vtkCubeAxesActor()

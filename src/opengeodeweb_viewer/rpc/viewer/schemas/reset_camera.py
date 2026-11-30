@@ -10,7 +10,7 @@ class ResetCamera(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
-    pass
+    scene_id: str
 
 
 @dataclass

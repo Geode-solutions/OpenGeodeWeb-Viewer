@@ -932,7 +932,8 @@ export interface ImportProjectResponse {
 }
 
 export interface ViewerUpdateDataParams {
-    id: DataId;
+    id:       DataId;
+    scene_id: string;
 }
 
 export interface ViewerUpdateDataResponse {
@@ -940,6 +941,7 @@ export interface ViewerUpdateDataResponse {
 
 export interface ViewerUpdateCameraParams {
     camera_options: CameraOptions;
+    scene_id:       string;
     [property: string]: any;
 }
 
@@ -958,6 +960,7 @@ export interface ViewerUpdateCameraResponse {
 export interface ViewerThresholdParams {
     attributes: AttributeElement[];
     ids:        DataId[];
+    scene_id:   string;
 }
 
 export interface AttributeElement {
@@ -978,6 +981,7 @@ export interface ViewerTakeScreenshotParams {
     height?:            number;
     include_background: boolean;
     output_extension:   OutputExtension;
+    scene_id:           string;
     width?:             number;
 }
 
@@ -988,8 +992,9 @@ export interface ViewerTakeScreenshotResponse {
 }
 
 export interface ViewerSliceParams {
-    ids:    DataId[];
-    slices: Slice[];
+    ids:      DataId[];
+    scene_id: string;
+    slices:   Slice[];
 }
 
 export interface Slice {
@@ -1003,6 +1008,7 @@ export interface ViewerSliceResponse {
 
 export interface ViewerShrinkParams {
     ids:           DataId[];
+    scene_id:      string;
     shrink_factor: number;
 }
 
@@ -1010,7 +1016,8 @@ export interface ViewerShrinkResponse {
 }
 
 export interface ViewerSetZScalingParams {
-    z_scale: number;
+    scene_id: string;
+    z_scale:  number;
 }
 
 export interface ViewerSetZScalingResponse {
@@ -1020,6 +1027,7 @@ export interface ViewerSetTextStyleParams {
     color:       ColorRGB;
     font_family: FontFamily;
     opacity:     Opacity;
+    scene_id:    string;
 }
 
 export type FontFamily = "arial" | "courier" | "times";
@@ -1028,7 +1036,8 @@ export interface ViewerSetTextStyleResponse {
 }
 
 export interface ViewerSetOrientationWidgetParams {
-    marker: Marker;
+    marker:   Marker;
+    scene_id: string;
 }
 
 export type Marker = "axes" | "compass" | "none";
@@ -1037,14 +1046,16 @@ export interface ViewerSetOrientationWidgetResponse {
 }
 
 export interface ViewerSetBackgroundColorParams {
-    color: ColorRGB;
+    color:    ColorRGB;
+    scene_id: string;
 }
 
 export interface ViewerSetBackgroundColorResponse {
 }
 
 export interface ViewerRulerParams {
-    points: Array<number[]>;
+    points:   Array<number[]>;
+    scene_id: string;
 }
 
 export interface ViewerRulerResponse {
@@ -1054,25 +1065,28 @@ export interface ViewerRulerResponse {
 }
 
 export interface ViewerResetVisualizationParams {
+    scene_id: string;
 }
 
 export interface ViewerResetVisualizationResponse {
 }
 
 export interface ViewerResetRulerParams {
+    scene_id: string;
 }
 
 export interface ViewerResetRulerResponse {
 }
 
 export interface ViewerResetCameraParams {
+    scene_id: string;
 }
 
 export interface ViewerResetCameraResponse {
 }
 
 export interface ViewerRenderParams {
-    scene_id?: string;
+    scene_id: string;
 }
 
 export interface ViewerRenderResponse {
@@ -1087,9 +1101,10 @@ export interface ViewerRemoveFromSceneResponse {
 }
 
 export interface ViewerPreviewPointsParams {
-    closed?: boolean;
-    points:  Point3D[];
-    style:   Style;
+    closed?:  boolean;
+    points:   Point3D[];
+    scene_id: string;
+    style:    Style;
 }
 
 export type Style = "points" | "curve" | "surface";
@@ -1098,9 +1113,10 @@ export interface ViewerPreviewPointsResponse {
 }
 
 export interface ViewerPickedIDSParams {
-    ids: DataId[];
-    x:   number;
-    y:   number;
+    ids:      DataId[];
+    scene_id: string;
+    x:        number;
+    y:        number;
 }
 
 export interface ViewerPickedIDSResponse {
@@ -1109,8 +1125,9 @@ export interface ViewerPickedIDSResponse {
 }
 
 export interface ViewerPickColormapParams {
-    x: number;
-    y: number;
+    scene_id: string;
+    x:        number;
+    y:        number;
     [property: string]: any;
 }
 
@@ -1122,6 +1139,7 @@ export interface ViewerPickColormapResponse {
 export interface ViewerHighlightParams {
     field_type: PickedFieldType;
     ids:        DataId[];
+    scene_id:   string;
     x:          number;
     y:          number;
 }
@@ -1137,6 +1155,7 @@ export interface ViewerHighlightResponse {
 }
 
 export interface ViewerGridScaleParams {
+    scene_id:   string;
     visibility: Visibility;
 }
 
@@ -1144,8 +1163,9 @@ export interface ViewerGridScaleResponse {
 }
 
 export interface ViewerGetPointPositionParams {
-    x: number;
-    y: number;
+    scene_id: string;
+    x:        number;
+    y:        number;
 }
 
 export type ViewerGetPointPositionResponse = Point3D;
@@ -1153,6 +1173,7 @@ export type ViewerGetPointPositionResponse = Point3D;
 export interface ViewerExplodeParams {
     explode_factor: number;
     ids:            DataId[];
+    scene_id:       string;
 }
 
 export interface ViewerExplodeResponse {
@@ -1180,8 +1201,9 @@ export interface ViewerCreateSceneResponse {
 }
 
 export interface ViewerClippingPlanesParams {
-    ids:    DataId[];
-    planes: Plane[];
+    ids:      DataId[];
+    planes:   Plane[];
+    scene_id: string;
 }
 
 export interface Plane {
@@ -1194,6 +1216,7 @@ export interface ViewerClippingPlanesResponse {
 }
 
 export interface ViewerAxesParams {
+    scene_id:   string;
     visibility: Visibility;
 }
 

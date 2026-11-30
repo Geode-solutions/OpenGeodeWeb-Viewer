@@ -18,6 +18,7 @@ class SetOrientationWidget(DataClassJsonMixin):
         print_dataclass(self)
 
     marker: Marker
+    scene_id: str
 
 
 @dataclass

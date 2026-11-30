@@ -12,6 +12,7 @@ class UpdateData(DataClassJsonMixin):
         print_dataclass(self)
 
     id: DataId
+    scene_id: str
 
 
 @dataclass

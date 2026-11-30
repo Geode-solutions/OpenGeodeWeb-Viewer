@@ -2,6 +2,10 @@
   "rpc": "get_point_position",
   "type": "object",
   "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "x": {
       "type": "integer"
     },
@@ -10,6 +14,7 @@
     }
   },
   "required": [
+    "scene_id",
     "x",
     "y"
   ],

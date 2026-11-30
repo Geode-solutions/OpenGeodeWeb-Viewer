@@ -22,6 +22,7 @@ class TakeScreenshot(DataClassJsonMixin):
     filename: Filename
     include_background: bool
     output_extension: OutputExtension
+    scene_id: str
     height: Optional[int] = None
     width: Optional[int] = None
 

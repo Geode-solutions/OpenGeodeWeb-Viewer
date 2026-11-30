@@ -337,8 +337,6 @@ class BasemapState:
     detail_of: str | None = None
     # The georeferenced data it drapes, its drape actor is per scene
     drape_ids: list[str] = field(default_factory=list)
-    # Base only: the top surfaces it drapes, for its detail
-    draped_surfaces: list[vtkPolyData] = field(default_factory=list)
     # Every visible map (drape), and the visible maps not cropped (flat map around)
     full_texture: vtkTexture | None = None
     around_texture: vtkTexture | None = None

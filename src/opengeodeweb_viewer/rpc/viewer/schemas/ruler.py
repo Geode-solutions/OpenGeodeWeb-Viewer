@@ -13,6 +13,7 @@ class Ruler(DataClassJsonMixin):
         print_dataclass(self)
 
     points: List[List[float]]
+    scene_id: str
 
 
 @dataclass

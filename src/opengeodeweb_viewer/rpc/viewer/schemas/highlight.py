@@ -21,6 +21,7 @@ class Highlight(DataClassJsonMixin):
 
     field_type: FieldType
     ids: List[DataId]
+    scene_id: str
     x: float
     y: float
 

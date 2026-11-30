@@ -20,7 +20,7 @@ from vtkmodules.vtkRenderingCore import (
 # Local application imports
 from opengeodeweb_viewer.scene import SceneObject
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
-from opengeodeweb_viewer.vtk_protocol import VtkView
+from opengeodeweb_viewer.vtk_protocol import VtkView, scene_object_of
 
 if TYPE_CHECKING:
     from vtkmodules.vtkIOXML import vtkXMLReader
@@ -102,7 +102,8 @@ class VtkObjectView(VtkView):
         self.mark_basemaps_dirty([data_id])
 
     def remove_object(self, scene: Scene, data_id: str) -> None:
-        scene_object = scene.objects.pop(data_id)
+        scene_object = scene_object_of(scene, data_id)
+        del scene.objects[data_id]
         renderer = scene.renderer
         renderer.RemoveActor(scene_object.actor)
         renderer.RemoveActor(scene_object.highlight.actor)
@@ -125,8 +126,10 @@ class VtkObjectView(VtkView):
             renderer.RemoveActor(scene_object.drape_actor)
         # Before the deregistration: an unknown id always marks them dirty
         self.mark_basemaps_dirty([data_id])
+        self.update_scalar_bars_layout(scene)
 
     def deregister_dataset(self, data_id: str) -> None:
+        # remove_object already lays out the scalar bars of each scene it removes the data from
         for scene in self.get_scenes().values():
             if data_id in scene.objects:
                 self.remove_object(scene, data_id)

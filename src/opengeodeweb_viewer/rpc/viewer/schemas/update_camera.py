@@ -24,6 +24,7 @@ class UpdateCamera(DataClassJsonMixin):
         print_dataclass(self)
 
     camera_options: CameraOptions
+    scene_id: str
 
 
 @dataclass

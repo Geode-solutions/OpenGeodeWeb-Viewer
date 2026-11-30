@@ -15,6 +15,7 @@ class PickedIDS(DataClassJsonMixin):
         print_dataclass(self)
 
     ids: List[DataId]
+    scene_id: str
     x: float
     y: float
 

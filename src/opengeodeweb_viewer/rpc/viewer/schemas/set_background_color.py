@@ -12,6 +12,7 @@ class SetBackgroundColor(DataClassJsonMixin):
         print_dataclass(self)
 
     color: ColorRGB
+    scene_id: str
 
 
 @dataclass
