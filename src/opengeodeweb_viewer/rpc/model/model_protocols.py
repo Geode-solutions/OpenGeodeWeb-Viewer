@@ -16,7 +16,6 @@ from vtkmodules.vtkFiltersCore import vtkAppendDataSets
 from vtkmodules.vtkIOXML import vtkXMLMultiBlockDataReader
 from vtkmodules.vtkRenderingCore import (
     vtkActor,
-    vtkCompositeDataDisplayAttributes,
     vtkCompositePolyDataMapper,
 )
 
@@ -494,12 +493,8 @@ class VtkModelView(VtkObjectView):
             reader.SetFileName(str(vtm_path))
             prefetch_vtm_pieces(vtm_path)
             reader.Update()
-            mapper = vtkCompositePolyDataMapper()
-            attributes = vtkCompositeDataDisplayAttributes()
-            mapper.SetCompositeDataDisplayAttributes(attributes)
-            data = VtkPipeline(reader, mapper)
+            data = VtkPipeline(reader)
             geometry_output = cast("vtkMultiBlockDataSet", self.setup_pipeline(data, params.name))
-            self.highlight(data)
             iterator = geometry_output.NewTreeIterator()
             iterator.InitTraversal()
             while not iterator.IsDoneWithTraversal():
@@ -514,7 +509,7 @@ class VtkModelView(VtkObjectView):
                     name = meta.Get(vtkCompositeDataSet.NAME())
                     data.block_geode_ids.append(name)
                 iterator.GoToNextItem()
-            self.add_object(data_id, data)
+            self.register_object(data_id, data)
         except Exception:
             logger.exception("Error registering model %s", data_id)
             raise
@@ -522,7 +517,7 @@ class VtkModelView(VtkObjectView):
 
     @typed_rpc(model_prefix, schemas.deregister_route)
     def deregister_model(self, params: schemas.Deregister) -> schemas.DeregisterResponse:
-        self.remove_object(params.id)
+        self.deregister_dataset(params.id)
         return schemas.DeregisterResponse()
 
     @typed_rpc(model_prefix, schemas.visibility_route)

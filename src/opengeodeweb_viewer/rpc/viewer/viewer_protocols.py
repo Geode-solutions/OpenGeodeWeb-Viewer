@@ -36,21 +36,22 @@ from vtkmodules.vtkRenderingCore import (
 )
 from vtkmodules.vtkRenderingUI import vtkGenericRenderWindowInteractor
 
+from opengeodeweb_viewer.object.object_methods import VtkObjectView
 from opengeodeweb_viewer.orientation_marker import NO_MARKER, build_marker, style_marker
 from opengeodeweb_viewer.rpc.viewer import schemas
 from opengeodeweb_viewer.rpc.viewer.schemas.explode import ExplodedBound
+from opengeodeweb_viewer.scene import Scene
 from opengeodeweb_viewer.text_style import TextStyle
 from opengeodeweb_viewer.typed_rpc import typed_rpc
 
 # Local application imports
 from opengeodeweb_viewer.vtk_pipeline import ClippingPlanePreview, RulerPipeline
-from opengeodeweb_viewer.vtk_protocol import VtkView
 
 MIN_CLOSED_CURVE_POINTS = 2
 MIN_SURFACE_POINTS = 3
 
 
-class VtkViewerView(VtkView):
+class VtkViewerView(VtkObjectView):
     viewer_prefix = "opengeodeweb_viewer.viewer."
     viewer_schemas_dict = get_schemas_dict(Path(__file__).parent / "schemas")
 
@@ -58,6 +59,38 @@ class VtkViewerView(VtkView):
         super().__init__()
         self._preview_actor: vtkActor | None = None
         self._clipping_plane_previews: list[ClippingPlanePreview] = []
+
+    @typed_rpc(viewer_prefix, schemas.create_scene_route)
+    def create_scene(self, params: schemas.CreateScene) -> schemas.CreateSceneResponse:
+        scenes = self.get_scenes()
+        if params.scene_id in scenes:
+            raise ValueError(
+                {
+                    "code": 409,
+                    "name": "Conflict",
+                    "description": f"Scene {params.scene_id} already exists",
+                }
+            )
+        scene = Scene.create(params.scene_id, self.getApplication().GetObjectIdMap())
+        scenes[params.scene_id] = scene
+        return schemas.CreateSceneResponse(view_id=scene.view_id)
+
+    @typed_rpc(viewer_prefix, schemas.delete_scene_route)
+    def delete_scene(self, params: schemas.DeleteScene) -> schemas.DeleteSceneResponse:
+        # The data pipelines stay in the db: only the scene and its objects go
+        self.get_scene(params.scene_id).dispose()
+        del self.get_scenes()[params.scene_id]
+        return schemas.DeleteSceneResponse()
+
+    @typed_rpc(viewer_prefix, schemas.add_to_scene_route)
+    def add_to_scene(self, params: schemas.AddToScene) -> schemas.AddToSceneResponse:
+        self.add_object(self.get_scene(params.scene_id), params.id)
+        return schemas.AddToSceneResponse()
+
+    @typed_rpc(viewer_prefix, schemas.remove_from_scene_route)
+    def remove_from_scene(self, params: schemas.RemoveFromScene) -> schemas.RemoveFromSceneResponse:
+        self.remove_object(self.get_scene(params.scene_id), params.id)
+        return schemas.RemoveFromSceneResponse()
 
     @typed_rpc(viewer_prefix, schemas.reset_visualization_route)
     def reset_visualization(
@@ -347,8 +380,8 @@ class VtkViewerView(VtkView):
         return schemas.UpdateCameraResponse()
 
     @typed_rpc(viewer_prefix, schemas.render_route)
-    def render_now(self, _params: schemas.Render) -> schemas.RenderResponse:
-        self.render()
+    def render_now(self, params: schemas.Render) -> schemas.RenderResponse:
+        self.render(params.scene_id)
         return schemas.RenderResponse()
 
     @typed_rpc(viewer_prefix, schemas.highlight_route)

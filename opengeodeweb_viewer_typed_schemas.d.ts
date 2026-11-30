@@ -1072,9 +1072,18 @@ export interface ViewerResetCameraResponse {
 }
 
 export interface ViewerRenderParams {
+    scene_id?: string;
 }
 
 export interface ViewerRenderResponse {
+}
+
+export interface ViewerRemoveFromSceneParams {
+    id:       DataId;
+    scene_id: string;
+}
+
+export interface ViewerRemoveFromSceneResponse {
 }
 
 export interface ViewerPreviewPointsParams {
@@ -1155,6 +1164,21 @@ export interface ExplodedBound {
     id:     DataId;
 }
 
+export interface ViewerDeleteSceneParams {
+    scene_id: string;
+}
+
+export interface ViewerDeleteSceneResponse {
+}
+
+export interface ViewerCreateSceneParams {
+    scene_id: string;
+}
+
+export interface ViewerCreateSceneResponse {
+    view_id: string;
+}
+
 export interface ViewerClippingPlanesParams {
     ids:    DataId[];
     planes: Plane[];
@@ -1174,6 +1198,14 @@ export interface ViewerAxesParams {
 }
 
 export interface ViewerAxesResponse {
+}
+
+export interface ViewerAddToSceneParams {
+    id:       DataId;
+    scene_id: string;
+}
+
+export interface ViewerAddToSceneResponse {
 }
 
 export interface ErrorResponse {
@@ -1407,6 +1439,7 @@ export interface Schemas {
       readonly reset_ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_ruler"] & TypedSchema<ViewerResetRulerParams, ViewerResetRulerResponse>;
       readonly reset_camera: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_camera"] & TypedSchema<ViewerResetCameraParams, ViewerResetCameraResponse>;
       readonly render: (typeof json)["opengeodeweb_viewer"]["viewer"]["render"] & TypedSchema<ViewerRenderParams, ViewerRenderResponse>;
+      readonly remove_from_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["remove_from_scene"] & TypedSchema<ViewerRemoveFromSceneParams, ViewerRemoveFromSceneResponse>;
       readonly preview_points: (typeof json)["opengeodeweb_viewer"]["viewer"]["preview_points"] & TypedSchema<ViewerPreviewPointsParams, ViewerPreviewPointsResponse>;
       readonly picked_ids: (typeof json)["opengeodeweb_viewer"]["viewer"]["picked_ids"] & TypedSchema<ViewerPickedIDSParams, ViewerPickedIDSResponse>;
       readonly pick_colormap: (typeof json)["opengeodeweb_viewer"]["viewer"]["pick_colormap"] & TypedSchema<ViewerPickColormapParams, ViewerPickColormapResponse>;
@@ -1414,8 +1447,11 @@ export interface Schemas {
       readonly grid_scale: (typeof json)["opengeodeweb_viewer"]["viewer"]["grid_scale"] & TypedSchema<ViewerGridScaleParams, ViewerGridScaleResponse>;
       readonly get_point_position: (typeof json)["opengeodeweb_viewer"]["viewer"]["get_point_position"] & TypedSchema<ViewerGetPointPositionParams, ViewerGetPointPositionResponse>;
       readonly explode: (typeof json)["opengeodeweb_viewer"]["viewer"]["explode"] & TypedSchema<ViewerExplodeParams, ViewerExplodeResponse>;
+      readonly delete_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["delete_scene"] & TypedSchema<ViewerDeleteSceneParams, ViewerDeleteSceneResponse>;
+      readonly create_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["create_scene"] & TypedSchema<ViewerCreateSceneParams, ViewerCreateSceneResponse>;
       readonly clipping_planes: (typeof json)["opengeodeweb_viewer"]["viewer"]["clipping_planes"] & TypedSchema<ViewerClippingPlanesParams, ViewerClippingPlanesResponse>;
       readonly axes: (typeof json)["opengeodeweb_viewer"]["viewer"]["axes"] & TypedSchema<ViewerAxesParams, ViewerAxesResponse>;
+      readonly add_to_scene: (typeof json)["opengeodeweb_viewer"]["viewer"]["add_to_scene"] & TypedSchema<ViewerAddToSceneParams, ViewerAddToSceneResponse>;
     };
   };
 }

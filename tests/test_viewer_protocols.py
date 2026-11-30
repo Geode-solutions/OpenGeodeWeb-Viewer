@@ -35,6 +35,7 @@ mesh_id = "12345678901234567890123456789012"
 
 
 def test_reset_visualization(server: ServerMonitor) -> None:
+    server.create_scene()
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"]
@@ -637,3 +638,71 @@ def test_ruler(server: ServerMonitor) -> None:
         ],
     )
     assert server.compare_image("viewer/ruler.jpeg")
+
+
+def register_hat(server: ServerMonitor, dataset_factory: Callable[..., str]) -> str:
+    data_id = "00000000000000000000000123456789"
+    dataset_factory(data_id=data_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
+    server.call(
+        VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
+        [{"id": data_id, "name": "hat.vtp"}],
+    )
+    server.get_result(VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"])
+    return data_id
+
+
+def scene_rpc(server: ServerMonitor, name: str, params: dict[str, str]) -> dict[str, object]:
+    rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict[name]["rpc"]
+    server.call(rpc, [params])
+    return server.get_rpc_response(rpc)
+
+
+def test_create_scene(server: ServerMonitor) -> None:
+    first_view_id = server.create_scene()
+    second_view_id = server.create_scene("scene_2")
+    assert first_view_id != second_view_id
+
+
+def test_add_to_scene_shares_pipeline(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    server.create_scene()
+    server.create_scene("scene_2")
+    data_id = register_hat(server, dataset_factory)
+    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": data_id})
+    scene_rpc(server, "add_to_scene", {"scene_id": "scene_2", "id": data_id})
+    assert server.compare_image("viewer/add_to_scene.jpeg", "scene_1")
+    assert server.compare_image("viewer/add_to_scene.jpeg", "scene_2")
+
+
+def test_empty_scene_stays_empty(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    server.create_scene()
+    server.create_scene("scene_2")
+    data_id = register_hat(server, dataset_factory)
+    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": data_id})
+    assert server.compare_image("viewer/add_to_scene.jpeg", "scene_1")
+    assert server.compare_image("viewer/reset_visualization.jpeg", "scene_2")
+
+
+def test_remove_from_scene_keeps_data(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    server.create_scene()
+    server.create_scene("scene_2")
+    data_id = register_hat(server, dataset_factory)
+    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": data_id})
+    scene_rpc(server, "add_to_scene", {"scene_id": "scene_2", "id": data_id})
+    scene_rpc(server, "remove_from_scene", {"scene_id": "scene_1", "id": data_id})
+    assert server.compare_image("viewer/reset_visualization.jpeg", "scene_1")
+    assert server.compare_image("viewer/add_to_scene.jpeg", "scene_2")
+
+
+def test_delete_scene(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
+    server.create_scene()
+    server.create_scene("scene_2")
+    data_id = register_hat(server, dataset_factory)
+    scene_rpc(server, "delete_scene", {"scene_id": "scene_2"})
+    response = scene_rpc(server, "add_to_scene", {"scene_id": "scene_2", "id": data_id})
+    assert "error" in response

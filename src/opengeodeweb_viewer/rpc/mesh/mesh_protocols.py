@@ -74,7 +74,7 @@ class VtkMeshView(VtkObjectView):
 
     @typed_rpc(mesh_prefix, schemas.deregister_route)
     def deregister_mesh(self, params: schemas.Deregister) -> schemas.DeregisterResponse:
-        self.remove_object(params.id)
+        self.deregister_dataset(params.id)
         return schemas.DeregisterResponse()
 
     @typed_rpc(mesh_prefix, schemas.visibility_route)

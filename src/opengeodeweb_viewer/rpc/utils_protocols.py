@@ -41,8 +41,9 @@ class VtkUtilsView(VtkView):
 
     @typed_rpc(utils_prefix, schemas.import_project_route)
     def import_project(self, _params: schemas.ImportProject) -> schemas.ImportProjectResponse:
-        # Keep the widget and grid scale from the preceding reset_visualization:
-        # the scene style is applied to them after the import
+        for scene in self.get_scenes().values():
+            scene.dispose()
+        self.get_scenes().clear()
         self.get_data_base().clear()
 
         self._release_database()

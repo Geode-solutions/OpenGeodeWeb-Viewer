@@ -13,6 +13,7 @@ from .reset_visualization import *
 from .reset_ruler import *
 from .reset_camera import *
 from .render import *
+from .remove_from_scene import *
 from .preview_points import *
 from .picked_ids import *
 from .pick_colormap import *
@@ -20,5 +21,8 @@ from .highlight import *
 from .grid_scale import *
 from .get_point_position import *
 from .explode import *
+from .delete_scene import *
+from .create_scene import *
 from .clipping_planes import *
 from .axes import *
+from .add_to_scene import *

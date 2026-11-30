@@ -181,14 +181,10 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
 
         return str(Path(data_folder_path) / data_id / filename)
 
-    def reset_camera_clipping_range(self) -> None:
-        renderer = self.get_renderer()
-        grid_scale = self.get_grid_scale()
-        if grid_scale is not None and grid_scale.GetVisibility():
-            grid_scale.UseBoundsOn()
-            renderer.ResetCameraClippingRange()
-        else:
-            renderer.ResetCameraClippingRange()
+    def reset_camera_clipping_range(self, scene: Scene) -> None:
+        if scene.grid_scale.GetVisibility():
+            scene.grid_scale.UseBoundsOn()
+        scene.renderer.ResetCameraClippingRange()
 
     def setup_pipeline(self, pipeline: VtkPipeline, name: str) -> vtkDataObject | None:
         pipeline.filter.SetInputConnection(pipeline.reader.GetOutputPort())
@@ -196,10 +192,6 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         geometry_output: vtkDataObject | None = pipeline.filter.GetOutputDataObject(0)
         if geometry_output:
             geometry_output.SetObjectName(name)
-        if isinstance(pipeline.mapper, vtkCompositePolyDataMapper):
-            pipeline.mapper.SetInputDataObject(geometry_output)
-        else:
-            pipeline.connect_mappers()
         return geometry_output
 
     def update_highlight(
@@ -481,26 +473,24 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             attributes["coordinates"] = list(coords)
         return attributes
 
-    def update_grid_scale_and_clipping_range(self) -> None:
-        grid_scale = self.get_grid_scale()
-        if grid_scale is not None:
-            renderer = self.get_renderer()
-            if not grid_scale.GetVisibility():
-                self.fit_grid_scale_to_visible_props(
-                    grid_scale, renderer, basemap_actors(self.get_data_base())
-                )
-            final_bounds = list(grid_scale.GetBounds())
-            if final_bounds[0] <= final_bounds[1]:
-                for axis in range(3):
-                    dist = self._axis_display_length(renderer, final_bounds, axis)
-                    self._update_grid_scale_axis_labels(grid_scale, final_bounds, axis, dist)
-        self.reset_camera_clipping_range()
+    def update_grid_scale_and_clipping_range(self, scene: Scene) -> None:
+        grid_scale = scene.grid_scale
+        renderer = scene.renderer
+        if not grid_scale.GetVisibility():
+            self.fit_grid_scale_to_visible_props(
+                grid_scale, renderer, basemap_actors(self.get_data_base())
+            )
+        final_bounds = list(grid_scale.GetBounds())
+        if final_bounds[0] <= final_bounds[1]:
+            for axis in range(3):
+                dist = self._axis_display_length(renderer, final_bounds, axis)
+                self._update_grid_scale_axis_labels(grid_scale, final_bounds, axis, dist)
+        self.reset_camera_clipping_range(scene)
 
     def fit_grid_scale(self) -> None:
-        grid_scale = self.get_grid_scale()
-        if grid_scale is not None:
+        for scene in self.get_scenes().values():
             self.fit_grid_scale_to_visible_props(
-                grid_scale, self.get_renderer(), basemap_actors(self.get_data_base())
+                scene.grid_scale, scene.renderer, basemap_actors(self.get_data_base())
             )
 
     @staticmethod
@@ -684,12 +674,15 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             bar.SetWidth(actual_width)
             bar.SetHeight(bar_height)
 
-    def render(self, view: int = -1) -> None:
-        if self.getSharedObject("basemaps_dirty"):
-            self.coreServer.setSharedObject("basemaps_dirty", False)  # noqa: FBT003 VTK API
-            update_basemaps(self.get_data_base(), self.get_renderer())
-        self.update_grid_scale_and_clipping_range()
-        self.getSharedObject("publisher").imagePush({"view": view})
+    def render(self, scene_id: str | None = None) -> None:
+        """Push the image of a scene, of every scene when none is given."""
+        scenes = [self.get_scene(scene_id)] if scene_id is not None else self.get_scenes().values()
+        for scene in scenes:
+            if self.getSharedObject("basemaps_dirty"):
+                self.coreServer.setSharedObject("basemaps_dirty", False)  # noqa: FBT003 VTK API
+                update_basemaps(self.get_data_base(), scene.renderer)
+            self.update_grid_scale_and_clipping_range(scene)
+            self.getSharedObject("publisher").imagePush({"view": scene.view_id})
 
     def register_object(self, data_id: str, data: VtkPipeline) -> None:
         self.get_data_base()[data_id] = data

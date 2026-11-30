@@ -1,7 +1,12 @@
 {
   "rpc": "render",
   "type": "object",
-  "properties": {},
+  "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
   "required": [],
   "additionalProperties": false,
   "response": {

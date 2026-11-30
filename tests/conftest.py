@@ -42,8 +42,8 @@ class ServerMonitor:
         self.images_dir_path = Path(__file__).parent.resolve() / "data" / "images"
         self.test_output_dir = Path(__file__).parent.resolve() / "tests_output"
         self.test_output_dir.mkdir(exist_ok=True)
+        self.view_ids: dict[str, str] = {}
         self._init_ws()
-        self._drain_initial_messages()
 
     def send(self, message: dict[str, Any]) -> None:
         # wslink 2 messages are msgpack-encoded and sent as (here, a single) binary chunk
@@ -114,13 +114,27 @@ class ServerMonitor:
         logger.info("thresholded error=%s", images_diff.GetThresholdedError())
         return images_diff.GetThresholdedError()
 
-    def compare_image(self, filename: str) -> bool:
-        self.call(VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["render"]["rpc"])
+    def create_scene(self, scene_id: str = "scene_1") -> str:
+        self.call("opengeodeweb_viewer.viewer.create_scene", [{"scene_id": scene_id}])
+        view_id = str(self.get_result("opengeodeweb_viewer.viewer.create_scene")["view_id"])
+        self.view_ids[scene_id] = view_id
+        self.call("viewport.image.push.observer.add", [view_id])
+        self._drain_initial_messages()
+        return view_id
+
+    def compare_image(self, filename: str, scene_id: str = "scene_1") -> bool:
+        view_id = self.view_ids[scene_id]
+        self.call(
+            VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["render"]["rpc"],
+            [{"scene_id": scene_id}],
+        )
         while True:
             response = self.get_response()
             result = response.get("result")
             if not isinstance(result, dict) or "image" not in result:
                 logger.info("response = %s", response)
+                continue
+            if str(result.get("id")) != view_id:
                 continue
             logger.info("response=%s", {**result, "image": f"<{len(result['image'])} bytes>"})
             if result["stale"]:
@@ -138,12 +152,11 @@ class ServerMonitor:
                 "args": [{"secret": "wslink-secret"}],
             }
         )
-        self.call("viewport.image.push.observer.add", [-1])
 
     def _drain_initial_messages(self, timeout: float = 10.0) -> None:
         self.ws.settimeout(timeout)
         self.get_result("viewport.image.push.observer.add")
-        # A fresh viewer then publishes its initial image, a reused one may not
+        # A fresh view then publishes its initial image, a reused one may not
         self.ws.settimeout(INITIAL_IMAGE_TIMEOUT)
         try:
             while True:

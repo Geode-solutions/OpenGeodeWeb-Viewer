@@ -11,18 +11,21 @@ from vtkmodules.vtkCommonDataModel import (
 from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
 from vtkmodules.vtkRenderingCore import (
     vtkActor,
+    vtkCompositeDataDisplayAttributes,
     vtkCompositePolyDataMapper,
     vtkDataSetMapper,
     vtkMapper,
 )
 
 # Local application imports
+from opengeodeweb_viewer.scene import SceneObject
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView
 
 if TYPE_CHECKING:
     from vtkmodules.vtkIOXML import vtkXMLReader
 
+    from opengeodeweb_viewer.scene import Scene
     from opengeodeweb_viewer.utils_functions import ColorClassProtocol
     from opengeodeweb_viewer.vtk_pipeline import ColorMapKey
 
@@ -43,68 +46,92 @@ class VtkObjectView(VtkView):
 
             reader.SetFileName(str(Path(self.DATA_FOLDER_PATH) / data_id / file_name))
             reader.Update()
-            data = VtkPipeline(reader, vtkDataSetMapper())
+            data = VtkPipeline(reader)
             self.setup_pipeline(data, name)
-            self.highlight(data)
-            self.add_object(data_id, data)
+            self.register_object(data_id, data)
         except Exception:
             logger.exception("Error registering %s (%s)", data_id, type(self).__name__)
             raise
 
-    def configure_actor(self, pipeline: VtkPipeline) -> None:
-        pipeline.mapper.SetColorModeToMapScalars()
+    def configure_actor(self, scene_object: SceneObject, data_id: str) -> None:
+        if self.get_viewer_data(data_id).viewer_object_type == "image":
+            # The scalars are the colors of the image, shown as they are
+            scene_object.mapper.ScalarVisibilityOn()
+            scene_object.mapper.SetColorModeToDirectScalars()
+            scene_object.actor.GetProperty().LightingOff()
+            scene_object.actor.PickableOff()
+        else:
+            scene_object.mapper.SetColorModeToMapScalars()
 
-    def add_object(self, data_id: str, data: VtkPipeline) -> None:
-        self.register_object(data_id, data)
-        data.actor.SetMapper(data.mapper)
-        self.configure_actor(data)
-        data.mapper.SetResolveCoincidentTopologyLineOffsetParameters(1, -0.1)
-        data.mapper.SetResolveCoincidentTopologyPolygonOffsetParameters(2, 0)
-        data.mapper.SetResolveCoincidentTopologyPointOffsetParameter(-2)
-        data.scalar_bar.VisibilityOff()
+    def add_object(self, scene: Scene, data_id: str) -> None:
+        if data_id in scene.objects:
+            return
+        pipeline = self.get_vtk_pipeline(data_id)
+        geometry_output = pipeline.filter.GetOutputDataObject(0)
+        mapper: vtkMapper
+        if isinstance(geometry_output, vtkMultiBlockDataSet):
+            mapper = vtkCompositePolyDataMapper()
+            mapper.SetCompositeDataDisplayAttributes(vtkCompositeDataDisplayAttributes())
+            mapper.SetInputDataObject(geometry_output)
+        else:
+            mapper = vtkDataSetMapper()
+        scene_object = SceneObject(mapper)
+        if not isinstance(geometry_output, vtkMultiBlockDataSet):
+            scene_object.connect_mappers(pipeline)
+        self.highlight(pipeline, scene_object)
+        scene.objects[data_id] = scene_object
+        scene_object.actor.SetMapper(mapper)
+        self.configure_actor(scene_object, data_id)
+        mapper.SetResolveCoincidentTopologyLineOffsetParameters(1, -0.1)
+        mapper.SetResolveCoincidentTopologyPolygonOffsetParameters(2, 0)
+        mapper.SetResolveCoincidentTopologyPointOffsetParameter(-2)
+        scene_object.scalar_bar.VisibilityOff()
 
-        render_window = self.getView("-1")
-        renderer = render_window.GetRenderers().GetFirstRenderer()
+        renderer = scene.renderer
         should_reset_camera = True
         actors = renderer.GetActors()
         actors.InitTraversal()
         while (actor := actors.GetNextItem()) is not None:
             if actor.visibility:
                 should_reset_camera = False
-        renderer.AddActor(data.actor)
-        renderer.AddActor(data.highlight.actor)
-        renderer.AddViewProp(data.scalar_bar)
+        renderer.AddActor(scene_object.actor)
+        renderer.AddActor(scene_object.highlight.actor)
+        renderer.AddViewProp(scene_object.scalar_bar)
         if should_reset_camera:
             renderer.ResetCamera()
         self.mark_basemaps_dirty([data_id])
 
-    def remove_object(self, data_id: str) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
-        render_window = self.getView("-1")
-        renderer = render_window.GetRenderers().GetFirstRenderer()
-        renderer.RemoveActor(pipeline.actor)
-        renderer.RemoveActor(pipeline.highlight.actor)
-        if pipeline.points_actor is not None:
-            renderer.RemoveActor(pipeline.points_actor)
-        if pipeline.points_scalar_bar is not None:
-            renderer.RemoveViewProp(pipeline.points_scalar_bar)
-        for size_actor in pipeline.points_size_actors.values():
+    def remove_object(self, scene: Scene, data_id: str) -> None:
+        scene_object = scene.objects.pop(data_id)
+        renderer = scene.renderer
+        renderer.RemoveActor(scene_object.actor)
+        renderer.RemoveActor(scene_object.highlight.actor)
+        if scene_object.points_actor is not None:
+            renderer.RemoveActor(scene_object.points_actor)
+        if scene_object.points_scalar_bar is not None:
+            renderer.RemoveViewProp(scene_object.points_scalar_bar)
+        for size_actor in scene_object.points_size_actors.values():
             renderer.RemoveActor(size_actor.actor)
-        if pipeline.edges_actor is not None:
-            renderer.RemoveActor(pipeline.edges_actor)
-        for width_actor in pipeline.edges_width_actors.values():
+        if scene_object.edges_actor is not None:
+            renderer.RemoveActor(scene_object.edges_actor)
+        for width_actor in scene_object.edges_width_actors.values():
             renderer.RemoveActor(width_actor.actor)
-        if pipeline.edges_scalar_bar is not None:
-            renderer.RemoveViewProp(pipeline.edges_scalar_bar)
-        renderer.RemoveViewProp(pipeline.scalar_bar)
-        for scalar_bar in pipeline.scalar_bars.values():
+        if scene_object.edges_scalar_bar is not None:
+            renderer.RemoveViewProp(scene_object.edges_scalar_bar)
+        renderer.RemoveViewProp(scene_object.scalar_bar)
+        for scalar_bar in scene_object.scalar_bars.values():
             renderer.RemoveViewProp(scalar_bar.actor)
-        if pipeline.basemap is not None and pipeline.basemap.drape_actor is not None:
-            renderer.RemoveActor(pipeline.basemap.drape_actor)
+        if scene_object.drape_actor is not None:
+            renderer.RemoveActor(scene_object.drape_actor)
         # Before the deregistration: an unknown id always marks them dirty
         self.mark_basemaps_dirty([data_id])
+
+    def deregister_dataset(self, data_id: str) -> None:
+        for scene in self.get_scenes().values():
+            if data_id in scene.objects:
+                self.remove_object(scene, data_id)
+        self.mark_basemaps_dirty([data_id])
         self.deregister_object(data_id)
-        self.update_scalar_bars_layout()
 
     def set_visibility(self, data_id: str, *, visibility: bool) -> None:
         pipeline = self.get_vtk_pipeline(data_id)
@@ -426,8 +453,8 @@ class VtkObjectView(VtkView):
         actor.VisibilityOff()
         actor.UseBoundsOff()
 
-    def highlight(self, pipeline: VtkPipeline) -> None:
-        highlight = pipeline.highlight
+    def highlight(self, pipeline: VtkPipeline, scene_object: SceneObject) -> None:
+        highlight = scene_object.highlight
         self._apply_highlight_style(highlight.actor, highlight.mapper)
         if pipeline.filter.GetNumberOfInputConnections(0) == 0:
             pipeline.filter.SetInputConnection(pipeline.reader.GetOutputPort())

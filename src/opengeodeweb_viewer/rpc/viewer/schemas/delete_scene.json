@@ -1,0 +1,13 @@
+{
+  "rpc": "delete_scene",
+  "type": "object",
+  "properties": {"scene_id": { "type": "string", "minLength": 1 }},
+  "required": ["scene_id"],
+  "additionalProperties": false,
+  "response": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  }
+}
