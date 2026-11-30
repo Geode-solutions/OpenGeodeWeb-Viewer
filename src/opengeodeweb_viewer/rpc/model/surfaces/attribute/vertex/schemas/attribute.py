@@ -1,12 +1,4 @@
-from opengeodeweb_viewer.schema_types import (
-    AttributeItem,
-    AttributeName,
-    AttributeRangeMaximum,
-    AttributeRangeMinimum,
-    BlockIds,
-    ColorMapPoints,
-    ColorRGBA,
-)
+from opengeodeweb_viewer.schema_types import AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum, BlockIds, ColorMapPoints, ColorRGBA
 from opengeodeweb_microservice.schema_types import DataId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
