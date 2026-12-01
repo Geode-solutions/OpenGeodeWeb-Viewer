@@ -1,3 +1,4 @@
+from opengeodeweb_viewer.schema_types import SceneId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -24,7 +25,7 @@ class UpdateCamera(DataClassJsonMixin):
         print_dataclass(self)
 
     camera_options: CameraOptions
-    scene_id: str
+    scene_id: SceneId
 
 
 @dataclass

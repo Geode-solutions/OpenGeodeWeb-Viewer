@@ -12,6 +12,7 @@ export type ColorMapPoints = number[];
 export type AttributeItem = number;
 export type AttributeRangeMinimum = number;
 export type AttributeRangeMaximum = number;
+export type SceneId = string;
 
 export interface Point3D {
     x: number;

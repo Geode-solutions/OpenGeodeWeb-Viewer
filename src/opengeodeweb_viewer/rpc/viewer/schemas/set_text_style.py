@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import ColorRGB, Opacity
+from opengeodeweb_viewer.schema_types import ColorRGB, Opacity, SceneId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -21,7 +21,7 @@ class SetTextStyle(DataClassJsonMixin):
     color: ColorRGB
     font_family: FontFamily
     opacity: Opacity
-    scene_id: str
+    scene_id: SceneId
 
 
 @dataclass

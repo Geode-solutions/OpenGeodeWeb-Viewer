@@ -4,8 +4,7 @@
   "type": "object",
   "properties": {
     "scene_id": {
-      "type": "string",
-      "minLength": 1
+      "title": "SceneId"
     },
     "x": {
       "type": "number"

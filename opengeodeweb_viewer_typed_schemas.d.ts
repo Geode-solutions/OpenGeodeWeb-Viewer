@@ -2,7 +2,7 @@
 import type json from "./opengeodeweb_viewer_schemas.json";
 
 import type { DataId, GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum, BlockIds, ColorMapPoints, ColorRGB, ColorRGBA, EdgeWidth, Filename, Opacity, Point3D, PointSize, ViewerId, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import type { AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum, BlockIds, ColorMapPoints, ColorRGB, ColorRGBA, EdgeWidth, Filename, Opacity, Point3D, PointSize, SceneId, ViewerId, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 
 export interface GenericRegisterParams {
     id:   DataId;
@@ -21,7 +21,7 @@ export interface GenericDeregisterResponse {
 
 export interface ImageVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -39,7 +39,7 @@ export interface ImageRegisterResponse {
 export interface ImageOpacityParams {
     id:       DataId;
     opacity:  Opacity;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ImageOpacityResponse {
@@ -60,7 +60,7 @@ export interface MeshCellsAttributeCellAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 /**
@@ -77,7 +77,7 @@ export interface MeshCellsAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface MeshCellsAttributeVertexAttributeResponse {
@@ -85,7 +85,7 @@ export interface MeshCellsAttributeVertexAttributeResponse {
 
 export interface MeshCellsVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -95,7 +95,7 @@ export interface MeshCellsVisibilityResponse {
 export interface MeshCellsOpacityParams {
     id:       DataId;
     opacity:  Opacity;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshCellsOpacityResponse {
@@ -104,7 +104,7 @@ export interface MeshCellsOpacityResponse {
 export interface MeshCellsColorParams {
     color:    ColorRGBA;
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshCellsColorResponse {
@@ -118,7 +118,7 @@ export interface MeshEdgesAttributeEdgeAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface MeshEdgesAttributeEdgeAttributeResponse {
@@ -132,7 +132,7 @@ export interface MeshEdgesAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface MeshEdgesAttributeVertexAttributeResponse {
@@ -140,7 +140,7 @@ export interface MeshEdgesAttributeVertexAttributeResponse {
 
 export interface MeshEdgesWidthParams {
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
     width:    EdgeWidth;
 }
 
@@ -149,7 +149,7 @@ export interface MeshEdgesWidthResponse {
 
 export interface MeshEdgesVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -159,7 +159,7 @@ export interface MeshEdgesVisibilityResponse {
 export interface MeshEdgesOpacityParams {
     id:       DataId;
     opacity:  Opacity;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshEdgesOpacityResponse {
@@ -168,7 +168,7 @@ export interface MeshEdgesOpacityResponse {
 export interface MeshEdgesColorParams {
     color:    ColorRGBA;
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshEdgesColorResponse {
@@ -182,7 +182,7 @@ export interface MeshPointsAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface MeshPointsAttributeVertexAttributeResponse {
@@ -190,7 +190,7 @@ export interface MeshPointsAttributeVertexAttributeResponse {
 
 export interface MeshPointsVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -201,7 +201,7 @@ export interface MeshPointsVisibilityResponse {
 
 export interface MeshPointsSizeParams {
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
     size:     PointSize;
 }
 
@@ -211,7 +211,7 @@ export interface MeshPointsSizeResponse {
 export interface MeshPointsOpacityParams {
     id:       DataId;
     opacity:  Opacity;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshPointsOpacityResponse {
@@ -220,7 +220,7 @@ export interface MeshPointsOpacityResponse {
 export interface MeshPointsColorParams {
     color:    ColorRGBA;
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshPointsColorResponse {
@@ -234,7 +234,7 @@ export interface MeshPolygonsAttributePolygonAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface MeshPolygonsAttributePolygonAttributeResponse {
@@ -248,7 +248,7 @@ export interface MeshPolygonsAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface MeshPolygonsAttributeVertexAttributeResponse {
@@ -256,7 +256,7 @@ export interface MeshPolygonsAttributeVertexAttributeResponse {
 
 export interface MeshPolygonsVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -266,7 +266,7 @@ export interface MeshPolygonsVisibilityResponse {
 export interface MeshPolygonsOpacityParams {
     id:       DataId;
     opacity:  Opacity;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshPolygonsOpacityResponse {
@@ -275,7 +275,7 @@ export interface MeshPolygonsOpacityResponse {
 export interface MeshPolygonsColorParams {
     color:    ColorRGBA;
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshPolygonsColorResponse {
@@ -289,7 +289,7 @@ export interface MeshPolyhedraAttributePolyhedronAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface MeshPolyhedraAttributePolyhedronAttributeResponse {
@@ -303,7 +303,7 @@ export interface MeshPolyhedraAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface MeshPolyhedraAttributeVertexAttributeResponse {
@@ -311,7 +311,7 @@ export interface MeshPolyhedraAttributeVertexAttributeResponse {
 
 export interface MeshPolyhedraVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -321,7 +321,7 @@ export interface MeshPolyhedraVisibilityResponse {
 export interface MeshPolyhedraOpacityParams {
     id:       DataId;
     opacity:  Opacity;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshPolyhedraOpacityResponse {
@@ -330,7 +330,7 @@ export interface MeshPolyhedraOpacityResponse {
 export interface MeshPolyhedraColorParams {
     color:    ColorRGBA;
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshPolyhedraColorResponse {
@@ -338,7 +338,7 @@ export interface MeshPolyhedraColorResponse {
 
 export interface MeshVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -355,7 +355,7 @@ export interface MeshRegisterResponse {
 
 export interface MeshHighlightParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -372,7 +372,7 @@ export interface MeshDeregisterResponse {
 export interface MeshColorParams {
     color:    ColorRGBA;
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface MeshColorResponse {
@@ -403,7 +403,7 @@ export interface MeshBasemapDrapeResponse {
 
 export interface MeshApplyTexturesParams {
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
     textures: MeshApplyTexturesParamsTexture[];
 }
 
@@ -448,7 +448,7 @@ export interface ModelBlocksAttributePolyhedronAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelBlocksAttributePolyhedronAttributeResponse {
@@ -463,7 +463,7 @@ export interface ModelBlocksAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelBlocksAttributeVertexAttributeResponse {
@@ -478,7 +478,7 @@ export interface ModelBlocksEdgesAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelBlocksEdgesAttributeVertexAttributeResponse {
@@ -487,7 +487,7 @@ export interface ModelBlocksEdgesAttributeVertexAttributeResponse {
 export interface ModelBlocksEdgesWidthParams {
     block_ids: BlockIds;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
     width:     EdgeWidth;
 }
 
@@ -497,7 +497,7 @@ export interface ModelBlocksEdgesWidthResponse {
 export interface ModelBlocksEdgesVisibilityParams {
     block_ids:  BlockIds;
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -508,7 +508,7 @@ export interface ModelBlocksEdgesColorParams {
     block_ids: BlockIds;
     color:     ColorRGBA;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
 }
 
 export interface ModelBlocksEdgesColorResponse {
@@ -523,7 +523,7 @@ export interface ModelBlocksPointsAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelBlocksPointsAttributeVertexAttributeResponse {
@@ -532,7 +532,7 @@ export interface ModelBlocksPointsAttributeVertexAttributeResponse {
 export interface ModelBlocksPointsVisibilityParams {
     block_ids:  BlockIds;
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -542,7 +542,7 @@ export interface ModelBlocksPointsVisibilityResponse {
 export interface ModelBlocksPointsSizeParams {
     block_ids: BlockIds;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
     size:      PointSize;
 }
 
@@ -553,7 +553,7 @@ export interface ModelBlocksPointsColorParams {
     block_ids: BlockIds;
     color:     ColorRGBA;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
 }
 
 export interface ModelBlocksPointsColorResponse {
@@ -562,7 +562,7 @@ export interface ModelBlocksPointsColorResponse {
 export interface ModelBlocksVisibilityParams {
     block_ids:  BlockIds;
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -575,7 +575,7 @@ export interface ModelBlocksColorParams {
     color?:         ColorRGBA;
     color_mode:     ColorMode;
     id:             DataId;
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export type ColorMode = "constant" | "random";
@@ -599,7 +599,7 @@ export interface ModelCornersAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelCornersAttributeVertexAttributeResponse {
@@ -608,7 +608,7 @@ export interface ModelCornersAttributeVertexAttributeResponse {
 export interface ModelCornersVisibilityParams {
     block_ids:  BlockIds;
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -621,7 +621,7 @@ export interface ModelCornersColorParams {
     color?:         ColorRGBA;
     color_mode:     ColorMode;
     id:             DataId;
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelCornersColorResponse {
@@ -636,7 +636,7 @@ export interface ModelCornersColorResponseColor {
 
 export interface ModelEdgesWidthParams {
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
     width:    EdgeWidth;
 }
 
@@ -645,7 +645,7 @@ export interface ModelEdgesWidthResponse {
 
 export interface ModelEdgesVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -661,7 +661,7 @@ export interface ModelLinesAttributeEdgeAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelLinesAttributeEdgeAttributeResponse {
@@ -676,7 +676,7 @@ export interface ModelLinesAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelLinesAttributeVertexAttributeResponse {
@@ -691,7 +691,7 @@ export interface ModelLinesPointsAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelLinesPointsAttributeVertexAttributeResponse {
@@ -700,7 +700,7 @@ export interface ModelLinesPointsAttributeVertexAttributeResponse {
 export interface ModelLinesPointsVisibilityParams {
     block_ids:  BlockIds;
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -710,7 +710,7 @@ export interface ModelLinesPointsVisibilityResponse {
 export interface ModelLinesPointsSizeParams {
     block_ids: BlockIds;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
     size:      PointSize;
 }
 
@@ -721,7 +721,7 @@ export interface ModelLinesPointsColorParams {
     block_ids: BlockIds;
     color:     ColorRGBA;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
 }
 
 export interface ModelLinesPointsColorResponse {
@@ -730,7 +730,7 @@ export interface ModelLinesPointsColorResponse {
 export interface ModelLinesVisibilityParams {
     block_ids:  BlockIds;
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -743,7 +743,7 @@ export interface ModelLinesColorParams {
     color?:         ColorRGBA;
     color_mode:     ColorMode;
     id:             DataId;
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelLinesColorResponse {
@@ -758,7 +758,7 @@ export interface ModelLinesColorResponseColor {
 
 export interface ModelPointsVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -767,7 +767,7 @@ export interface ModelPointsVisibilityResponse {
 
 export interface ModelPointsSizeParams {
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
     size:     PointSize;
 }
 
@@ -776,7 +776,7 @@ export interface ModelPointsSizeResponse {
 
 export interface ModelVisibilityParams {
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -794,7 +794,7 @@ export interface ModelRegisterResponse {
 export interface ModelHighlightParams {
     block_ids:  ViewerId[];
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -826,7 +826,7 @@ export interface ModelSurfacesAttributePolygonAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelSurfacesAttributePolygonAttributeResponse {
@@ -841,7 +841,7 @@ export interface ModelSurfacesAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelSurfacesAttributeVertexAttributeResponse {
@@ -856,7 +856,7 @@ export interface ModelSurfacesEdgesAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelSurfacesEdgesAttributeVertexAttributeResponse {
@@ -865,7 +865,7 @@ export interface ModelSurfacesEdgesAttributeVertexAttributeResponse {
 export interface ModelSurfacesEdgesWidthParams {
     block_ids: BlockIds;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
     width:     EdgeWidth;
 }
 
@@ -875,7 +875,7 @@ export interface ModelSurfacesEdgesWidthResponse {
 export interface ModelSurfacesEdgesVisibilityParams {
     block_ids:  BlockIds;
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -886,7 +886,7 @@ export interface ModelSurfacesEdgesColorParams {
     block_ids: BlockIds;
     color:     ColorRGBA;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
 }
 
 export interface ModelSurfacesEdgesColorResponse {
@@ -901,7 +901,7 @@ export interface ModelSurfacesPointsAttributeVertexAttributeParams {
     name:           AttributeName;
     no_data_color?: ColorRGBA;
     points:         ColorMapPoints; // Flat array of [value, r, g, b, ...]
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelSurfacesPointsAttributeVertexAttributeResponse {
@@ -910,7 +910,7 @@ export interface ModelSurfacesPointsAttributeVertexAttributeResponse {
 export interface ModelSurfacesPointsVisibilityParams {
     block_ids:  BlockIds;
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -920,7 +920,7 @@ export interface ModelSurfacesPointsVisibilityResponse {
 export interface ModelSurfacesPointsSizeParams {
     block_ids: BlockIds;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
     size:      PointSize;
 }
 
@@ -931,7 +931,7 @@ export interface ModelSurfacesPointsColorParams {
     block_ids: BlockIds;
     color:     ColorRGBA;
     id:        DataId;
-    scene_id:  string;
+    scene_id:  SceneId;
 }
 
 export interface ModelSurfacesPointsColorResponse {
@@ -940,7 +940,7 @@ export interface ModelSurfacesPointsColorResponse {
 export interface ModelSurfacesVisibilityParams {
     block_ids:  BlockIds;
     id:         DataId;
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -953,7 +953,7 @@ export interface ModelSurfacesColorParams {
     color?:         ColorRGBA;
     color_mode:     ColorMode;
     id:             DataId;
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ModelSurfacesColorResponse {
@@ -968,7 +968,7 @@ export interface ModelSurfacesColorResponseColor {
 
 export interface ModelSurfacesApplyTexturesParams {
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
     textures: ModelSurfacesApplyTexturesParamsTexture[];
 }
 
@@ -1007,7 +1007,7 @@ export interface ImportProjectResponse {
 
 export interface ViewerUpdateDataParams {
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerUpdateDataResponse {
@@ -1015,7 +1015,7 @@ export interface ViewerUpdateDataResponse {
 
 export interface ViewerUpdateCameraParams {
     camera_options: CameraOptions;
-    scene_id:       string;
+    scene_id:       SceneId;
     [property: string]: any;
 }
 
@@ -1034,7 +1034,7 @@ export interface ViewerUpdateCameraResponse {
 export interface ViewerThresholdParams {
     attributes: AttributeElement[];
     ids:        DataId[];
-    scene_id:   string;
+    scene_id:   SceneId;
 }
 
 export interface AttributeElement {
@@ -1055,7 +1055,7 @@ export interface ViewerTakeScreenshotParams {
     height?:            number;
     include_background: boolean;
     output_extension:   OutputExtension;
-    scene_id:           string;
+    scene_id:           SceneId;
     width?:             number;
 }
 
@@ -1067,7 +1067,7 @@ export interface ViewerTakeScreenshotResponse {
 
 export interface ViewerSliceParams {
     ids:      DataId[];
-    scene_id: string;
+    scene_id: SceneId;
     slices:   Slice[];
 }
 
@@ -1082,7 +1082,7 @@ export interface ViewerSliceResponse {
 
 export interface ViewerShrinkParams {
     ids:           DataId[];
-    scene_id:      string;
+    scene_id:      SceneId;
     shrink_factor: number;
 }
 
@@ -1090,7 +1090,7 @@ export interface ViewerShrinkResponse {
 }
 
 export interface ViewerSetZScalingParams {
-    scene_id: string;
+    scene_id: SceneId;
     z_scale:  number;
 }
 
@@ -1101,7 +1101,7 @@ export interface ViewerSetTextStyleParams {
     color:       ColorRGB;
     font_family: FontFamily;
     opacity:     Opacity;
-    scene_id:    string;
+    scene_id:    SceneId;
 }
 
 export type FontFamily = "arial" | "courier" | "times";
@@ -1111,7 +1111,7 @@ export interface ViewerSetTextStyleResponse {
 
 export interface ViewerSetOrientationWidgetParams {
     marker:   Marker;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export type Marker = "axes" | "compass" | "none";
@@ -1121,7 +1121,7 @@ export interface ViewerSetOrientationWidgetResponse {
 
 export interface ViewerSetBackgroundColorParams {
     color:    ColorRGB;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerSetBackgroundColorResponse {
@@ -1129,7 +1129,7 @@ export interface ViewerSetBackgroundColorResponse {
 
 export interface ViewerRulerParams {
     points:   Array<number[]>;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerRulerResponse {
@@ -1139,7 +1139,7 @@ export interface ViewerRulerResponse {
 }
 
 export interface ViewerResetVisualizationParams {
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerResetVisualizationResponse {
@@ -1152,21 +1152,21 @@ export interface ViewerResetScenesResponse {
 }
 
 export interface ViewerResetRulerParams {
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerResetRulerResponse {
 }
 
 export interface ViewerResetCameraParams {
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerResetCameraResponse {
 }
 
 export interface ViewerRenderParams {
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerRenderResponse {
@@ -1174,7 +1174,7 @@ export interface ViewerRenderResponse {
 
 export interface ViewerRemoveFromSceneParams {
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerRemoveFromSceneResponse {
@@ -1183,7 +1183,7 @@ export interface ViewerRemoveFromSceneResponse {
 export interface ViewerPreviewPointsParams {
     closed?:  boolean;
     points:   Point3D[];
-    scene_id: string;
+    scene_id: SceneId;
     style:    Style;
 }
 
@@ -1194,7 +1194,7 @@ export interface ViewerPreviewPointsResponse {
 
 export interface ViewerPickedIDSParams {
     ids:      DataId[];
-    scene_id: string;
+    scene_id: SceneId;
     x:        number;
     y:        number;
 }
@@ -1205,7 +1205,7 @@ export interface ViewerPickedIDSResponse {
 }
 
 export interface ViewerPickColormapParams {
-    scene_id: string;
+    scene_id: SceneId;
     x:        number;
     y:        number;
     [property: string]: any;
@@ -1219,7 +1219,7 @@ export interface ViewerPickColormapResponse {
 export interface ViewerHighlightParams {
     field_type: PickedFieldType;
     ids:        DataId[];
-    scene_id:   string;
+    scene_id:   SceneId;
     x:          number;
     y:          number;
 }
@@ -1235,7 +1235,7 @@ export interface ViewerHighlightResponse {
 }
 
 export interface ViewerGridScaleParams {
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -1243,7 +1243,7 @@ export interface ViewerGridScaleResponse {
 }
 
 export interface ViewerGetPointPositionParams {
-    scene_id: string;
+    scene_id: SceneId;
     x:        number;
     y:        number;
 }
@@ -1253,7 +1253,7 @@ export type ViewerGetPointPositionResponse = Point3D;
 export interface ViewerExplodeParams {
     explode_factor: number;
     ids:            DataId[];
-    scene_id:       string;
+    scene_id:       SceneId;
 }
 
 export interface ViewerExplodeResponse {
@@ -1266,14 +1266,14 @@ export interface ExplodedBound {
 }
 
 export interface ViewerDeleteSceneParams {
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerDeleteSceneResponse {
 }
 
 export interface ViewerCreateSceneParams {
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerCreateSceneResponse {
@@ -1283,7 +1283,7 @@ export interface ViewerCreateSceneResponse {
 export interface ViewerClippingPlanesParams {
     ids:      DataId[];
     planes:   Plane[];
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface Plane {
@@ -1296,7 +1296,7 @@ export interface ViewerClippingPlanesResponse {
 }
 
 export interface ViewerAxesParams {
-    scene_id:   string;
+    scene_id:   SceneId;
     visibility: Visibility;
 }
 
@@ -1305,7 +1305,7 @@ export interface ViewerAxesResponse {
 
 export interface ViewerAddToSceneParams {
     id:       DataId;
-    scene_id: string;
+    scene_id: SceneId;
 }
 
 export interface ViewerAddToSceneResponse {

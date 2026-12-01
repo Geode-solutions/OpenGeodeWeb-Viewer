@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import BlockIds, PointSize
+from opengeodeweb_viewer.schema_types import BlockIds, PointSize, SceneId
 from opengeodeweb_microservice.schema_types import DataId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
@@ -14,7 +14,7 @@ class Size(DataClassJsonMixin):
 
     block_ids: BlockIds
     id: DataId
-    scene_id: str
+    scene_id: SceneId
     size: PointSize
 
 

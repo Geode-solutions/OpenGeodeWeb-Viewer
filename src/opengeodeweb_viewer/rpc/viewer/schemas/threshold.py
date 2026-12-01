@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import AttributeItem, AttributeRangeMaximum, AttributeRangeMinimum
+from opengeodeweb_viewer.schema_types import AttributeItem, AttributeRangeMaximum, AttributeRangeMinimum, SceneId
 from opengeodeweb_microservice.schema_types import DataId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
@@ -33,7 +33,7 @@ class Threshold(DataClassJsonMixin):
 
     attributes: List[Attribute]
     ids: List[DataId]
-    scene_id: str
+    scene_id: SceneId
 
 
 @dataclass

@@ -1,7 +1,7 @@
 {
   "rpc": "remove_from_scene",
   "type": "object",
-  "properties": {"scene_id": { "type": "string", "minLength": 1 }, "id": {"title": "DataId"}},
+  "properties": {"scene_id": { "title": "SceneId" }, "id": {"title": "DataId"}},
   "required": ["scene_id", "id"],
   "additionalProperties": false,
   "response": {
