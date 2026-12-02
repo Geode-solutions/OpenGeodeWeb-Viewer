@@ -32,6 +32,29 @@ logger = logging.getLogger(__name__)
 EDGES_DEPTH_FACTOR_SHARE = 0.2
 
 
+# Geode Solutions brand Orange (#F48830): the accent color of the app's Import button
+HIGHLIGHT_COLOR = (244 / 255, 136 / 255, 48 / 255)
+# Brand Auburn (#47250A), the dark orange of the brand palette, for the highlight outline
+HIGHLIGHT_EDGE_COLOR = (71 / 255, 37 / 255, 10 / 255)
+
+
+def apply_highlight_style(actor: vtkActor, mapper: vtkDataSetMapper) -> None:
+    mapper.ScalarVisibilityOff()
+    mapper.SetResolveCoincidentTopologyToPolygonOffset()
+    mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(-2, -2)
+    prop = actor.GetProperty()
+    prop.SetColor(*HIGHLIGHT_COLOR)
+    prop.SetLineWidth(4)
+    prop.SetPointSize(15)
+    prop.RenderPointsAsSpheresOn()
+    prop.LightingOff()
+    prop.EdgeVisibilityOn()
+    prop.SetEdgeColor(*HIGHLIGHT_EDGE_COLOR)
+    actor.SetMapper(mapper)
+    actor.VisibilityOff()
+    actor.UseBoundsOff()
+
+
 class VtkObjectView(VtkView):
     def __init__(self) -> None:
         super().__init__()
@@ -410,25 +433,9 @@ class VtkObjectView(VtkView):
             scalar_bar.actor.VisibilityOff()
         self.update_scalar_bars_layout()
 
-    def _apply_highlight_style(self, actor: vtkActor, mapper: vtkDataSetMapper) -> None:
-        mapper.ScalarVisibilityOff()
-        mapper.SetResolveCoincidentTopologyToPolygonOffset()
-        mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(-2, -2)
-        prop = actor.GetProperty()
-        prop.SetColor(0.235, 0.6, 0.514)
-        prop.SetLineWidth(4)
-        prop.SetPointSize(15)
-        prop.RenderPointsAsSpheresOn()
-        prop.LightingOff()
-        prop.EdgeVisibilityOn()
-        prop.SetEdgeColor(0.12, 0.35, 0.30)
-        actor.SetMapper(mapper)
-        actor.VisibilityOff()
-        actor.UseBoundsOff()
-
     def highlight(self, pipeline: VtkPipeline) -> None:
         highlight = pipeline.highlight
-        self._apply_highlight_style(highlight.actor, highlight.mapper)
+        apply_highlight_style(highlight.actor, highlight.mapper)
         if pipeline.filter.GetNumberOfInputConnections(0) == 0:
             pipeline.filter.SetInputConnection(pipeline.reader.GetOutputPort())
         input_port = pipeline.filter.GetOutputPort()
