@@ -81,7 +81,7 @@ def not_found(description: str) -> ValueError:
 def viewer_object_of(viewer: Viewer, data_id: str) -> ViewerObject:
     viewer_object = viewer.objects.get(data_id)
     if viewer_object is None:
-        msg = f"Data {data_id} is not in viewer {viewer.viewer_id}"
+        msg = f"Data {data_id} is not in {viewer.viewer_id}"
         raise not_found(msg)
     return viewer_object
 
