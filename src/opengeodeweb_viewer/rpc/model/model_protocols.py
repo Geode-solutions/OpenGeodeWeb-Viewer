@@ -20,7 +20,12 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
-from opengeodeweb_viewer.object.object_methods import VtkObjectView, highlight_whole_components
+from opengeodeweb_viewer.object.object_methods import (
+    VtkObjectView,
+    highlight_whole_components,
+    highlight_whole_model,
+    is_whole_model,
+)
 from opengeodeweb_viewer.typed_rpc import typed_rpc
 from opengeodeweb_viewer.utils_functions import (
     AttributeProtocol,
@@ -536,14 +541,19 @@ class VtkModelView(VtkObjectView):
     def set_model_highlight(self, params: schemas.Highlight) -> schemas.HighlightResponse:
         pipeline = self.get_vtk_pipeline(params.id)
         if params.visibility and params.block_ids:
+            component_types = pipeline.block_component_types()
             blocks = [
-                pipeline.block_data_sets[i] if i < len(pipeline.block_data_sets) else None
+                (block, component_types.get(i, ""))
                 for i in params.block_ids
+                if i < len(pipeline.block_data_sets)
+                and isinstance(block := pipeline.block_data_sets[i], vtkDataSet)
             ]
-            highlight_whole_components(
-                pipeline.highlight, [block for block in blocks if isinstance(block, vtkDataSet)]
-            )
+            if is_whole_model(params.block_ids, component_types):
+                highlight_whole_model(pipeline.highlight, blocks)
+            else:
+                highlight_whole_components(pipeline.highlight, [block for block, _ in blocks])
         else:
+            pipeline.highlight.mapper.ScalarVisibilityOff()
             pipeline.highlight.mapper.SetInputConnection(
                 pipeline.highlight.extract_selection.GetOutputPort()
             )

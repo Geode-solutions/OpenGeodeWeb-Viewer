@@ -244,7 +244,9 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         pipeline.highlight.extract_selection.SetInputData(0, target_dataset)
         pipeline.highlight.extract_selection.Modified()
         pipeline.highlight.extract_selection.Update()
-        # The picked cell is outlined, even after whole components were highlighted without edges
+        # The picked cell is outlined in the highlight color, even after a whole model or whole
+        # components were highlighted without edges or in their component type colors
+        pipeline.highlight.mapper.ScalarVisibilityOff()
         pipeline.highlight.actor.GetProperty().EdgeVisibilityOn()
         pipeline.highlight.actor.VisibilityOn()
 

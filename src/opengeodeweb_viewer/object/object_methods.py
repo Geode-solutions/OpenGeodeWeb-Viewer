@@ -3,7 +3,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 # Third party imports
-from vtkmodules.vtkCommonCore import VTK_COLOR_MODE_DIRECT_SCALARS, reference
+from vtkmodules.vtkCommonCore import (
+    VTK_COLOR_MODE_DIRECT_SCALARS,
+    reference,
+    vtkUnsignedCharArray,
+)
 from vtkmodules.vtkCommonDataModel import (
     vtkDataSet,
     vtkMultiBlockDataSet,
@@ -22,7 +26,7 @@ from opengeodeweb_viewer.vtk_pipeline import HighlightPipeline, VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Mapping
 
     from vtkmodules.vtkIOXML import vtkXMLReader
 
@@ -39,6 +43,17 @@ EDGES_DEPTH_FACTOR_SHARE = 0.2
 HIGHLIGHT_COLOR = (244 / 255, 136 / 255, 48 / 255)
 # Brand Auburn (#47250A), the dark orange of the brand palette, for the highlight outline
 HIGHLIGHT_EDGE_COLOR = (71 / 255, 37 / 255, 10 / 255)
+# Brand Anthracite (#1E1E1E)
+HIGHLIGHT_CORNER_COLOR = (30 / 255, 30 / 255, 30 / 255)
+# A whole model highlights each component type in its own color: surfaces in Orange, lines in
+# Auburn, corners in Anthracite. Blocks take the surfaces color.
+WHOLE_MODEL_HIGHLIGHT_COLORS = {
+    "surfaces": HIGHLIGHT_COLOR,
+    "lines": HIGHLIGHT_EDGE_COLOR,
+    "corners": HIGHLIGHT_CORNER_COLOR,
+}
+HIGHLIGHT_COLOR_ARRAY = "highlight_color"
+RGB_MAX = 255
 
 
 def apply_highlight_style(actor: vtkActor, mapper: vtkDataSetMapper) -> None:
@@ -58,14 +73,55 @@ def apply_highlight_style(actor: vtkActor, mapper: vtkDataSetMapper) -> None:
     actor.UseBoundsOff()
 
 
-def highlight_whole_components(highlight: HighlightPipeline, blocks: Iterable[vtkDataSet]) -> None:
-    """Show whole components in plain color: outlining each of their cells would hide it."""
-    append = vtkAppendDataSets()
-    for block in blocks:
-        append.AddInputData(block)
+def is_whole_model(block_ids: Iterable[int], component_types: Mapping[int, str]) -> bool:
+    """Whether the highlighted blocks are every component of the model."""
+    return bool(component_types) and component_types.keys() <= set(block_ids)
+
+
+def _show_whole_components(highlight: HighlightPipeline, append: vtkAppendDataSets) -> None:
+    """Outlining each cell of whole components would hide their color."""
     append.Update()
     highlight.mapper.SetInputDataObject(append.GetOutput())
     highlight.actor.GetProperty().EdgeVisibilityOff()
+
+
+def highlight_whole_components(highlight: HighlightPipeline, blocks: Iterable[vtkDataSet]) -> None:
+    """Show some components of a model in the highlight color."""
+    append = vtkAppendDataSets()
+    for block in blocks:
+        append.AddInputData(block)
+    highlight.mapper.ScalarVisibilityOff()
+    _show_whole_components(highlight, append)
+
+
+def _with_cell_color(block: vtkDataSet, color: tuple[float, float, float]) -> vtkDataSet:
+    """A shallow copy of block whose cells all have color, the block itself left untouched."""
+    colored = block.NewInstance()
+    colored.ShallowCopy(block)
+    colors = vtkUnsignedCharArray()
+    colors.SetName(HIGHLIGHT_COLOR_ARRAY)
+    colors.SetNumberOfComponents(3)
+    colors.SetNumberOfTuples(colored.GetNumberOfCells())
+    for component, value in enumerate(color):
+        colors.FillComponent(component, round(value * RGB_MAX))
+    colored.GetCellData().AddArray(colors)
+    return colored
+
+
+def highlight_whole_model(
+    highlight: HighlightPipeline, typed_blocks: Iterable[tuple[vtkDataSet, str]]
+) -> None:
+    """Show every component of a model, each in the color of its component type."""
+    append = vtkAppendDataSets()
+    for block, component_type in typed_blocks:
+        color = WHOLE_MODEL_HIGHLIGHT_COLORS.get(component_type, HIGHLIGHT_COLOR)
+        append.AddInputData(_with_cell_color(block, color))
+    mapper = highlight.mapper
+    mapper.ScalarVisibilityOn()
+    mapper.SetScalarModeToUseCellFieldData()
+    mapper.SelectColorArray(HIGHLIGHT_COLOR_ARRAY)
+    mapper.SetColorModeToDirectScalars()
+    _show_whole_components(highlight, append)
 
 
 class VtkObjectView(VtkView):
