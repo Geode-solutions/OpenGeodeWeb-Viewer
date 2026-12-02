@@ -60,6 +60,10 @@ class Viewer:
 
     def dispose(self) -> None:
         self.widget.EnabledOff()
+        # OpenGL names belong to one context: the props of this viewer release theirs in
+        # its own context, before their mappers go while another viewer's context is current
+        self.render_window.MakeCurrent()
+        self.render_window.ReleaseGraphicsResources(self.render_window)
         self.renderer.RemoveAllViewProps()
         self.objects.clear()
         self.clipping_plane_previews = []
