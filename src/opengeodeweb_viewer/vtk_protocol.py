@@ -244,6 +244,8 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         pipeline.highlight.extract_selection.SetInputData(0, target_dataset)
         pipeline.highlight.extract_selection.Modified()
         pipeline.highlight.extract_selection.Update()
+        # The picked cell is outlined, even after whole components were highlighted without edges
+        pipeline.highlight.actor.GetProperty().EdgeVisibilityOn()
         pipeline.highlight.actor.VisibilityOn()
 
     def clear_highlights(self, data_ids: list[str]) -> None:

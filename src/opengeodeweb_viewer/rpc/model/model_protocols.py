@@ -12,7 +12,6 @@ from vtkmodules.vtkCommonDataModel import (
     vtkDataSet,
     vtkMultiBlockDataSet,
 )
-from vtkmodules.vtkFiltersCore import vtkAppendDataSets
 from vtkmodules.vtkIOXML import vtkXMLMultiBlockDataReader
 from vtkmodules.vtkRenderingCore import (
     vtkActor,
@@ -21,7 +20,7 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
-from opengeodeweb_viewer.object.object_methods import VtkObjectView
+from opengeodeweb_viewer.object.object_methods import VtkObjectView, highlight_whole_components
 from opengeodeweb_viewer.typed_rpc import typed_rpc
 from opengeodeweb_viewer.utils_functions import (
     AttributeProtocol,
@@ -537,13 +536,13 @@ class VtkModelView(VtkObjectView):
     def set_model_highlight(self, params: schemas.Highlight) -> schemas.HighlightResponse:
         pipeline = self.get_vtk_pipeline(params.id)
         if params.visibility and params.block_ids:
-            append = vtkAppendDataSets()
-            for i in params.block_ids:
-                block = pipeline.block_data_sets[i] if i < len(pipeline.block_data_sets) else None
-                if isinstance(block, vtkDataSet):
-                    append.AddInputData(block)
-            append.Update()
-            pipeline.highlight.mapper.SetInputDataObject(append.GetOutput())
+            blocks = [
+                pipeline.block_data_sets[i] if i < len(pipeline.block_data_sets) else None
+                for i in params.block_ids
+            ]
+            highlight_whole_components(
+                pipeline.highlight, [block for block in blocks if isinstance(block, vtkDataSet)]
+            )
         else:
             pipeline.highlight.mapper.SetInputConnection(
                 pipeline.highlight.extract_selection.GetOutputPort()

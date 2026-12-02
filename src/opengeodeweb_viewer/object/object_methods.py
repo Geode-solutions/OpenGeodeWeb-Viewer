@@ -8,6 +8,7 @@ from vtkmodules.vtkCommonDataModel import (
     vtkDataSet,
     vtkMultiBlockDataSet,
 )
+from vtkmodules.vtkFiltersCore import vtkAppendDataSets
 from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
 from vtkmodules.vtkRenderingCore import (
     vtkActor,
@@ -17,10 +18,12 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
-from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
+from opengeodeweb_viewer.vtk_pipeline import HighlightPipeline, VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from vtkmodules.vtkIOXML import vtkXMLReader
 
     from opengeodeweb_viewer.utils_functions import ColorClassProtocol
@@ -53,6 +56,16 @@ def apply_highlight_style(actor: vtkActor, mapper: vtkDataSetMapper) -> None:
     actor.SetMapper(mapper)
     actor.VisibilityOff()
     actor.UseBoundsOff()
+
+
+def highlight_whole_components(highlight: HighlightPipeline, blocks: Iterable[vtkDataSet]) -> None:
+    """Show whole components in plain color: outlining each of their cells would hide it."""
+    append = vtkAppendDataSets()
+    for block in blocks:
+        append.AddInputData(block)
+    append.Update()
+    highlight.mapper.SetInputDataObject(append.GetOutput())
+    highlight.actor.GetProperty().EdgeVisibilityOff()
 
 
 class VtkObjectView(VtkView):
