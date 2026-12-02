@@ -149,6 +149,11 @@ class VtkMeshView(VtkObjectView):
         if pipeline.basemap is not None:
             basemap.drape_ids = pipeline.basemap.drape_ids
         pipeline.basemap = basemap
+        # The base map lies under the data of every viewer; a detail follows the camera of the
+        # viewer that asked for it, which adds it
+        if basemap.detail_of is None:
+            for viewer in self.get_viewers().values():
+                self.add_object(viewer, params.id)
         # A basemap rebuilt while the data is clipped or exploded follows it at once
         self.clip_basemaps(params.id)
         self.mark_basemaps_dirty()

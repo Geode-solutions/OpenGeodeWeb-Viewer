@@ -66,6 +66,10 @@ class VtkViewerView(VtkObjectView):
             )
         viewer = Viewer.create(params.viewer_id, self.getApplication().GetObjectIdMap())
         viewers[params.viewer_id] = viewer
+        # The base maps already built lie under this viewer too
+        for data_id, pipeline in self.get_data_base().items():
+            if pipeline.basemap is not None and pipeline.basemap.detail_of is None:
+                self.add_object(viewer, data_id)
         return schemas.CreateViewerResponse(view_id=viewer.view_id)
 
     @typed_rpc(viewer_prefix, schemas.delete_viewer_route)

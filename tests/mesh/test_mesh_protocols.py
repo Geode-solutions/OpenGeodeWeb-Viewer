@@ -110,7 +110,9 @@ def test_apply_textures(server: ServerMonitor, dataset_factory: Callable[..., st
     assert server.compare_image("mesh/apply_textures.jpeg")
 
 
-def _apply_basemap(server: ServerMonitor, dataset_factory: Callable[..., str]) -> str:
+def _apply_basemap(
+    server: ServerMonitor, dataset_factory: Callable[..., str], *, add_to_viewer: bool = True
+) -> str:
     basemap_id = "0000000000000000000000000basemap"
     dataset_factory(
         data_id=basemap_id, viewable_file="basemap.vtp", viewer_elements_type="polygons"
@@ -125,7 +127,8 @@ def _apply_basemap(server: ServerMonitor, dataset_factory: Callable[..., str]) -
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": basemap_id, "name": "basemap"}],
     )
-    server.add_to_viewer(basemap_id)
+    if add_to_viewer:
+        server.add_to_viewer(basemap_id)
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["apply_basemap"]["rpc"],
         [
@@ -144,6 +147,17 @@ def _apply_basemap(server: ServerMonitor, dataset_factory: Callable[..., str]) -
 def test_apply_basemap(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     _apply_basemap(server, dataset_factory)
     assert server.compare_image("mesh/apply_basemap.jpeg")
+
+
+def test_a_base_map_shows_in_every_viewer(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    server.create_data_viewer("viewer_2")
+    _apply_basemap(server, dataset_factory, add_to_viewer=False)
+    # A viewer created afterwards shows it too
+    server.create_data_viewer("viewer_3")
+    for viewer_id in ("viewer_1", "viewer_2", "viewer_3"):
+        assert server.compare_image("mesh/apply_basemap.jpeg", viewer_id)
 
 
 def test_basemap_layers(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
