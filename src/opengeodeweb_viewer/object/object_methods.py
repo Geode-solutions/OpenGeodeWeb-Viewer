@@ -17,7 +17,7 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
-from opengeodeweb_viewer.basemap_pipeline import style_basemap_object
+from opengeodeweb_viewer.basemap_pipeline import drape_planes, style_basemap_object
 from opengeodeweb_viewer.scene import SceneObject
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView, scene_object_of
@@ -67,18 +67,26 @@ class VtkObjectView(VtkView):
         if data_id in scene.objects:
             return
         pipeline = self.get_vtk_pipeline(data_id)
-        geometry_output = pipeline.filter.GetOutputDataObject(0)
+        source_output = pipeline.filter.GetOutputDataObject(0)
         mapper: vtkMapper
-        if isinstance(geometry_output, vtkMultiBlockDataSet):
+        if isinstance(source_output, vtkMultiBlockDataSet):
             mapper = vtkCompositePolyDataMapper()
             mapper.SetCompositeDataDisplayAttributes(vtkCompositeDataDisplayAttributes())
-            mapper.SetInputDataObject(geometry_output)
         else:
             mapper = vtkDataSetMapper()
         scene_object = SceneObject(mapper)
-        if not isinstance(geometry_output, vtkMultiBlockDataSet):
-            scene_object.connect_mappers(pipeline)
-        self.highlight(pipeline, scene_object)
+        # No filter yet: the output of the scene is the source
+        filters = scene_object.filters
+        filters.filter.SetInputConnection(pipeline.reader.GetOutputPort())
+        filters.filter.Update()
+        if isinstance(source_output, vtkMultiBlockDataSet):
+            geometry_output = filters.filter.GetOutputDataObject(0)
+            geometry_output.SetObjectName(source_output.GetObjectName())
+            filters.block_data_sets = pipeline.extract_blocks(geometry_output)
+            mapper.SetInputDataObject(geometry_output)
+        else:
+            scene_object.connect_mappers()
+        self.highlight(scene_object)
         scene.objects[data_id] = scene_object
         scene_object.actor.SetMapper(mapper)
         self.configure_actor(scene_object, data_id)
@@ -101,6 +109,9 @@ class VtkObjectView(VtkView):
         renderer.AddViewProp(scene_object.scalar_bar)
         if should_reset_camera:
             renderer.ResetCamera()
+        if pipeline.basemap is not None and drape_planes(scene, pipeline.basemap):
+            # Added under data already clipped in this scene: cut like it at once
+            self.clip_basemap(scene, data_id)
         self.mark_basemaps_dirty([data_id])
 
     def remove_object(self, scene: Scene, data_id: str) -> None:
@@ -258,14 +269,12 @@ class VtkObjectView(VtkView):
             scene_object.points_actor.GetProperty().SetPointSize(size)
 
     @staticmethod
-    def ensure_points_actor(
-        pipeline: VtkPipeline, scene: Scene, scene_object: SceneObject
-    ) -> vtkActor:
+    def ensure_points_actor(scene: Scene, scene_object: SceneObject) -> vtkActor:
         # Points get their own actor so their scalars stay independent from the polygons
         if scene_object.points_actor is not None:
             return scene_object.points_actor
         mapper = vtkDataSetMapper()
-        mapper.SetInputConnection(pipeline.filter.GetOutputPort())
+        mapper.SetInputConnection(scene_object.filters.filter.GetOutputPort())
         mapper.SetResolveCoincidentTopologyPointOffsetParameter(-2)
         actor = vtkActor()
         actor.SetMapper(mapper)
@@ -349,14 +358,12 @@ class VtkObjectView(VtkView):
             EDGES_DEPTH_FACTOR_SHARE * (float(polygon_factor) - float(line_factor)), 0.0
         )
 
-    def ensure_edges_actor(
-        self, pipeline: VtkPipeline, scene: Scene, scene_object: SceneObject
-    ) -> vtkActor:
+    def ensure_edges_actor(self, scene: Scene, scene_object: SceneObject) -> vtkActor:
         # Edges get their own actor so their scalars stay independent from the polygons
         if scene_object.edges_actor is not None:
             return scene_object.edges_actor
         mapper = vtkDataSetMapper()
-        mapper.SetInputConnection(pipeline.filter.GetOutputPort())
+        mapper.SetInputConnection(scene_object.filters.filter.GetOutputPort())
         mapper.ScalarVisibilityOff()
         self.match_edges_depth_to_polygons(mapper)
         actor = vtkActor()
@@ -415,13 +422,13 @@ class VtkObjectView(VtkView):
         if not isinstance(mapper, vtkCompositePolyDataMapper):
             msg = "Mapper is not a vtkCompositePolyDataMapper"
             raise TypeError(msg)
-        blocks = pipeline.block_data_sets
+        blocks = scene_object.filters.block_data_sets
         visibility_attributes = mapper.GetCompositeDataDisplayAttributes()
         logger.debug("visibility_attributes=%s", visibility_attributes)
         for block_id in block_ids:
             visibility_attributes.SetBlockVisibility(blocks[block_id], visibility)
-        scene_object.update_points_size_actors(pipeline)
-        scene_object.update_edges_width_actors(pipeline)
+        scene_object.update_points_size_actors()
+        scene_object.update_edges_width_actors()
         self.mark_basemaps_dirty([data_id])
         dataset = mapper.GetInputDataObject(0, 0)
         if not isinstance(dataset, vtkMultiBlockDataSet):
@@ -449,12 +456,10 @@ class VtkObjectView(VtkView):
         actor.VisibilityOff()
         actor.UseBoundsOff()
 
-    def highlight(self, pipeline: VtkPipeline, scene_object: SceneObject) -> None:
+    def highlight(self, scene_object: SceneObject) -> None:
         highlight = scene_object.highlight
         self._apply_highlight_style(highlight.actor, highlight.mapper)
-        if pipeline.filter.GetNumberOfInputConnections(0) == 0:
-            pipeline.filter.SetInputConnection(pipeline.reader.GetOutputPort())
-        input_port = pipeline.filter.GetOutputPort()
+        input_port = scene_object.filters.filter.GetOutputPort()
         highlight.selection.AddNode(highlight.selection_node)
         highlight.extract_selection.SetInputConnection(0, input_port)
         highlight.extract_selection.SetInputData(1, highlight.selection)

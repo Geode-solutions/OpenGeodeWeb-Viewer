@@ -119,14 +119,13 @@ def explode(
     pipeline.filter.SetInputConnection(shrink_filter.GetOutputPort())
     pipeline.filter.Update()
     filtered_model = pipeline.filter.GetOutputDataObject(0)
-    pipeline.block_data_sets = pipeline.extract_blocks(filtered_model)
+    filtered_blocks = pipeline.extract_blocks(filtered_model)
     for block_id in hidden_block_ids:
         mapper.GetCompositeDataDisplayAttributes().SetBlockVisibility(
-            pipeline.block_data_sets[block_id],
+            filtered_blocks[block_id],
             False,  # noqa: FBT003 VTK API
         )
-    pipeline.explode_factor = explode_factor
-    exploded_model = pipeline.explode_blocks(filtered_model)
+    exploded_model = pipeline.explode_blocks(filtered_model, explode_factor)
     return (
         [
             block
@@ -229,6 +228,5 @@ def test_exploded_bounds_follow_explode_factor() -> None:
     model_source = vtkTrivialProducer()
     model_source.SetOutput(stacked_model())
     pipeline = VtkPipeline(model_source)  # type: ignore[arg-type]
-    assert pipeline.exploded_bounds() == pytest.approx([0, 30, 0, 10, 0, 10])
-    pipeline.explode_factor = 0.5
-    assert pipeline.exploded_bounds() == pytest.approx([0, 30, 0, 10, 0, 10 + (4 + GAP) / 2])
+    assert pipeline.exploded_bounds(0.0) == pytest.approx([0, 30, 0, 10, 0, 10])
+    assert pipeline.exploded_bounds(0.5) == pytest.approx([0, 30, 0, 10, 0, 10 + (4 + GAP) / 2])

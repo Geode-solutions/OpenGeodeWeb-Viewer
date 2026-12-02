@@ -24,6 +24,7 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
+from opengeodeweb_viewer.scene.scene_filters import SceneFilters
 from opengeodeweb_viewer.utils_functions import create_color_transfer_function
 from opengeodeweb_viewer.vtk_pipeline import (
     BlockStyle,
@@ -50,6 +51,8 @@ class SceneObject:
     actor: vtkActor = field(default_factory=vtkActor)
     # Set by set_visibility: the basemap actors also hide on their own, without forgetting it
     visibility: bool = True
+    # The filters of the data in this scene only: the shared data is never filtered
+    filters: SceneFilters = field(default_factory=SceneFilters)
     highlight: HighlightPipeline = field(default_factory=HighlightPipeline)
     scalar_bar: vtkScalarBarActor = field(default_factory=vtkScalarBarActor)
     scalar_bars: dict[str, ModelScalarBar] = field(default_factory=dict)
@@ -81,12 +84,13 @@ class SceneObject:
     # Base only: the top surfaces it drapes in this scene, for its detail
     draped_surfaces: list[vtkPolyData] = field(default_factory=list)
 
-    def connect_mappers(self, pipeline: VtkPipeline) -> None:
-        self.mapper.SetInputConnection(pipeline.filter.GetOutputPort())
+    def connect_mappers(self) -> None:
+        output_port = self.filters.filter.GetOutputPort()
+        self.mapper.SetInputConnection(output_port)
         if self.points_mapper is not None:
-            self.points_mapper.SetInputConnection(pipeline.filter.GetOutputPort())
+            self.points_mapper.SetInputConnection(output_port)
         if self.edges_mapper is not None:
-            self.edges_mapper.SetInputConnection(pipeline.filter.GetOutputPort())
+            self.edges_mapper.SetInputConnection(output_port)
 
     def get_block_style(self, block_id: int) -> BlockStyle:
         if block_id not in self.block_styles:
@@ -102,12 +106,12 @@ class SceneObject:
             self.block_styles[block_id] = style
         return self.block_styles[block_id]
 
-    def clear_block_scalars(self, pipeline: VtkPipeline, block_id: int) -> None:
+    def clear_block_scalars(self, block_id: int) -> None:
         if block_id in self.block_styles:
             self.block_styles[block_id]["name"] = ""
-        if block_id >= len(pipeline.block_data_sets):
+        if block_id >= len(self.filters.block_data_sets):
             return
-        block = pipeline.block_data_sets[block_id]
+        block = self.filters.block_data_sets[block_id]
         if not isinstance(block, vtkDataSet):
             return
         if isinstance(self.mapper, vtkCompositePolyDataMapper):
@@ -121,20 +125,20 @@ class SceneObject:
             attributes.RemoveBlockScalarMode(block)
             attributes.RemoveBlockInterpolateScalarsBeforeMapping(block)
 
-    def clear_blocks_scalars(self, pipeline: VtkPipeline) -> None:
+    def clear_blocks_scalars(self) -> None:
         self.block_styles.clear()
-        for block_id in range(len(pipeline.block_data_sets)):
-            self.clear_block_scalars(pipeline, block_id)
+        for block_id in range(len(self.filters.block_data_sets)):
+            self.clear_block_scalars(block_id)
 
-    def update_block_colors(self, pipeline: VtkPipeline, block_id: int) -> None:
-        if block_id >= len(pipeline.block_data_sets):
+    def update_block_colors(self, block_id: int) -> None:
+        if block_id >= len(self.filters.block_data_sets):
             return
-        block = pipeline.block_data_sets[block_id]
+        block = self.filters.block_data_sets[block_id]
         if not isinstance(block, vtkDataSet):
             return
         style = self.get_block_style(block_id)
         if not style["name"]:
-            self.clear_block_scalars(pipeline, block_id)
+            self.clear_block_scalars(block_id)
             return
         is_point = style["attribute_location"] == "point"
         field_data = block.GetPointData() if is_point else block.GetCellData()
@@ -188,7 +192,6 @@ class SceneObject:
 
     def update_style_actor_attributes(
         self,
-        pipeline: VtkPipeline,
         mapper: vtkCompositePolyDataMapper,
         styles: Mapping[int, ModelPointsStyle | ModelEdgesStyle],
         actor_key: float,
@@ -197,7 +200,7 @@ class SceneObject:
         main_mapper = cast("vtkCompositePolyDataMapper", self.mapper)
         attributes = main_mapper.GetCompositeDataDisplayAttributes()
         actor_attributes = vtkCompositeDataDisplayAttributes()
-        for block_id, block in enumerate(pipeline.block_data_sets):
+        for block_id, block in enumerate(self.filters.block_data_sets):
             if not isinstance(block, vtkDataSet):
                 continue
             style = styles.get(block_id)
@@ -220,17 +223,13 @@ class SceneObject:
         mapper.SetCompositeDataDisplayAttributes(actor_attributes)
         mapper.Modified()
 
-    def update_points_size_actors(self, pipeline: VtkPipeline) -> None:
+    def update_points_size_actors(self) -> None:
         for size, size_actor in self.points_size_actors.items():
-            self.update_style_actor_attributes(
-                pipeline, size_actor.mapper, self.points_block_styles, size
-            )
+            self.update_style_actor_attributes(size_actor.mapper, self.points_block_styles, size)
 
-    def update_edges_width_actors(self, pipeline: VtkPipeline) -> None:
+    def update_edges_width_actors(self) -> None:
         for width, width_actor in self.edges_width_actors.items():
-            self.update_style_actor_attributes(
-                pipeline, width_actor.mapper, self.edges_block_styles, width
-            )
+            self.update_style_actor_attributes(width_actor.mapper, self.edges_block_styles, width)
 
     @staticmethod
     def set_block_point_attribute(
@@ -292,11 +291,11 @@ class SceneObject:
         mapper = cast("vtkCompositePolyDataMapper", self.mapper)
         self.sync_mapper_display_attributes(mapper, source_blocks, new_blocks)
 
-    def update_block_actors(self, pipeline: VtkPipeline) -> None:
-        self.update_points_size_actors(pipeline)
-        self.update_edges_width_actors(pipeline)
+    def update_block_actors(self) -> None:
+        self.update_points_size_actors()
+        self.update_edges_width_actors()
         for block_id in self.block_styles:
-            self.update_block_colors(pipeline, block_id)
+            self.update_block_colors(block_id)
 
     def set_composite_input(self, pipeline: VtkPipeline, dataset: vtkDataObject) -> None:
         self.mapper.SetInputDataObject(dataset)
@@ -311,13 +310,11 @@ class SceneObject:
 
 
 def sync_composite_pipeline(
-    pipeline: VtkPipeline, scene_objects: list[SceneObject], dataset: vtkDataObject
+    pipeline: VtkPipeline, scene_object: SceneObject, dataset: vtkDataObject
 ) -> None:
-    """Swap the shared blocks of the data, keeping the block styles of every scene showing it."""
+    """Swap the blocks of the data in a scene, keeping the block styles of this scene."""
     new_blocks = pipeline.extract_blocks(dataset)
-    for scene_object in scene_objects:
-        scene_object.sync_block_display_attributes(pipeline.block_data_sets, new_blocks)
-    pipeline.block_data_sets = new_blocks
-    for scene_object in scene_objects:
-        scene_object.update_block_actors(pipeline)
-        scene_object.set_composite_input(pipeline, dataset)
+    scene_object.sync_block_display_attributes(scene_object.filters.block_data_sets, new_blocks)
+    scene_object.filters.block_data_sets = new_blocks
+    scene_object.update_block_actors()
+    scene_object.set_composite_input(pipeline, dataset)

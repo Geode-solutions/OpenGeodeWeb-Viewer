@@ -3,7 +3,6 @@
 # Third party imports
 from vtkmodules.vtkCommonCore import vtkFloatArray
 from vtkmodules.vtkCommonDataModel import vtkPolyData
-from vtkmodules.vtkCommonExecutionModel import vtkTrivialProducer
 from vtkmodules.vtkRenderingCore import (
     VTK_SCALAR_MODE_USE_POINT_FIELD_DATA,
     vtkActor,
@@ -15,7 +14,7 @@ from vtkmodules.vtkWebCore import vtkWebApplication
 
 # Local application imports
 from opengeodeweb_viewer.scene import Scene, SceneObject
-from opengeodeweb_viewer.vtk_pipeline import BlockStyle, VtkPipeline
+from opengeodeweb_viewer.vtk_pipeline import BlockStyle
 
 
 def test_scenes_have_distinct_render_windows() -> None:
@@ -54,10 +53,9 @@ def composite_scene_object() -> SceneObject:
 
 def test_scenes_colour_shared_block_by_their_own_array() -> None:
     block = block_with_arrays(["first", "second"])
-    pipeline = VtkPipeline(vtkTrivialProducer())  # type: ignore[arg-type]
-    pipeline.block_data_sets = [block]
     scene_objects = {name: composite_scene_object() for name in ("first", "second")}
     for name, scene_object in scene_objects.items():
+        scene_object.filters.block_data_sets = [block]
         scene_object.block_styles[0] = BlockStyle(
             name=name,
             attribute_location="point",
@@ -67,7 +65,7 @@ def test_scenes_colour_shared_block_by_their_own_array() -> None:
             item=0,
             no_data_color=None,
         )
-        scene_object.update_block_colors(pipeline, 0)
+        scene_object.update_block_colors(0)
 
     for name, scene_object in scene_objects.items():
         mapper = scene_object.mapper

@@ -40,9 +40,9 @@ from vtkmodules.web import protocols as vtk_protocols
 
 from opengeodeweb_viewer.basemap_pipeline import (
     basemap_actors,
-    basemaps,
     basemaps_follow,
     drape_planes,
+    scene_basemaps,
     update_basemaps,
 )
 from opengeodeweb_viewer.rpc.viewer.schemas.threshold import Attribute, Location
@@ -239,86 +239,110 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             if data_id in scene.objects
         ]
 
-    def update_pipeline_filter(self, pipeline: VtkPipeline) -> None:
+    def refresh_filters(self, pipeline: VtkPipeline) -> None:
+        """Recompute the data side and the filtered output of every scene after a source change."""
+        pipeline.filter.Modified()
+        pipeline.filter.Update()
+        for scene_object in self.scene_objects_of(pipeline):
+            scene_object.filters.filter.Modified()
+            scene_object.filters.filter.Update()
+
+    def update_scene_filter(self, scene_object: SceneObject, pipeline: VtkPipeline) -> None:
+        """Run the filter chain of a data in one scene: other scenes keep their own."""
+        filters = scene_object.filters
         current_input_port = (
-            pipeline.slice_filter.GetOutputPort()
-            if pipeline.slice_filter is not None
+            filters.slice_filter.GetOutputPort()
+            if filters.slice_filter is not None
             else pipeline.reader.GetOutputPort()
         )
         active_filters = [
             filter_obj
             for filter_obj in (
-                pipeline.clipping_filter,
-                *pipeline.threshold_filters,
-                pipeline.shrink_filter,
+                filters.clipping_filter,
+                *filters.threshold_filters,
+                filters.shrink_filter,
             )
             if filter_obj is not None
         ]
         for filter_obj in active_filters:
             filter_obj.SetInputConnection(current_input_port)
             current_input_port = filter_obj.GetOutputPort()
-        pipeline.filter.SetInputConnection(current_input_port)
-        pipeline.filter.Update()
-        filtered_dataset = pipeline.filter.GetOutputDataObject(0)
+        filters.filter.SetInputConnection(current_input_port)
+        filters.filter.Update()
+        filtered_dataset = filters.filter.GetOutputDataObject(0)
         if isinstance(filtered_dataset, vtkPointSet) and (points := filtered_dataset.GetPoints()):
             # Unfiltered input points are passed through, older than the cached filtered bounds
             points.Modified()
-        scene_objects = self.scene_objects_of(pipeline)
         if isinstance(filtered_dataset, vtkMultiBlockDataSet):
-            if pipeline.explode_factor > 0:
-                filtered_dataset = pipeline.explode_blocks(filtered_dataset)
-            sync_composite_pipeline(pipeline, scene_objects, filtered_dataset)
+            if filters.explode_factor > 0:
+                filtered_dataset = pipeline.explode_blocks(filtered_dataset, filters.explode_factor)
+            sync_composite_pipeline(pipeline, scene_object, filtered_dataset)
         else:
-            for scene_object in scene_objects:
-                scene_object.connect_mappers(pipeline)
+            scene_object.connect_mappers()
             target_dataset = (
                 cast("vtkDataSet", filtered_dataset)
-                if active_filters or pipeline.slice_filter is not None
+                if active_filters or filters.slice_filter is not None
                 else pipeline.reader.GetOutputAsDataSet()
             )
             pipeline.restore_active_scalars(target_dataset)
         # A shown grid scale keeps its bounds on render, so refit it on geometry changes
         self.fit_grid_scale()
 
-    def set_clipping_planes(self, data_ids: list[str], planes_data: list[Plane]) -> None:
+    def set_clipping_planes(
+        self, scene: Scene, data_ids: list[str], planes_data: list[Plane]
+    ) -> None:
         database = self.get_data_base()
         for data_id in data_ids:
             pipeline = self.get_vtk_pipeline(data_id)
             # A basemap is cut like the data it lies under, below
             if pipeline.basemap is not None:
                 continue
-            pipeline.clipping_planes = planes_data
+            scene_object = scene_object_of(scene, data_id)
+            filters = scene_object.filters
+            filters.clipping_planes = planes_data
             if planes_data:
                 clipping_filter = vtkExtractGeometry()
                 clipping_filter.SetImplicitFunction(_clipping_function(planes_data))
-                pipeline.clipping_filter = clipping_filter
+                filters.clipping_filter = clipping_filter
             else:
-                pipeline.clipping_filter = None
-            self.update_pipeline_filter(pipeline)
-        for pipeline, basemap in basemaps(database):
+                filters.clipping_filter = None
+            self.update_scene_filter(scene_object, pipeline)
+        for data_id, basemap in scene_basemaps(database, scene):
             if not set(basemap.drape_ids).isdisjoint(data_ids):
-                self.clip_basemap(pipeline)
-        self.mark_basemaps_dirty(data_ids)
+                self.clip_basemap(scene, data_id)
+        self.mark_basemaps_dirty(data_ids, scene)
 
-    def clip_basemap(self, pipeline: VtkPipeline) -> None:
-        """The basemap is cut like the georeferenced data it lies under."""
-        planes_data = (
-            [] if pipeline.basemap is None else drape_planes(self.get_data_base(), pipeline.basemap)
+    def clip_basemap(self, scene: Scene, data_id: str) -> None:
+        """The basemap is cut like the georeferenced data it lies under in the scene."""
+        pipeline = self.get_vtk_pipeline(data_id)
+        scene_object = scene_object_of(scene, data_id)
+        planes_data = [] if pipeline.basemap is None else drape_planes(scene, pipeline.basemap)
+        scene_object.filters.clipping_filter = (
+            basemap_clipping_filter(planes_data) if planes_data else None
         )
-        pipeline.clipping_filter = basemap_clipping_filter(planes_data) if planes_data else None
-        self.update_pipeline_filter(pipeline)
+        self.update_scene_filter(scene_object, pipeline)
 
-    def mark_basemaps_dirty(self, data_ids: Iterable[str] | None = None) -> None:
-        """The drapes of every scene are rebuilt once, at its next render, when a change on
-        data_ids moves them."""
-        if data_ids is None or basemaps_follow(self.get_data_base(), data_ids):
-            for scene in self.get_scenes().values():
-                scene.basemaps_dirty = True
+    def clip_basemaps(self, data_id: str) -> None:
+        """Cut a basemap in every scene showing it, like the data it lies under there."""
+        for scene in self.get_scenes().values():
+            if data_id in scene.objects:
+                self.clip_basemap(scene, data_id)
 
-    def set_threshold(self, data_ids: list[str], attributes: list[Attribute]) -> None:
+    def mark_basemaps_dirty(
+        self, data_ids: Iterable[str] | None = None, scene: Scene | None = None
+    ) -> None:
+        """The drapes of the scene, or of every scene, are rebuilt once, at its next render,
+        when a change on data_ids moves them."""
+        scenes = list(self.get_scenes().values()) if scene is None else [scene]
+        if data_ids is None or basemaps_follow(self.get_data_base(), scenes, data_ids):
+            for dirty_scene in scenes:
+                dirty_scene.basemaps_dirty = True
+
+    def set_threshold(self, scene: Scene, data_ids: list[str], attributes: list[Attribute]) -> None:
         for data_id in data_ids:
             pipeline = self.get_vtk_pipeline(data_id)
-            pipeline.threshold_filters = []
+            scene_object = scene_object_of(scene, data_id)
+            scene_object.filters.threshold_filters = []
             for attribute in attributes:
                 threshold_filter = vtkThreshold()
                 threshold_filter.SetInputArrayToProcess(
@@ -335,54 +359,59 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                 threshold_filter.SetSelectedComponent(attribute.item)
                 threshold_filter.SetLowerThreshold(attribute.minimum)
                 threshold_filter.SetUpperThreshold(attribute.maximum)
-                pipeline.threshold_filters.append(threshold_filter)
-            self.update_pipeline_filter(pipeline)
-        self.mark_basemaps_dirty(data_ids)
+                scene_object.filters.threshold_filters.append(threshold_filter)
+            self.update_scene_filter(scene_object, pipeline)
+        self.mark_basemaps_dirty(data_ids, scene)
 
-    def set_shrink(self, data_ids: list[str], shrink_factor: float) -> None:
+    def set_shrink(self, scene: Scene, data_ids: list[str], shrink_factor: float) -> None:
         for data_id in data_ids:
             pipeline = self.get_vtk_pipeline(data_id)
+            scene_object = scene_object_of(scene, data_id)
             if shrink_factor < 1.0:
                 shrink_filter = vtkShrinkFilter()
                 shrink_filter.SetShrinkFactor(shrink_factor)
-                pipeline.shrink_filter = shrink_filter
+                scene_object.filters.shrink_filter = shrink_filter
             else:
-                pipeline.shrink_filter = None
-            self.update_pipeline_filter(pipeline)
-        self.mark_basemaps_dirty(data_ids)
+                scene_object.filters.shrink_filter = None
+            self.update_scene_filter(scene_object, pipeline)
+        self.mark_basemaps_dirty(data_ids, scene)
 
-    def set_explode(self, data_ids: list[str], explode_factor: float) -> dict[str, list[float]]:
+    def set_explode(
+        self, scene: Scene, data_ids: list[str], explode_factor: float
+    ) -> dict[str, list[float]]:
         """Returns the bounds of each exploded data, for the simplified view of the client."""
         exploded_bounds: dict[str, list[float]] = {}
         for data_id in data_ids:
             pipeline = self.get_vtk_pipeline(data_id)
             if not isinstance(pipeline.filter.GetOutputDataObject(0), vtkMultiBlockDataSet):
                 continue
-            pipeline.explode_factor = explode_factor
-            self.update_pipeline_filter(pipeline)
-            bounds = pipeline.exploded_bounds()
+            scene_object = scene_object_of(scene, data_id)
+            scene_object.filters.explode_factor = explode_factor
+            self.update_scene_filter(scene_object, pipeline)
+            bounds = pipeline.exploded_bounds(explode_factor)
             if bounds is not None:
                 exploded_bounds[data_id] = bounds
         # Even back to 0: the flat map was lifted over the exploded blocks
-        self.mark_basemaps_dirty()
+        self.mark_basemaps_dirty(scene=scene)
         return exploded_bounds
 
-    def set_slice(self, data_ids: list[str], slices: list[SliceElement]) -> list[int]:
+    def set_slice(self, scene: Scene, data_ids: list[str], slices: list[SliceElement]) -> list[int]:
         max_indices = [0, 0, 0]
         for data_id in data_ids:
             pipeline = self.get_vtk_pipeline(data_id)
             image = pipeline.reader.GetOutputAsDataSet()
             if not isinstance(image, vtkImageData):
                 continue
+            scene_object = scene_object_of(scene, data_id)
             extent = image.GetExtent()
             last_indices = [extent[2 * axis + 1] - extent[2 * axis] for axis in range(3)]
             max_indices = [
                 max(current, last) for current, last in zip(max_indices, last_indices, strict=True)
             ]
             if not slices:
-                if pipeline.slice_filter is None:
+                if scene_object.filters.slice_filter is None:
                     continue
-                pipeline.slice_filter = None
+                scene_object.filters.slice_filter = None
             else:
                 slice_filter = vtkAppendFilter()
                 for slice_item in slices:
@@ -393,8 +422,8 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                     extract_voi.SetInputConnection(pipeline.reader.GetOutputPort())
                     extract_voi.SetVOI(voi)
                     slice_filter.AddInputConnection(extract_voi.GetOutputPort())
-                pipeline.slice_filter = slice_filter
-            self.update_pipeline_filter(pipeline)
+                scene_object.filters.slice_filter = slice_filter
+            self.update_scene_filter(scene_object, pipeline)
         return max_indices
 
     def swap_pick_mappers(
@@ -461,9 +490,10 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         if not isinstance(scene_object.mapper, vtkCompositePolyDataMapper):
             return None, None
         flat_index = picker.GetFlatBlockIndex()
-        if not (0 <= flat_index < len(pipeline.block_data_sets)):
+        block_data_sets = scene_object.filters.block_data_sets
+        if not (0 <= flat_index < len(block_data_sets)):
             return None, None
-        dataset = pipeline.block_data_sets[flat_index]
+        dataset = block_data_sets[flat_index]
         geode_id = (
             pipeline.block_geode_ids[flat_index]
             if flat_index < len(pipeline.block_geode_ids)

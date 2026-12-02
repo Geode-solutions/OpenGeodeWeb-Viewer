@@ -21,13 +21,10 @@ from vtkmodules.vtkCommonDataModel import (
 from vtkmodules.vtkCommonTransforms import vtkTransform
 from vtkmodules.vtkFiltersCore import vtkAppendPolyData, vtkCleanPolyData, vtkCutter
 from vtkmodules.vtkFiltersExtraction import (
-    vtkExtractGeometry,
     vtkExtractSelection,
 )
 from vtkmodules.vtkFiltersGeneral import (
     vtkContourTriangulator,
-    vtkShrinkFilter,
-    vtkTableBasedClipDataSet,
     vtkTransformFilter,
 )
 from vtkmodules.vtkFiltersGeometry import vtkGeometryFilter
@@ -58,11 +55,9 @@ if TYPE_CHECKING:
         ViewerObjectType,
     )
     from vtkmodules.vtkCommonExecutionModel import vtkAlgorithm
-    from vtkmodules.vtkFiltersCore import vtkAppendFilter, vtkThreshold
     from vtkmodules.vtkIOXML import vtkXMLReader
 
     from opengeodeweb_viewer.basemap_compose import LayerState
-    from opengeodeweb_viewer.rpc.viewer.schemas.clipping_planes import Plane
     from opengeodeweb_viewer.utils_functions import (
         ColorClassProtocol,
     )
@@ -348,19 +343,11 @@ class VtkPipeline:
 
     reader: vtkXMLReader
     filter: vtkGeometryFilter = field(default_factory=vtkGeometryFilter)
-    slice_filter: vtkAppendFilter | None = None
-    clipping_filter: vtkExtractGeometry | vtkTableBasedClipDataSet | None = None
-    # The planes of clipping_filter, followed by the basemaps lying over this data
-    clipping_planes: list[Plane] = field(default_factory=list)
-    threshold_filters: list[vtkThreshold] = field(default_factory=list)
-    shrink_filter: vtkShrinkFilter | None = None
-    explode_factor: float = 0.0
     # The z shifts of each source component at full explosion,
     # with the source time they were computed at
     explode_shifts: tuple[int, dict[int, list[float]]] | None = None
     # Set by apply_basemap: the data is a map under the other data
     basemap: BasemapState | None = None
-    block_data_sets: list[vtkDataObject | None] = field(default_factory=list)
     block_geode_ids: list[str] = field(default_factory=list)
 
     def extract_blocks(self, multiblock: vtkDataObject | None) -> list[vtkDataObject | None]:
@@ -560,18 +547,20 @@ class VtkPipeline:
         self.explode_shifts = (source_time, shifts)
         return shifts
 
-    def explode_blocks(self, dataset: vtkMultiBlockDataSet) -> vtkMultiBlockDataSet:
-        return self.translate_blocks(dataset, self.component_shifts())
+    def explode_blocks(
+        self, dataset: vtkMultiBlockDataSet, explode_factor: float
+    ) -> vtkMultiBlockDataSet:
+        return self.translate_blocks(dataset, self.component_shifts(), explode_factor)
 
-    def exploded_bounds(self) -> list[float] | None:
-        """The bounds of the whole data, unfiltered, at the current explode factor."""
-        shifts = self.component_shifts() if self.explode_factor > 0 else {}
+    def exploded_bounds(self, explode_factor: float) -> list[float] | None:
+        """The bounds of the whole data, unfiltered, at an explode factor."""
+        shifts = self.component_shifts() if explode_factor > 0 else {}
         exploded_bbox = vtkBoundingBox()
         for flat_index, component in self.source_components().items():
             for z_shift in shifts.get(flat_index, [0.0]):
                 bounds = [component.bbox.GetBound(index) for index in range(6)]
-                bounds[4] += z_shift * self.explode_factor
-                bounds[5] += z_shift * self.explode_factor
+                bounds[4] += z_shift * explode_factor
+                bounds[5] += z_shift * explode_factor
                 exploded_bbox.AddBounds(bounds)
         if not exploded_bbox.IsValid():
             return None
@@ -589,18 +578,23 @@ class VtkPipeline:
         transform_filter.Update()
         return cast("vtkDataSet", transform_filter.GetOutput())
 
-    def translated_copies(self, block: vtkDataSet, z_shifts: list[float]) -> vtkDataSet:
+    def translated_copies(
+        self, block: vtkDataSet, z_shifts: list[float], explode_factor: float
+    ) -> vtkDataSet:
         """The block translated by each shift, all in one dataset to keep its styles."""
         if len(z_shifts) == 1 or not isinstance(block, vtkPolyData):
-            return self.translated(block, z_shifts[0] * self.explode_factor)
+            return self.translated(block, z_shifts[0] * explode_factor)
         copies = vtkAppendPolyData()
         for z_shift in z_shifts:
-            copies.AddInputData(self.translated(block, z_shift * self.explode_factor))
+            copies.AddInputData(self.translated(block, z_shift * explode_factor))
         copies.Update()
         return cast("vtkPolyData", copies.GetOutput())
 
     def translate_blocks(
-        self, dataset: vtkMultiBlockDataSet, z_shifts: dict[int, list[float]]
+        self,
+        dataset: vtkMultiBlockDataSet,
+        z_shifts: dict[int, list[float]],
+        explode_factor: float,
     ) -> vtkMultiBlockDataSet:
         translated_dataset = vtkMultiBlockDataSet()
         translated_dataset.CopyStructure(dataset)
@@ -610,7 +604,9 @@ class VtkPipeline:
             block = iterator.GetCurrentDataObject()
             if isinstance(block, vtkDataSet):
                 block_shifts = z_shifts.get(iterator.GetCurrentFlatIndex(), [0.0])
-                translated_dataset.SetDataSet(iterator, self.translated_copies(block, block_shifts))
+                translated_dataset.SetDataSet(
+                    iterator, self.translated_copies(block, block_shifts, explode_factor)
+                )
             elif block is not None:
                 translated_dataset.SetDataSet(iterator, block)
             iterator.GoToNextItem()

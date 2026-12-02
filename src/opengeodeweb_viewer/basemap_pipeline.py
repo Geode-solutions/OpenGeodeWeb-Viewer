@@ -72,19 +72,20 @@ def pipeline_surface_pairs(
     if not scene_object.actor.GetVisibility():
         return []
     mapper = scene_object.mapper
+    filters = scene_object.filters
     if isinstance(mapper, vtkCompositePolyDataMapper):
         attributes = mapper.GetCompositeDataDisplayAttributes()
         types = pipeline.block_component_types()
         # The filter output is the data before explosion, with the same flat indices
         originals = (
-            pipeline.extract_blocks(pipeline.filter.GetOutputDataObject(0))
-            if pipeline.explode_factor > 0
-            else pipeline.block_data_sets
+            pipeline.extract_blocks(filters.filter.GetOutputDataObject(0))
+            if filters.explode_factor > 0
+            else filters.block_data_sets
         )
         return [
             (block, original)
             for index, (block, original) in enumerate(
-                zip(pipeline.block_data_sets, originals, strict=False)
+                zip(filters.block_data_sets, originals, strict=False)
             )
             if types.get(index) == "surfaces"
             and isinstance(block, vtkPolyData)
@@ -94,30 +95,36 @@ def pipeline_surface_pairs(
     # Solids are unstructured grids: only polydata readers hold surfaces
     if not isinstance(pipeline.reader.GetOutputDataObject(0), vtkPolyData):
         return []
-    output = pipeline.filter.GetOutput()
+    output = filters.filter.GetOutput()
     return [(output, output)] if output.GetNumberOfPolys() > 0 else []
 
 
-def drape_planes(database: Mapping[str, VtkPipeline], basemap: BasemapState) -> list[Plane]:
-    """The clipping planes of the georeferenced data the basemap lies under."""
+def drape_planes(scene: Scene, basemap: BasemapState) -> list[Plane]:
+    """The clipping planes, in the scene, of the georeferenced data the basemap lies under."""
     return next(
         (
-            database[data_id].clipping_planes
+            scene.objects[data_id].filters.clipping_planes
             for data_id in basemap.drape_ids
-            if data_id in database and database[data_id].clipping_planes
+            if data_id in scene.objects and scene.objects[data_id].filters.clipping_planes
         ),
         [],
     )
 
 
-def basemaps_follow(database: Mapping[str, VtkPipeline], data_ids: Iterable[str]) -> bool:
+def basemaps_follow(
+    database: Mapping[str, VtkPipeline], scenes: Iterable[Scene], data_ids: Iterable[str]
+) -> bool:
     draped = {data_id for _, basemap in basemaps(database) for data_id in basemap.drape_ids}
+    scenes = list(scenes)
     # Exploded data lift the flat map, and an unknown id may be anything
     return any(
         data_id in draped
         or (pipeline := database.get(data_id)) is None
         or pipeline.basemap is not None
-        or pipeline.explode_factor > 0
+        or any(
+            data_id in scene.objects and scene.objects[data_id].filters.explode_factor > 0
+            for scene in scenes
+        )
         for data_id in data_ids
     )
 
@@ -148,7 +155,7 @@ def update_basemaps(database: Mapping[str, VtkPipeline], scene: Scene) -> None:
         scene_object.actor.GetBounds()[5]
         for data_id, scene_object in scene.objects.items()
         if database[data_id].basemap is None
-        and database[data_id].explode_factor > 0
+        and scene_object.filters.explode_factor > 0
         and scene_object.actor.GetVisibility()
     ]
     # A detail reads what its base just drew

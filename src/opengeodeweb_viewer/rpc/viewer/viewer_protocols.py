@@ -372,20 +372,20 @@ class VtkViewerView(VtkObjectView):
         self, params: schemas.ClippingPlanes
     ) -> schemas.ClippingPlanesResponse:
         scene = self.get_scene(params.scene_id)
-        self.set_clipping_planes(params.ids, params.planes)
+        self.set_clipping_planes(scene, params.ids, params.planes)
         self._update_clipping_plane_previews(scene, params.ids, params.planes)
         return schemas.ClippingPlanesResponse()
 
     @typed_rpc(viewer_prefix, schemas.shrink_route)
     def set_shrink_rpc(self, params: schemas.Shrink) -> schemas.ShrinkResponse:
-        self.get_scene(params.scene_id)
-        self.set_shrink(params.ids, params.shrink_factor)
+        scene = self.get_scene(params.scene_id)
+        self.set_shrink(scene, params.ids, params.shrink_factor)
         return schemas.ShrinkResponse()
 
     @typed_rpc(viewer_prefix, schemas.explode_route)
     def set_explode_rpc(self, params: schemas.Explode) -> schemas.ExplodeResponse:
-        self.get_scene(params.scene_id)
-        exploded_bounds = self.set_explode(params.ids, params.explode_factor)
+        scene = self.get_scene(params.scene_id)
+        exploded_bounds = self.set_explode(scene, params.ids, params.explode_factor)
         return schemas.ExplodeResponse(
             exploded_bounds=[
                 ExplodedBound(id=data_id, bounds=bounds)
@@ -395,13 +395,13 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.slice_route)
     def set_slice_rpc(self, params: schemas.Slice) -> schemas.SliceResponse:
-        self.get_scene(params.scene_id)
-        return schemas.SliceResponse(max_indices=self.set_slice(params.ids, params.slices))
+        scene = self.get_scene(params.scene_id)
+        return schemas.SliceResponse(max_indices=self.set_slice(scene, params.ids, params.slices))
 
     @typed_rpc(viewer_prefix, schemas.threshold_route)
     def set_threshold_rpc(self, params: schemas.Threshold) -> schemas.ThresholdResponse:
-        self.get_scene(params.scene_id)
-        self.set_threshold(params.ids, params.attributes)
+        scene = self.get_scene(params.scene_id)
+        self.set_threshold(scene, params.ids, params.attributes)
         return schemas.ThresholdResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_z_scaling_route)
@@ -459,7 +459,8 @@ class VtkViewerView(VtkObjectView):
     ) -> None:
         # Unclipping some data must keep the previews of the data still clipped
         if not planes_data and any(
-            self.get_vtk_pipeline(data_id).clipping_filter is not None for data_id in scene.objects
+            scene_object.filters.clipping_filter is not None
+            for scene_object in scene.objects.values()
         ):
             return
         renderer = scene.renderer

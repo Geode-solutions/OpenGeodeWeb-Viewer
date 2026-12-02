@@ -10,6 +10,7 @@ from vtkmodules.vtkIOXML import vtkXMLPolyDataReader
 from vtkmodules.vtkRenderingAnnotation import vtkCubeAxesActor
 from vtkmodules.vtkRenderingCore import (
     vtkActor,
+    vtkDataSetMapper,
     vtkPolyDataMapper,
     vtkRenderer,
 )
@@ -21,7 +22,7 @@ from opengeodeweb_viewer.rpc.mesh.mesh_protocols import (
     check_source_folder,
 )
 from opengeodeweb_viewer.rpc.viewer.schemas.clipping_planes import Plane
-from opengeodeweb_viewer.scene import Scene
+from opengeodeweb_viewer.scene import Scene, SceneObject
 from opengeodeweb_viewer.vtk_pipeline import BasemapState, VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView, basemap_clipping_filter
 
@@ -225,8 +226,19 @@ class _SharedObjects:
         self.objects[key] = value
 
 
-def _view_with_basemap() -> tuple[VtkView, VtkPipeline]:
-    """A view holding a basemap draped on "data", and an "other" data."""
+def _show(view: VtkView, scene: Scene, data_id: str) -> SceneObject:
+    """The data in a scene, without filter."""
+    scene_object = SceneObject(vtkDataSetMapper())
+    pipeline = view.get_vtk_pipeline(data_id)
+    scene_object.filters.filter.SetInputConnection(pipeline.reader.GetOutputPort())
+    scene_object.filters.filter.Update()
+    scene_object.connect_mappers()
+    scene.objects[data_id] = scene_object
+    return scene_object
+
+
+def _view_with_basemap() -> tuple[VtkView, Scene]:
+    """A view holding a basemap draped on "data", and an "other" data, all in "scene_1"."""
     view = VtkView()
     view.coreServer = _SharedObjects()
     database = view.get_data_base()
@@ -235,27 +247,62 @@ def _view_with_basemap() -> tuple[VtkView, VtkPipeline]:
         reader.SetFileName(str(Path(__file__).parent.parent / "data" / "basemap.vtp"))
         reader.Update()
         database[data_id] = VtkPipeline(reader)
-    basemap = database["basemap"]
-    basemap.basemap = BasemapState(maps=[], images={}, layers={}, drape_ids=["data"])
-    return view, basemap
+    database["basemap"].basemap = BasemapState(maps=[], images={}, layers={}, drape_ids=["data"])
+    scene = Scene.create("scene_1", vtkWebApplication().GetObjectIdMap())
+    view.get_scenes()["scene_1"] = scene
+    for data_id in database:
+        _show(view, scene, data_id)
+    return view, scene
 
 
 def test_basemap_follows_the_clipping_of_its_draped_data() -> None:
-    view, basemap = _view_with_basemap()
-    view.set_clipping_planes(["data"], [Plane(normal=[1, 0, 0], origin=[4, 0, 0])])
-    assert basemap.clipping_filter is not None
+    view, scene = _view_with_basemap()
+    basemap_filters = scene.objects["basemap"].filters
+    view.set_clipping_planes(scene, ["data"], [Plane(normal=[1, 0, 0], origin=[4, 0, 0])])
+    assert basemap_filters.clipping_filter is not None
     # Unclipping data the basemap does not lie over leaves it cut
-    view.set_clipping_planes(["other"], [])
-    assert basemap.clipping_filter is not None
-    view.set_clipping_planes(["data"], [])
-    assert basemap.clipping_filter is None
+    view.set_clipping_planes(scene, ["other"], [])
+    assert basemap_filters.clipping_filter is not None
+    view.set_clipping_planes(scene, ["data"], [])
+    assert basemap_filters.clipping_filter is None
+
+
+def test_basemap_follows_the_clipping_of_its_scene_only() -> None:
+    view, scene = _view_with_basemap()
+    other_scene = Scene.create("scene_2", vtkWebApplication().GetObjectIdMap())
+    view.get_scenes()["scene_2"] = other_scene
+    _show(view, other_scene, "data")
+    _show(view, other_scene, "basemap")
+    view.set_clipping_planes(scene, ["data"], [Plane(normal=[1, 0, 0], origin=[4, 0, 0])])
+    assert scene.objects["basemap"].filters.clipping_filter is not None
+    assert other_scene.objects["data"].filters.clipping_filter is None
+    assert other_scene.objects["basemap"].filters.clipping_filter is None
 
 
 def test_basemap_drape_dirty_only_for_its_draped_data() -> None:
-    view, _ = _view_with_basemap()
-    scene = Scene.create("scene_1", vtkWebApplication().GetObjectIdMap())
-    view.get_scenes()["scene_1"] = scene
-    view.set_shrink(["other"], 0.5)
+    view, scene = _view_with_basemap()
+    view.set_shrink(scene, ["other"], 0.5)
     assert not scene.basemaps_dirty
-    view.set_shrink(["data"], 0.5)
+    view.set_shrink(scene, ["data"], 0.5)
     assert scene.basemaps_dirty
+
+
+def test_filters_stay_in_their_scene() -> None:
+    view, scene = _view_with_basemap()
+    other_scene = Scene.create("scene_2", vtkWebApplication().GetObjectIdMap())
+    view.get_scenes()["scene_2"] = other_scene
+    _show(view, other_scene, "data")
+    unfiltered_bounds = other_scene.objects["data"].filters.filter.GetOutput().GetBounds()
+    cells = other_scene.objects["data"].filters.filter.GetOutput().GetNumberOfCells()
+
+    view.set_clipping_planes(scene, ["data"], [Plane(normal=[1, 0, 0], origin=[4, 0, 0])])
+    view.set_shrink(scene, ["data"], 0.5)
+
+    clipped = scene.objects["data"].filters.filter.GetOutput()
+    assert clipped.GetBounds()[1] < unfiltered_bounds[1]
+    other = other_scene.objects["data"].filters.filter.GetOutput()
+    assert other.GetBounds() == unfiltered_bounds
+    assert other.GetNumberOfCells() == cells
+    assert not other_scene.basemaps_dirty
+    assert other_scene.objects["data"].filters.shrink_filter is None
+    assert other_scene.objects["data"].filters.clipping_planes == []

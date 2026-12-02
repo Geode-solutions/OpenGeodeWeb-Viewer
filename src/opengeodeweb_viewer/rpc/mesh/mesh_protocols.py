@@ -108,8 +108,7 @@ class VtkMeshView(VtkObjectView):
             array = output.GetPointData().GetArray(tex_info.texture_name)
             if array:
                 output.GetPointData().SetTCoords(array)
-            pipeline.filter.Modified()
-            pipeline.filter.Update()
+            self.refresh_filters(pipeline)
             scene_object.actor.SetTexture(texture)
         return schemas.ApplyTexturesResponse()
 
@@ -143,8 +142,7 @@ class VtkMeshView(VtkObjectView):
         compose(basemap, (params.rows * tile_shape[0], params.columns * tile_shape[1]))
         output = pipeline.reader.GetOutputAsDataSet()
         output.GetPointData().SetTCoords(output.GetPointData().GetArray("basemap_uv"))
-        pipeline.filter.Modified()
-        pipeline.filter.Update()
+        self.refresh_filters(pipeline)
         # A basemap is a global setting: every scene showing the data draws it
         for scene_object in self.scene_objects_of(pipeline):
             style_basemap_object(basemap, scene_object)
@@ -152,7 +150,7 @@ class VtkMeshView(VtkObjectView):
             basemap.drape_ids = pipeline.basemap.drape_ids
         pipeline.basemap = basemap
         # A basemap rebuilt while the data is clipped or exploded follows it at once
-        self.clip_basemap(pipeline)
+        self.clip_basemaps(params.id)
         self.mark_basemaps_dirty()
         return schemas.ApplyBasemapResponse()
 
@@ -184,7 +182,7 @@ class VtkMeshView(VtkObjectView):
             raise ValueError(msg)
         pipeline.basemap.drape_ids = list(params.data_ids)
         # Cut like the data it now lies under
-        self.clip_basemap(pipeline)
+        self.clip_basemaps(params.id)
         self.mark_basemaps_dirty()
         return schemas.BasemapDrapeResponse()
 
@@ -199,7 +197,7 @@ class VtkMeshView(VtkObjectView):
         self, scene_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
         scene, scene_object = self.scene_and_object(scene_id, data_id)
-        self.ensure_points_actor(self.get_vtk_pipeline(data_id), scene, scene_object)
+        self.ensure_points_actor(scene, scene_object)
         if scene_object.points_mapper is None:
             return
         scene_object.points_color_map_key = self.display_attribute_on_style_mapper(
@@ -212,7 +210,7 @@ class VtkMeshView(VtkObjectView):
         self, scene_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
         scene, scene_object = self.scene_and_object(scene_id, data_id)
-        self.ensure_edges_actor(self.get_vtk_pipeline(data_id), scene, scene_object)
+        self.ensure_edges_actor(scene, scene_object)
         if scene_object.edges_mapper is None:
             return
         scene_object.edges_color_map_key = self.display_attribute_on_style_mapper(

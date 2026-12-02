@@ -124,8 +124,8 @@ class VtkModelView(VtkObjectView):
         colors: list[ColorResult] = []
         for block_id in params.block_ids:
             scene_object.get_block_style(block_id)
-            scene_object.clear_block_scalars(pipeline, block_id)
-            block_dataset = pipeline.block_data_sets[block_id]
+            scene_object.clear_block_scalars(block_id)
+            block_dataset = scene_object.filters.block_data_sets[block_id]
             if isinstance(block_dataset, vtkDataSet):
                 if color_mode == "random":
                     geode_id = pipeline.block_geode_ids[block_id]
@@ -251,7 +251,6 @@ class VtkModelView(VtkObjectView):
         attribute: AttributeProtocol,
         location: Literal["point", "cell"],
     ) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
         scene, scene_object = self.scene_and_object(scene_id, data_id)
         for block_id in block_ids:
             style = scene_object.get_block_style(block_id)
@@ -262,7 +261,7 @@ class VtkModelView(VtkObjectView):
             style["minimum"] = attribute.minimum
             style["maximum"] = attribute.maximum
             style["no_data_color"] = attribute.no_data_color
-            scene_object.update_block_colors(pipeline, block_id)
+            scene_object.update_block_colors(block_id)
         self.setup_model_color_map(scene, scene_object)
 
     @staticmethod
@@ -283,9 +282,7 @@ class VtkModelView(VtkObjectView):
         return scene_object.points_block_styles
 
     @staticmethod
-    def sync_points_size_actors(
-        pipeline: VtkPipeline, scene: Scene, scene_object: SceneObject
-    ) -> None:
+    def sync_points_size_actors(scene: Scene, scene_object: SceneObject) -> None:
         renderer = scene.renderer
         sizes = {style.size for style in scene_object.points_block_styles.values()}
         for size in list(scene_object.points_size_actors):
@@ -311,7 +308,7 @@ class VtkModelView(VtkObjectView):
         for size in sorted(scene_object.points_size_actors, reverse=True):
             renderer.RemoveActor(scene_object.points_size_actors[size].actor)
             renderer.AddActor(scene_object.points_size_actors[size].actor)
-        scene_object.update_points_size_actors(pipeline)
+        scene_object.update_points_size_actors()
 
     def update_component_points(
         self,
@@ -329,7 +326,7 @@ class VtkModelView(VtkObjectView):
         for block_id in block_ids:
             if block_id in styles and component_types.get(block_id) == component_type:
                 update(styles[block_id])
-        self.sync_points_size_actors(pipeline, scene, scene_object)
+        self.sync_points_size_actors(scene, scene_object)
         self.setup_model_color_map(scene, scene_object)
 
     def set_component_points_visibility(
@@ -385,23 +382,21 @@ class VtkModelView(VtkObjectView):
     def set_model_points_visibility_on_all(
         self, scene_id: str, data_id: str, *, visibility: bool
     ) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
         scene, scene_object = self.scene_and_object(scene_id, data_id)
         if not scene_object.points_block_styles:
             self.set_points_visibility(scene_id, data_id, visibility=visibility)
             return
         for style in scene_object.points_block_styles.values():
             style.visibility = visibility
-        self.sync_points_size_actors(pipeline, scene, scene_object)
+        self.sync_points_size_actors(scene, scene_object)
         self.setup_model_color_map(scene, scene_object)
 
     def set_model_points_size_on_all(self, scene_id: str, data_id: str, size: float) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
         scene, scene_object = self.scene_and_object(scene_id, data_id)
         self.set_points_size(scene_id, data_id, size)
         for style in scene_object.points_block_styles.values():
             style.size = size
-        self.sync_points_size_actors(pipeline, scene, scene_object)
+        self.sync_points_size_actors(scene, scene_object)
 
     @staticmethod
     def ensure_model_edges_styles(
@@ -422,9 +417,7 @@ class VtkModelView(VtkObjectView):
         main_property.EdgeVisibilityOff()
         return scene_object.edges_block_styles
 
-    def sync_edges_width_actors(
-        self, pipeline: VtkPipeline, scene: Scene, scene_object: SceneObject
-    ) -> None:
+    def sync_edges_width_actors(self, scene: Scene, scene_object: SceneObject) -> None:
         renderer = scene.renderer
         widths = {style.width for style in scene_object.edges_block_styles.values()}
         for width in list(scene_object.edges_width_actors):
@@ -445,7 +438,7 @@ class VtkModelView(VtkObjectView):
             edges_property.SetLineWidth(width)
             scene_object.edges_width_actors[width] = EdgesWidthActor(mapper=mapper, actor=actor)
             renderer.AddActor(actor)
-        scene_object.update_edges_width_actors(pipeline)
+        scene_object.update_edges_width_actors()
 
     def update_component_edges(
         self,
@@ -463,7 +456,7 @@ class VtkModelView(VtkObjectView):
         for block_id in block_ids:
             if block_id in styles and component_types.get(block_id) == component_type:
                 update(styles[block_id])
-        self.sync_edges_width_actors(pipeline, scene, scene_object)
+        self.sync_edges_width_actors(scene, scene_object)
         self.setup_model_color_map(scene, scene_object)
 
     def set_component_edges_visibility(
@@ -519,14 +512,13 @@ class VtkModelView(VtkObjectView):
     def set_model_edges_visibility_on_all(
         self, scene_id: str, data_id: str, *, visibility: bool
     ) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
         scene, scene_object = self.scene_and_object(scene_id, data_id)
         if not scene_object.edges_block_styles:
             self.set_edges_visibility(scene_id, data_id, visibility=visibility)
             return
         for style in scene_object.edges_block_styles.values():
             style.visibility = visibility
-        self.sync_edges_width_actors(pipeline, scene, scene_object)
+        self.sync_edges_width_actors(scene, scene_object)
         self.setup_model_color_map(scene, scene_object)
 
     def set_model_edges_width_on_all(self, scene_id: str, data_id: str, width: float) -> None:
@@ -536,7 +528,7 @@ class VtkModelView(VtkObjectView):
         scene_object.actor.GetProperty().SetEdgeWidth(width)
         for style in self.ensure_model_edges_styles(pipeline, scene_object).values():
             style.width = width
-        self.sync_edges_width_actors(pipeline, scene, scene_object)
+        self.sync_edges_width_actors(scene, scene_object)
 
     @typed_rpc(model_prefix, schemas.register_route)
     def register_model(self, params: schemas.Register) -> schemas.RegisterResponse:
@@ -558,10 +550,8 @@ class VtkModelView(VtkObjectView):
                 block = iterator.GetCurrentDataObject()
                 if block is not None:
                     flat_index = iterator.GetCurrentFlatIndex()
-                    while flat_index > len(data.block_data_sets):
-                        data.block_data_sets.append(None)
+                    while flat_index > len(data.block_geode_ids):
                         data.block_geode_ids.append("")
-                    data.block_data_sets.append(block)
                     meta = iterator.GetCurrentMetaData()
                     name = meta.Get(vtkCompositeDataSet.NAME())
                     data.block_geode_ids.append(name)
@@ -587,12 +577,13 @@ class VtkModelView(VtkObjectView):
 
     @typed_rpc(model_prefix, schemas.highlight_route)
     def set_model_highlight(self, params: schemas.Highlight) -> schemas.HighlightResponse:
-        pipeline = self.get_vtk_pipeline(params.id)
-        highlight = self.get_scene_object(params.scene_id, params.id).highlight
+        scene_object = self.get_scene_object(params.scene_id, params.id)
+        highlight = scene_object.highlight
         if params.visibility and params.block_ids:
             append = vtkAppendDataSets()
+            block_data_sets = scene_object.filters.block_data_sets
             for i in params.block_ids:
-                block = pipeline.block_data_sets[i] if i < len(pipeline.block_data_sets) else None
+                block = block_data_sets[i] if i < len(block_data_sets) else None
                 if isinstance(block, vtkDataSet):
                     append.AddInputData(block)
             append.Update()
@@ -606,9 +597,11 @@ class VtkModelView(VtkObjectView):
     @typed_rpc(model_prefix, schemas.get_blocks_bounds_route)
     def get_blocks_bounds(self, params: schemas.GetBlocksBounds) -> schemas.GetBlocksBoundsResponse:
         pipeline = self.get_vtk_pipeline(params.id)
+        # Data only: the bounds of the source, whatever the filters of the scenes
+        blocks = pipeline.extract_blocks(pipeline.filter.GetOutputDataObject(0))
         bbox = vtkBoundingBox()
         for block_id in params.block_ids:
-            if isinstance(block := pipeline.block_data_sets[block_id], vtkDataSet):
+            if isinstance(block := blocks[block_id], vtkDataSet):
                 bbox.AddBounds(block.GetBounds())
 
         bounds = [0.0] * 6

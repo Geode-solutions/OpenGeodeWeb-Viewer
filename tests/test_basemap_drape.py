@@ -121,8 +121,8 @@ def test_pipeline_surfaces_of_a_surface_mesh(tmp_path: Path) -> None:
     reader.Update()
     pipeline = VtkPipeline(reader)
     scene_object = SceneObject(vtkDataSetMapper())
-    pipeline.filter.SetInputConnection(reader.GetOutputPort())
-    pipeline.filter.Update()
+    scene_object.filters.filter.SetInputConnection(reader.GetOutputPort())
+    scene_object.filters.filter.Update()
     [surface] = pipeline_surfaces(pipeline, scene_object)
     assert surface.GetNumberOfPolys() == 1
     # Hidden data is never draped
