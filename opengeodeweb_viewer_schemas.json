@@ -2248,7 +2248,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -2354,7 +2354,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -2463,7 +2463,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -2569,7 +2569,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2613,7 +2613,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2657,7 +2657,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2734,7 +2734,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -2840,7 +2840,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2884,7 +2884,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2928,7 +2928,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -3002,7 +3002,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -3046,7 +3046,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -3114,8 +3114,8 @@
                   "type": "object",
                   "title": "ColorResult",
                   "properties": {
-                    "viewer_id": {
-                      "title": "ViewerId",
+                    "block_id": {
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "geode_id": {
@@ -3159,7 +3159,7 @@
                     }
                   },
                   "required": [
-                    "viewer_id",
+                    "block_id",
                     "geode_id",
                     "color"
                   ],
@@ -3197,7 +3197,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -3303,7 +3303,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -3347,7 +3347,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -3415,8 +3415,8 @@
                   "type": "object",
                   "title": "ColorResult",
                   "properties": {
-                    "viewer_id": {
-                      "title": "ViewerId",
+                    "block_id": {
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "geode_id": {
@@ -3460,7 +3460,7 @@
                     }
                   },
                   "required": [
-                    "viewer_id",
+                    "block_id",
                     "geode_id",
                     "color"
                   ],
@@ -3568,7 +3568,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -3674,7 +3674,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -3783,7 +3783,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -3889,7 +3889,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -3933,7 +3933,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -3977,7 +3977,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4051,7 +4051,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -4095,7 +4095,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -4163,8 +4163,8 @@
                   "type": "object",
                   "title": "ColorResult",
                   "properties": {
-                    "viewer_id": {
-                      "title": "ViewerId",
+                    "block_id": {
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "geode_id": {
@@ -4208,7 +4208,7 @@
                     }
                   },
                   "required": [
-                    "viewer_id",
+                    "block_id",
                     "geode_id",
                     "color"
                   ],
@@ -4373,7 +4373,7 @@
           "block_ids": {
             "type": "array",
             "items": {
-              "title": "ViewerId",
+              "title": "BlockId",
               "type": "integer"
             }
           },
@@ -4410,7 +4410,7 @@
           "block_ids": {
             "type": "array",
             "items": {
-              "title": "ViewerId",
+              "title": "BlockId",
               "type": "integer"
             }
           }
@@ -4484,7 +4484,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -4590,7 +4590,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -4699,7 +4699,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -4805,7 +4805,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4849,7 +4849,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4893,7 +4893,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4970,7 +4970,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -5076,7 +5076,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -5120,7 +5120,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -5164,7 +5164,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -5238,7 +5238,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -5282,7 +5282,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -5350,8 +5350,8 @@
                   "type": "object",
                   "title": "ColorResult",
                   "properties": {
-                    "viewer_id": {
-                      "title": "ViewerId",
+                    "block_id": {
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "geode_id": {
@@ -5395,7 +5395,7 @@
                     }
                   },
                   "required": [
-                    "viewer_id",
+                    "block_id",
                     "geode_id",
                     "color"
                   ],
@@ -6325,8 +6325,8 @@
                 "maxLength": 32
               }
             },
-            "viewer_id": {
-              "title": "ViewerId",
+            "block_id": {
+              "title": "BlockId",
               "type": "integer"
             }
           },
@@ -6368,7 +6368,7 @@
             "block_ids": {
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               }
             }

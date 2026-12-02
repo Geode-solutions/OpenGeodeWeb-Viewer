@@ -302,8 +302,8 @@ class VtkViewerView(VtkObjectView):
         ]
         if not array_ids:
             return schemas.PickedIDSResponse(array_ids=[])
-        viewer_id = flat_index if flat_index != -1 else None
-        return schemas.PickedIDSResponse(array_ids=array_ids, viewer_id=viewer_id)
+        block_id = flat_index if flat_index != -1 else None
+        return schemas.PickedIDSResponse(array_ids=array_ids, block_id=block_id)
 
     @typed_rpc(viewer_prefix, schemas.grid_scale_route)
     def toggle_grid_scale(self, params: schemas.GridScale) -> schemas.GridScaleResponse:

@@ -469,10 +469,10 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         renderer = scene.renderer
         self.swap_pick_mappers(scene, data_ids, use_pick_mapper=True)
         actors = []
-        viewer_id = -1
+        block_id = -1
         try:
             picker.Pick(x, y, 0, renderer)
-            viewer_id = picker.GetFlatBlockIndex()
+            block_id = picker.GetFlatBlockIndex()
             while (actor := picker.GetActor()) is not None:
                 actors.append(actor)
                 actor.PickableOff()
@@ -481,7 +481,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             for actor in actors:
                 actor.PickableOn()
             self.swap_pick_mappers(scene, data_ids, use_pick_mapper=False)
-        return actors, viewer_id
+        return actors, block_id
 
     def get_composite_block_info(
         self, pipeline: VtkPipeline, scene_object: SceneObject, picker: vtkCellPicker

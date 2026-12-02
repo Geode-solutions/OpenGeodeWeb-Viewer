@@ -34,8 +34,8 @@
           "title": "DataId"
         }
       },
-      "viewer_id": {
-        "title": "ViewerId"
+      "block_id": {
+        "title": "BlockId"
       }
     },
     "required": [

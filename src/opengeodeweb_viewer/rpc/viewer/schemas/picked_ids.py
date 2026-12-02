@@ -1,5 +1,5 @@
 from opengeodeweb_microservice.schema_types import DataId
-from opengeodeweb_viewer.schema_types import SceneId, ViewerId
+from opengeodeweb_viewer.schema_types import BlockId, SceneId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from typing import List, Optional
@@ -26,7 +26,7 @@ class PickedIDSResponse(DataClassJsonMixin):
         print_dataclass(self)
 
     array_ids: List[DataId]
-    viewer_id: Optional[ViewerId] = None
+    block_id: Optional[BlockId] = None
 
 
 picked_ids_route = Route(

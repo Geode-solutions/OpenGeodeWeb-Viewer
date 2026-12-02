@@ -2,7 +2,7 @@
 import type json from "./opengeodeweb_viewer_schemas.json";
 
 import type { DataId, GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum, BlockIds, ColorMapPoints, ColorRGB, ColorRGBA, EdgeWidth, Filename, Opacity, Point3D, PointSize, SceneId, ViewerId, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import type { AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum, BlockId, BlockIds, ColorMapPoints, ColorRGB, ColorRGBA, EdgeWidth, Filename, Opacity, Point3D, PointSize, SceneId, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 
 export interface GenericRegisterParams {
     id:   DataId;
@@ -585,9 +585,9 @@ export interface ModelBlocksColorResponse {
 }
 
 export interface ModelBlocksColorResponseColor {
-    color:     ColorRGBA;
-    geode_id:  GeodeId;
-    viewer_id: ViewerId;
+    block_id: BlockId;
+    color:    ColorRGBA;
+    geode_id: GeodeId;
 }
 
 export interface ModelCornersAttributeVertexAttributeParams {
@@ -629,9 +629,9 @@ export interface ModelCornersColorResponse {
 }
 
 export interface ModelCornersColorResponseColor {
-    color:     ColorRGBA;
-    geode_id:  GeodeId;
-    viewer_id: ViewerId;
+    block_id: BlockId;
+    color:    ColorRGBA;
+    geode_id: GeodeId;
 }
 
 export interface ModelEdgesWidthParams {
@@ -751,9 +751,9 @@ export interface ModelLinesColorResponse {
 }
 
 export interface ModelLinesColorResponseColor {
-    color:     ColorRGBA;
-    geode_id:  GeodeId;
-    viewer_id: ViewerId;
+    block_id: BlockId;
+    color:    ColorRGBA;
+    geode_id: GeodeId;
 }
 
 export interface ModelPointsVisibilityParams {
@@ -792,7 +792,7 @@ export interface ModelRegisterResponse {
 }
 
 export interface ModelHighlightParams {
-    block_ids:  ViewerId[];
+    block_ids:  BlockId[];
     id:         DataId;
     scene_id:   SceneId;
     visibility: Visibility;
@@ -802,7 +802,7 @@ export interface ModelHighlightResponse {
 }
 
 export interface ModelGetBlocksBoundsParams {
-    block_ids: ViewerId[];
+    block_ids: BlockId[];
     id:        DataId;
 }
 
@@ -961,9 +961,9 @@ export interface ModelSurfacesColorResponse {
 }
 
 export interface ModelSurfacesColorResponseColor {
-    color:     ColorRGBA;
-    geode_id:  GeodeId;
-    viewer_id: ViewerId;
+    block_id: BlockId;
+    color:    ColorRGBA;
+    geode_id: GeodeId;
 }
 
 export interface ModelSurfacesApplyTexturesParams {
@@ -1200,8 +1200,8 @@ export interface ViewerPickedIDSParams {
 }
 
 export interface ViewerPickedIDSResponse {
-    array_ids:  DataId[];
-    viewer_id?: ViewerId;
+    array_ids: DataId[];
+    block_id?: BlockId;
 }
 
 export interface ViewerPickColormapParams {
@@ -1212,7 +1212,7 @@ export interface ViewerPickColormapParams {
 }
 
 export interface ViewerPickColormapResponse {
-    block_ids?: ViewerId[];
+    block_ids?: BlockId[];
     data_id?:   string;
 }
 

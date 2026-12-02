@@ -41,8 +41,8 @@
           "type": "object",
           "title": "ColorResult",
           "properties": {
-            "viewer_id": {
-              "title": "ViewerId"
+            "block_id": {
+              "title": "BlockId"
             },
             "geode_id": {
               "title": "GeodeId"
@@ -52,7 +52,7 @@
             }
           },
           "required": [
-            "viewer_id",
+            "block_id",
             "geode_id",
             "color"
           ],

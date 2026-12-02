@@ -81,7 +81,7 @@ class ColorRGBA(TypedDict):
 
 
 class ColorResult(TypedDict):
-    viewer_id: int
+    block_id: int
     geode_id: str
     color: ColorRGBA
 
@@ -136,7 +136,7 @@ class VtkModelView(VtkObjectView):
                     attr.SetBlockOpacity(block_dataset, 1.0)
                     colors.append(
                         {
-                            "viewer_id": block_id,
+                            "block_id": block_id,
                             "geode_id": str(geode_id),
                             "color": {
                                 "red": round(red * 255),

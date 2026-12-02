@@ -27,7 +27,7 @@
       "block_ids": {
         "type": "array",
         "items": {
-          "title": "ViewerId"
+          "title": "BlockId"
         }
       }
     },

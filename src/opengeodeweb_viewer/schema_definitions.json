@@ -13,10 +13,13 @@
   "AttributeRangeMinimum": {
     "type": "number"
   },
+  "BlockId": {
+    "type": "integer"
+  },
   "BlockIds": {
     "type": "array",
     "items": {
-      "title": "ViewerId",
+      "title": "BlockId",
       "type": "integer"
     },
     "minItems": 1
@@ -252,9 +255,6 @@
       "polyhedra",
       "default"
     ]
-  },
-  "ViewerId": {
-    "type": "integer"
   },
   "ViewerObjectType": {
     "type": "string",

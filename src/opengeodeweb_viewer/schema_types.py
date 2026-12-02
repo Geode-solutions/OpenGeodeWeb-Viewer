@@ -5,10 +5,10 @@ from dataclasses import dataclass
 from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 
-ViewerId = int
+BlockId = int
 AttributeName = str
 Filename = str
-BlockIds = list[ViewerId]
+BlockIds = list[BlockId]
 Visibility = bool
 Opacity = float
 PointSize = float
@@ -50,6 +50,7 @@ __all__ = [
     "AttributeName",
     "AttributeRangeMaximum",
     "AttributeRangeMinimum",
+    "BlockId",
     "BlockIds",
     "ColorMapPoints",
     "ColorRGB",
@@ -60,6 +61,5 @@ __all__ = [
     "Point3D",
     "PointSize",
     "SceneId",
-    "ViewerId",
     "Visibility",
 ]
