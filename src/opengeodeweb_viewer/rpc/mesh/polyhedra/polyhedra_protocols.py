@@ -22,16 +22,16 @@ class VtkMeshPolyhedraView(VtkMeshView):
     def set_mesh_polyhedra_visibility(
         self, params: schemas.Visibility
     ) -> schemas.VisibilityResponse:
-        self.set_visibility(params.scene_id, params.id, visibility=params.visibility)
+        self.set_visibility(params.viewer_id, params.id, visibility=params.visibility)
         return schemas.VisibilityResponse()
 
     @typed_rpc(mesh_polyhedra_prefix, schemas.color_route)
     def set_mesh_polyhedra_color(self, params: schemas.Color) -> schemas.ColorResponse:
         color = params.color
-        self.set_color(params.scene_id, params.id, color)
+        self.set_color(params.viewer_id, params.id, color)
         return schemas.ColorResponse()
 
     @typed_rpc(mesh_polyhedra_prefix, schemas.opacity_route)
     def set_mesh_polyhedra_opacity(self, params: schemas.Opacity) -> schemas.OpacityResponse:
-        self.set_opacity(params.scene_id, params.id, params.opacity)
+        self.set_opacity(params.viewer_id, params.id, params.opacity)
         return schemas.OpacityResponse()

@@ -114,40 +114,42 @@ class ServerMonitor:
         logger.info("thresholded error=%s", images_diff.GetThresholdedError())
         return images_diff.GetThresholdedError()
 
-    def create_scene(self, scene_id: str = "scene_1") -> str:
-        self.call("opengeodeweb_viewer.viewer.create_scene", [{"scene_id": scene_id}])
-        view_id = str(self.get_result("opengeodeweb_viewer.viewer.create_scene")["view_id"])
-        self.view_ids[scene_id] = view_id
+    def create_viewer(self, viewer_id: str = "viewer_1") -> str:
+        self.call("opengeodeweb_viewer.viewer.create_viewer", [{"viewer_id": viewer_id}])
+        view_id = str(self.get_result("opengeodeweb_viewer.viewer.create_viewer")["view_id"])
+        self.view_ids[viewer_id] = view_id
         self.call("viewport.image.push.observer.add", [view_id])
         self._drain_initial_messages(view_id)
         return view_id
 
-    def create_data_scene(self, scene_id: str = "scene_1") -> str:
+    def create_data_scene(self, viewer_id: str = "viewer_1") -> str:
         """A scene drawn like the data references: black background, no orientation widget.
         Kept as it is when the test already created it."""
-        if scene_id in self.view_ids:
-            return self.view_ids[scene_id]
-        view_id = self.create_scene(scene_id)
+        if viewer_id in self.view_ids:
+            return self.view_ids[viewer_id]
+        view_id = self.create_viewer(viewer_id)
         for name, params in (
             ("set_background_color", {"color": {"red": 0, "green": 0, "blue": 0}}),
             ("set_orientation_widget", {"marker": "none"}),
         ):
             rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict[name]["rpc"]
-            self.call(rpc, [{"scene_id": scene_id, **params}])
+            self.call(rpc, [{"viewer_id": viewer_id, **params}])
             self.get_result(rpc)
         return view_id
 
-    def add_to_scene(self, data_id: str, scene_id: str = "scene_1") -> None:
-        rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["add_to_scene"]["rpc"]
-        self.call(rpc, [{"scene_id": scene_id, "id": data_id}])
+    def add_to_viewer(self, data_id: str, viewer_id: str = "viewer_1") -> None:
+        rpc = (
+            VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["add_to_viewer"]["rpc"]
+        )
+        self.call(rpc, [{"viewer_id": viewer_id, "id": data_id}])
         self.get_result(rpc)
 
-    def compare_image(self, filename: str, scene_id: str = "scene_1") -> bool:
-        view_id = self.view_ids[scene_id]
+    def compare_image(self, filename: str, viewer_id: str = "viewer_1") -> bool:
+        view_id = self.view_ids[viewer_id]
         render_rpc = (
             VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["render"]["rpc"]
         )
-        self.call(render_rpc, [{"scene_id": scene_id}])
+        self.call(render_rpc, [{"viewer_id": viewer_id}])
         while True:
             response = self.get_response()
             if response.get("id") == "rpc:" + render_rpc and "error" in response:

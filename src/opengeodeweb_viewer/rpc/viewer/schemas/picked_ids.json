@@ -2,8 +2,8 @@
   "rpc": "picked_ids",
   "type": "object",
   "properties": {
-    "scene_id": {
-      "title": "SceneId"
+    "viewer_id": {
+      "title": "ViewerId"
     },
     "x": {
       "type": "number"
@@ -19,7 +19,7 @@
     }
   },
   "required": [
-    "scene_id",
+    "viewer_id",
     "x",
     "y",
     "ids"

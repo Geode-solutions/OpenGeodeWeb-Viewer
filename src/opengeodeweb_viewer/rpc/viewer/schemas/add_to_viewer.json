@@ -1,8 +1,8 @@
 {
-  "rpc": "remove_from_scene",
+  "rpc": "add_to_viewer",
   "type": "object",
-  "properties": {"scene_id": { "title": "SceneId" }, "id": {"title": "DataId"}},
-  "required": ["scene_id", "id"],
+  "properties": {"viewer_id": { "title": "ViewerId" }, "id": {"title": "DataId"}},
+  "required": ["viewer_id", "id"],
   "additionalProperties": false,
   "response": {
     "type": "object",

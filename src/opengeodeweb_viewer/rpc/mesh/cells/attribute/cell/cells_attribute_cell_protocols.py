@@ -20,5 +20,5 @@ class VtkMeshCellsAttributeCellView(VtkMeshView):
 
     @typed_rpc(mesh_cells_attribute_cell_prefix, schemas.attribute_route)
     def set_mesh_cells_cell_attribute(self, params: schemas.Attribute) -> schemas.AttributeResponse:
-        self.display_attribute_on_cells(params.scene_id, params.id, params)
+        self.display_attribute_on_cells(params.viewer_id, params.id, params)
         return schemas.AttributeResponse()

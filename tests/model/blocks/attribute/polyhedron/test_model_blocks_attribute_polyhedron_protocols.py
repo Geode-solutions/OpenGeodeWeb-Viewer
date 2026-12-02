@@ -41,7 +41,7 @@ def test_blocks_polyhedron_attribute(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -54,7 +54,7 @@ def test_blocks_polyhedron_attribute(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -69,7 +69,7 @@ def test_blocks_polyhedron_attribute(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "tetrahedron_vertices",
@@ -105,7 +105,7 @@ def test_blocks_polyhedron_color_map(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -118,7 +118,7 @@ def test_blocks_polyhedron_color_map(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -134,7 +134,7 @@ def test_blocks_polyhedron_color_map(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "tetrahedron_vertices",
@@ -171,7 +171,7 @@ def test_blocks_polyhedron_color_map_range_update(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -184,7 +184,7 @@ def test_blocks_polyhedron_color_map_range_update(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -200,7 +200,7 @@ def test_blocks_polyhedron_color_map_range_update(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "tetrahedron_vertices",
@@ -232,7 +232,7 @@ def test_blocks_polyhedron_color_map_range_update(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "tetrahedron_vertices",
@@ -269,7 +269,7 @@ def test_blocks_polyhedron_color_map_red_shift(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -282,7 +282,7 @@ def test_blocks_polyhedron_color_map_red_shift(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -298,7 +298,7 @@ def test_blocks_polyhedron_color_map_red_shift(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "tetrahedron_vertices",
@@ -330,7 +330,7 @@ def test_blocks_polyhedron_color_map_red_shift(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "tetrahedron_vertices",
@@ -367,7 +367,7 @@ def test_blocks_polyhedron_color_map_rainbow(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -380,7 +380,7 @@ def test_blocks_polyhedron_color_map_rainbow(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -396,7 +396,7 @@ def test_blocks_polyhedron_color_map_rainbow(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "tetrahedron_vertices",
@@ -452,7 +452,7 @@ def test_blocks_polyhedron_color_map_rainbow(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "tetrahedron_vertices",
@@ -514,7 +514,7 @@ def test_pick_blocks_polyhedron_color_map(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "tetrahedron_vertices",
@@ -530,5 +530,5 @@ def test_pick_blocks_polyhedron_color_map(
     pick_rpc = (
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["pick_colormap"]["rpc"]
     )
-    server.call(pick_rpc, [{"scene_id": "scene_1", "x": 81, "y": 276}])
+    server.call(pick_rpc, [{"viewer_id": "viewer_1", "x": 81, "y": 276}])
     assert server.get_result(pick_rpc) == {"data_id": model_id, "block_ids": [48, 49]}

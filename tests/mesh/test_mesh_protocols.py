@@ -43,7 +43,7 @@ def test_register_mesh(server: ServerMonitor, dataset_factory: Callable[..., str
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "hat.vtp"}],
     )
-    server.add_to_scene(mesh_id)
+    server.add_to_viewer(mesh_id)
     assert server.compare_image("mesh/register.jpeg")
 
 
@@ -63,7 +63,7 @@ def test_visibility(server: ServerMonitor, dataset_factory: Callable[..., str]) 
 
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["visibility"]["rpc"],
-        [{"scene_id": "scene_1", "id": mesh_id, "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": False}],
     )
     assert server.compare_image("mesh/visibility.jpeg")
 
@@ -75,7 +75,7 @@ def test_color(server: ServerMonitor, dataset_factory: Callable[..., str]) -> No
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "color": {"red": 50, "green": 2, "blue": 250, "alpha": 1.0},
             }
@@ -96,7 +96,7 @@ def test_apply_textures(server: ServerMonitor, dataset_factory: Callable[..., st
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["apply_textures"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "textures": [
                     {
@@ -125,7 +125,7 @@ def _apply_basemap(server: ServerMonitor, dataset_factory: Callable[..., str]) -
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": basemap_id, "name": "basemap"}],
     )
-    server.add_to_scene(basemap_id)
+    server.add_to_viewer(basemap_id)
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["apply_basemap"]["rpc"],
         [
@@ -238,7 +238,7 @@ def _show(view: VtkView, scene: Scene, data_id: str) -> SceneObject:
 
 
 def _view_with_basemap() -> tuple[VtkView, Scene]:
-    """A view holding a basemap draped on "data", and an "other" data, all in "scene_1"."""
+    """A view holding a basemap draped on "data", and an "other" data, all in "viewer_1"."""
     view = VtkView()
     view.coreServer = _SharedObjects()
     database = view.get_data_base()
@@ -248,8 +248,8 @@ def _view_with_basemap() -> tuple[VtkView, Scene]:
         reader.Update()
         database[data_id] = VtkPipeline(reader)
     database["basemap"].basemap = BasemapState(maps=[], images={}, layers={}, drape_ids=["data"])
-    scene = Scene.create("scene_1", vtkWebApplication().GetObjectIdMap())
-    view.get_scenes()["scene_1"] = scene
+    scene = Scene.create("viewer_1", vtkWebApplication().GetObjectIdMap())
+    view.get_scenes()["viewer_1"] = scene
     for data_id in database:
         _show(view, scene, data_id)
     return view, scene
@@ -269,8 +269,8 @@ def test_basemap_follows_the_clipping_of_its_draped_data() -> None:
 
 def test_basemap_follows_the_clipping_of_its_scene_only() -> None:
     view, scene = _view_with_basemap()
-    other_scene = Scene.create("scene_2", vtkWebApplication().GetObjectIdMap())
-    view.get_scenes()["scene_2"] = other_scene
+    other_scene = Scene.create("viewer_2", vtkWebApplication().GetObjectIdMap())
+    view.get_scenes()["viewer_2"] = other_scene
     _show(view, other_scene, "data")
     _show(view, other_scene, "basemap")
     view.set_clipping_planes(scene, ["data"], [Plane(normal=[1, 0, 0], origin=[4, 0, 0])])
@@ -289,8 +289,8 @@ def test_basemap_drape_dirty_only_for_its_draped_data() -> None:
 
 def test_filters_stay_in_their_scene() -> None:
     view, scene = _view_with_basemap()
-    other_scene = Scene.create("scene_2", vtkWebApplication().GetObjectIdMap())
-    view.get_scenes()["scene_2"] = other_scene
+    other_scene = Scene.create("viewer_2", vtkWebApplication().GetObjectIdMap())
+    view.get_scenes()["viewer_2"] = other_scene
     _show(view, other_scene, "data")
     unfiltered_bounds = other_scene.objects["data"].filters.filter.GetOutput().GetBounds()
     cells = other_scene.objects["data"].filters.filter.GetOutput().GetNumberOfCells()

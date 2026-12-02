@@ -33,7 +33,7 @@ def test_lines_edge_attribute(server: ServerMonitor, dataset_factory: Callable[.
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -46,7 +46,7 @@ def test_lines_edge_attribute(server: ServerMonitor, dataset_factory: Callable[.
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "visibility": True,
@@ -61,7 +61,7 @@ def test_lines_edge_attribute(server: ServerMonitor, dataset_factory: Callable[.
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "edges",
@@ -95,7 +95,7 @@ def test_lines_edge_color_map(server: ServerMonitor, dataset_factory: Callable[.
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -108,7 +108,7 @@ def test_lines_edge_color_map(server: ServerMonitor, dataset_factory: Callable[.
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "visibility": True,
@@ -124,7 +124,7 @@ def test_lines_edge_color_map(server: ServerMonitor, dataset_factory: Callable[.
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "edges",
@@ -161,7 +161,7 @@ def test_lines_edge_color_map_range_update(
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -174,7 +174,7 @@ def test_lines_edge_color_map_range_update(
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "visibility": True,
@@ -190,7 +190,7 @@ def test_lines_edge_color_map_range_update(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "edges",
@@ -222,7 +222,7 @@ def test_lines_edge_color_map_range_update(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "edges",
@@ -259,7 +259,7 @@ def test_lines_edge_color_map_red_shift(
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -272,7 +272,7 @@ def test_lines_edge_color_map_red_shift(
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "visibility": True,
@@ -288,7 +288,7 @@ def test_lines_edge_color_map_red_shift(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "edges",
@@ -320,7 +320,7 @@ def test_lines_edge_color_map_red_shift(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "edges",
@@ -357,7 +357,7 @@ def test_lines_edge_color_map_rainbow(
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -370,7 +370,7 @@ def test_lines_edge_color_map_rainbow(
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "visibility": True,
@@ -386,7 +386,7 @@ def test_lines_edge_color_map_rainbow(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "edges",
@@ -442,7 +442,7 @@ def test_lines_edge_color_map_rainbow(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "name": "edges",

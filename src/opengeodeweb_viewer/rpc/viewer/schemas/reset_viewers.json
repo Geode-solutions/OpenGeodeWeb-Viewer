@@ -1,8 +1,8 @@
 {
-  "rpc": "add_to_scene",
+  "rpc": "reset_viewers",
   "type": "object",
-  "properties": {"scene_id": { "title": "SceneId" }, "id": {"title": "DataId"}},
-  "required": ["scene_id", "id"],
+  "properties": {},
+  "required": [],
   "additionalProperties": false,
   "response": {
     "type": "object",

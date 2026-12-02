@@ -2,12 +2,12 @@
   "rpc": "reset_ruler",
   "type": "object",
   "properties": {
-    "scene_id": {
-      "title": "SceneId"
+    "viewer_id": {
+      "title": "ViewerId"
     }
   },
   "required": [
-    "scene_id"
+    "viewer_id"
   ],
   "additionalProperties": false,
   "response": {

@@ -52,7 +52,7 @@ def _register_image(
     )
     server.create_data_scene()
     server.call(_image_rpc("register"), [{"id": image_id, "name": viewable_file}])
-    server.add_to_scene(image_id)
+    server.add_to_viewer(image_id)
 
 
 def register_image_2d(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -69,7 +69,7 @@ def _screenshot(server: ServerMonitor) -> vtkImageData:
         rpc,
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "filename": "image_colors",
                 "output_extension": "png",
                 "include_background": True,
@@ -165,18 +165,18 @@ def test_register_image_3d_true_colors(
 def test_image_visibility(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     register_image_2d(server, dataset_factory)
     server.call(
-        _image_rpc("visibility"), [{"scene_id": "scene_1", "id": image_id, "visibility": False}]
+        _image_rpc("visibility"), [{"viewer_id": "viewer_1", "id": image_id, "visibility": False}]
     )
     assert server.compare_image("image/visibility.jpeg")
     server.call(
-        _image_rpc("visibility"), [{"scene_id": "scene_1", "id": image_id, "visibility": True}]
+        _image_rpc("visibility"), [{"viewer_id": "viewer_1", "id": image_id, "visibility": True}]
     )
     assert server.compare_image("image/register.jpeg")
 
 
 def test_image_opacity(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     register_image_2d(server, dataset_factory)
-    server.call(_image_rpc("opacity"), [{"scene_id": "scene_1", "id": image_id, "opacity": 0.3}])
+    server.call(_image_rpc("opacity"), [{"viewer_id": "viewer_1", "id": image_id, "opacity": 0.3}])
     assert server.compare_image("image/opacity.jpeg")
 
 
@@ -193,7 +193,7 @@ def test_image_is_not_pickable(server: ServerMonitor, dataset_factory: Callable[
     # The image is drawn under the picked pixel
     _assert_between(_pixel(screenshot, x, y), _hat_bar_colors())
     rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["picked_ids"]["rpc"]
-    server.call(rpc, [{"scene_id": "scene_1", "x": x, "y": y, "ids": [image_id]}])
+    server.call(rpc, [{"viewer_id": "viewer_1", "x": x, "y": y, "ids": [image_id]}])
     assert server.get_result(rpc)["array_ids"] == []
 
 
@@ -215,8 +215,8 @@ def _image_scene(
     pipeline = VtkPipeline(reader)
     view.setup_pipeline(pipeline, image_id)
     view.get_data_base()[image_id] = pipeline
-    scene = Scene.create("scene_1", vtkWebApplication().GetObjectIdMap())
-    view.get_scenes()["scene_1"] = scene
+    scene = Scene.create("viewer_1", vtkWebApplication().GetObjectIdMap())
+    view.get_scenes()["viewer_1"] = scene
     view.add_object(scene, image_id)
     return scene.objects[image_id]
 
@@ -224,16 +224,16 @@ def _image_scene(
 def test_image_visibility_keeps_scalar_bar_hidden(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkImageView()
     scene_object = _image_scene(view, monkeypatch, "image")
-    view.set_visibility("scene_1", image_id, visibility=False)
-    view.set_visibility("scene_1", image_id, visibility=True)
+    view.set_visibility("viewer_1", image_id, visibility=False)
+    view.set_visibility("viewer_1", image_id, visibility=True)
     assert not scene_object.scalar_bar.GetVisibility()
 
 
 def test_mesh_visibility_shows_its_scalar_bar(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkMeshView()
     scene_object = _image_scene(view, monkeypatch, "mesh")
-    view.set_visibility("scene_1", image_id, visibility=False)
-    view.set_visibility("scene_1", image_id, visibility=True)
+    view.set_visibility("viewer_1", image_id, visibility=False)
+    view.set_visibility("viewer_1", image_id, visibility=True)
     assert scene_object.scalar_bar.GetVisibility()
 
 

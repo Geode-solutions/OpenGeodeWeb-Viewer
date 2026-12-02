@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import BlockId, SceneId, Visibility
+from opengeodeweb_viewer.schema_types import BlockId, ViewerId, Visibility
 from opengeodeweb_microservice.schema_types import DataId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
@@ -15,7 +15,7 @@ class Highlight(DataClassJsonMixin):
 
     block_ids: List[BlockId]
     id: DataId
-    scene_id: SceneId
+    viewer_id: ViewerId
     visibility: Visibility
 
 

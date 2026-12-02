@@ -53,52 +53,54 @@ class VtkViewerView(VtkObjectView):
     def __init__(self) -> None:
         super().__init__()
 
-    @typed_rpc(viewer_prefix, schemas.create_scene_route)
-    def create_scene(self, params: schemas.CreateScene) -> schemas.CreateSceneResponse:
+    @typed_rpc(viewer_prefix, schemas.create_viewer_route)
+    def create_viewer(self, params: schemas.CreateViewer) -> schemas.CreateViewerResponse:
         scenes = self.get_scenes()
-        if params.scene_id in scenes:
+        if params.viewer_id in scenes:
             raise ValueError(
                 {
                     "code": 409,
                     "name": "Conflict",
-                    "description": f"Scene {params.scene_id} already exists",
+                    "description": f"Scene {params.viewer_id} already exists",
                 }
             )
-        scene = Scene.create(params.scene_id, self.getApplication().GetObjectIdMap())
-        scenes[params.scene_id] = scene
-        return schemas.CreateSceneResponse(view_id=scene.view_id)
+        scene = Scene.create(params.viewer_id, self.getApplication().GetObjectIdMap())
+        scenes[params.viewer_id] = scene
+        return schemas.CreateViewerResponse(view_id=scene.view_id)
 
-    @typed_rpc(viewer_prefix, schemas.delete_scene_route)
-    def delete_scene(self, params: schemas.DeleteScene) -> schemas.DeleteSceneResponse:
+    @typed_rpc(viewer_prefix, schemas.delete_viewer_route)
+    def delete_viewer(self, params: schemas.DeleteViewer) -> schemas.DeleteViewerResponse:
         # The data pipelines stay in the db: only the scene and its objects go
-        self.get_scene(params.scene_id).dispose()
-        del self.get_scenes()[params.scene_id]
-        return schemas.DeleteSceneResponse()
+        self.get_scene(params.viewer_id).dispose()
+        del self.get_scenes()[params.viewer_id]
+        return schemas.DeleteViewerResponse()
 
-    @typed_rpc(viewer_prefix, schemas.reset_scenes_route)
-    def reset_scenes(self, _params: schemas.ResetScenes) -> schemas.ResetScenesResponse:
+    @typed_rpc(viewer_prefix, schemas.reset_viewers_route)
+    def reset_viewers(self, _params: schemas.ResetViewers) -> schemas.ResetViewersResponse:
         # A front that connects again starts from no scene: the data pipelines stay in the db
         scenes = self.get_scenes()
         for scene in scenes.values():
             scene.dispose()
         scenes.clear()
-        return schemas.ResetScenesResponse()
+        return schemas.ResetViewersResponse()
 
-    @typed_rpc(viewer_prefix, schemas.add_to_scene_route)
-    def add_to_scene(self, params: schemas.AddToScene) -> schemas.AddToSceneResponse:
-        self.add_object(self.get_scene(params.scene_id), params.id)
-        return schemas.AddToSceneResponse()
+    @typed_rpc(viewer_prefix, schemas.add_to_viewer_route)
+    def add_to_viewer(self, params: schemas.AddToViewer) -> schemas.AddToViewerResponse:
+        self.add_object(self.get_scene(params.viewer_id), params.id)
+        return schemas.AddToViewerResponse()
 
-    @typed_rpc(viewer_prefix, schemas.remove_from_scene_route)
-    def remove_from_scene(self, params: schemas.RemoveFromScene) -> schemas.RemoveFromSceneResponse:
-        self.remove_object(self.get_scene(params.scene_id), params.id)
-        return schemas.RemoveFromSceneResponse()
+    @typed_rpc(viewer_prefix, schemas.remove_from_viewer_route)
+    def remove_from_viewer(
+        self, params: schemas.RemoveFromViewer
+    ) -> schemas.RemoveFromViewerResponse:
+        self.remove_object(self.get_scene(params.viewer_id), params.id)
+        return schemas.RemoveFromViewerResponse()
 
     @typed_rpc(viewer_prefix, schemas.reset_visualization_route)
     def reset_visualization(
         self, params: schemas.ResetVisualization
     ) -> schemas.ResetVisualizationResponse:
-        self.get_scene(params.scene_id).reset()
+        self.get_scene(params.viewer_id).reset()
         return schemas.ResetVisualizationResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_background_color_route)
@@ -106,27 +108,27 @@ class VtkViewerView(VtkObjectView):
         self, params: schemas.SetBackgroundColor
     ) -> schemas.SetBackgroundColorResponse:
         color = params.color
-        renderer = self.get_scene(params.scene_id).renderer
+        renderer = self.get_scene(params.viewer_id).renderer
         renderer.SetBackground([color.red / 255, color.green / 255, color.blue / 255])
         return schemas.SetBackgroundColorResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_text_style_route)
     def update_text_style(self, params: schemas.SetTextStyle) -> schemas.SetTextStyleResponse:
         color = params.color
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         scene.text_style = TextStyle(
             color=(color.red, color.green, color.blue),
             font_family=params.font_family.value,
             opacity=params.opacity,
         )
-        self.apply_scene_text_style(params.scene_id)
+        self.apply_scene_text_style(params.viewer_id)
         return schemas.SetTextStyleResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_orientation_widget_route)
     def update_orientation_widget(
         self, params: schemas.SetOrientationWidget
     ) -> schemas.SetOrientationWidgetResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         widget = scene.widget
         visibility = widget.GetOrientationMarker().GetVisibility()
         widget.EnabledOff()
@@ -146,12 +148,12 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.reset_camera_route)
     def reset_camera(self, params: schemas.ResetCamera) -> schemas.ResetCameraResponse:
-        self.get_scene(params.scene_id).renderer.ResetCamera()
+        self.get_scene(params.viewer_id).renderer.ResetCamera()
         return schemas.ResetCameraResponse()
 
     @typed_rpc(viewer_prefix, schemas.take_screenshot_route)
     def take_screenshot(self, params: schemas.TakeScreenshot) -> schemas.TakeScreenshotResponse:
-        render_window = self.get_scene(params.scene_id).render_window
+        render_window = self.get_scene(params.viewer_id).render_window
 
         w2if = vtkWindowToImageFilter()
         include_background = params.include_background
@@ -206,7 +208,7 @@ class VtkViewerView(VtkObjectView):
     def update_data(self, params: schemas.UpdateData) -> schemas.UpdateDataResponse:
         data = self.get_vtk_pipeline(params.id)
         # Validates the scene: the new data reaches every scene showing it
-        self.get_scene_object(params.scene_id, params.id)
+        self.get_scene_object(params.viewer_id, params.id)
         reader = data.reader
         reader.Update()
         output = reader.GetOutputDataObject(0)
@@ -232,7 +234,7 @@ class VtkViewerView(VtkObjectView):
     def get_point_position(
         self, params: schemas.GetPointPosition
     ) -> schemas.GetPointPositionResponse:
-        renderer = self.get_scene(params.scene_id).renderer
+        renderer = self.get_scene(params.viewer_id).renderer
         # If clicking on an object
         prop_picker = vtkPropPicker()
         if prop_picker.Pick(params.x, params.y, 0.0, renderer):
@@ -246,7 +248,7 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.pick_colormap_route)
     def pick_colormap(self, params: schemas.PickColormap) -> schemas.PickColormapResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         size = scene.render_window.GetSize()
         nx = params.x / size[0]
         ny = 1.0 - (params.y / size[1])
@@ -289,7 +291,7 @@ class VtkViewerView(VtkObjectView):
     @typed_rpc(viewer_prefix, schemas.picked_ids_route)
     def picked_ids(self, params: schemas.PickedIDS) -> schemas.PickedIDSResponse:
         picker = vtkCellPicker(tolerance=0.005)
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         # Retrieve all actors under the clicked coordinates
         actors, flat_index = self.pick_actors_under_coordinate(
             scene, params.ids, params.x, params.y, picker
@@ -298,7 +300,7 @@ class VtkViewerView(VtkObjectView):
         array_ids = [
             data_id
             for data_id in params.ids
-            if self.get_scene_object(params.scene_id, data_id).actor in actors
+            if self.get_scene_object(params.viewer_id, data_id).actor in actors
         ]
         if not array_ids:
             return schemas.PickedIDSResponse(array_ids=[])
@@ -307,12 +309,12 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.grid_scale_route)
     def toggle_grid_scale(self, params: schemas.GridScale) -> schemas.GridScaleResponse:
-        self.get_scene(params.scene_id).grid_scale.SetVisibility(params.visibility)
+        self.get_scene(params.viewer_id).grid_scale.SetVisibility(params.visibility)
         return schemas.GridScaleResponse()
 
     @typed_rpc(viewer_prefix, schemas.axes_route)
     def toggle_axes(self, params: schemas.Axes) -> schemas.AxesResponse:
-        self.get_scene(params.scene_id).widget.GetOrientationMarker().SetVisibility(
+        self.get_scene(params.viewer_id).widget.GetOrientationMarker().SetVisibility(
             params.visibility
         )
         return schemas.AxesResponse()
@@ -320,7 +322,7 @@ class VtkViewerView(VtkObjectView):
     @typed_rpc(viewer_prefix, schemas.update_camera_route)
     def update_camera(self, params: schemas.UpdateCamera) -> schemas.UpdateCameraResponse:
         camera_options = params.camera_options
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         camera = scene.renderer.GetActiveCamera()
 
         camera.SetFocalPoint(camera_options.focal_point)
@@ -333,12 +335,12 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.render_route)
     def render_now(self, params: schemas.Render) -> schemas.RenderResponse:
-        self.render(params.scene_id)
+        self.render(params.viewer_id)
         return schemas.RenderResponse()
 
     @typed_rpc(viewer_prefix, schemas.highlight_route)
     def set_highlight(self, params: schemas.Highlight) -> schemas.HighlightResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         # Clear previous highlights
         self.clear_highlights(scene, params.ids)
         picker = vtkCellPicker(tolerance=0.005)
@@ -347,15 +349,15 @@ class VtkViewerView(VtkObjectView):
             scene, params.ids, (params.x, params.y), params.field_type.value, picker
         )
         if not data_id or id_to_select == -1:
-            self.render(params.scene_id)
+            self.render(params.viewer_id)
             return schemas.HighlightResponse()
         # Retrieve picked composite block information
         pipeline = self.get_vtk_pipeline(data_id)
-        scene_object = self.get_scene_object(params.scene_id, data_id)
+        scene_object = self.get_scene_object(params.viewer_id, data_id)
         dataset, geode_id = self.get_composite_block_info(pipeline, scene_object, picker)
         # Update highlight visibility and extract attributes from the picked element
         self.update_highlight(scene_object, id_to_select, params.field_type.value, dataset)
-        self.render(params.scene_id)
+        self.render(params.viewer_id)
         data_attributes = self.extract_picked_attributes(
             scene_object, id_to_select, params.field_type.value, dataset
         )
@@ -371,20 +373,20 @@ class VtkViewerView(VtkObjectView):
     def set_clipping_planes_rpc(
         self, params: schemas.ClippingPlanes
     ) -> schemas.ClippingPlanesResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         self.set_clipping_planes(scene, params.ids, params.planes)
         self._update_clipping_plane_previews(scene, params.ids, params.planes)
         return schemas.ClippingPlanesResponse()
 
     @typed_rpc(viewer_prefix, schemas.shrink_route)
     def set_shrink_rpc(self, params: schemas.Shrink) -> schemas.ShrinkResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         self.set_shrink(scene, params.ids, params.shrink_factor)
         return schemas.ShrinkResponse()
 
     @typed_rpc(viewer_prefix, schemas.explode_route)
     def set_explode_rpc(self, params: schemas.Explode) -> schemas.ExplodeResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         exploded_bounds = self.set_explode(scene, params.ids, params.explode_factor)
         return schemas.ExplodeResponse(
             exploded_bounds=[
@@ -395,18 +397,18 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.slice_route)
     def set_slice_rpc(self, params: schemas.Slice) -> schemas.SliceResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         return schemas.SliceResponse(max_indices=self.set_slice(scene, params.ids, params.slices))
 
     @typed_rpc(viewer_prefix, schemas.threshold_route)
     def set_threshold_rpc(self, params: schemas.Threshold) -> schemas.ThresholdResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         self.set_threshold(scene, params.ids, params.attributes)
         return schemas.ThresholdResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_z_scaling_route)
     def set_z_scaling(self, params: schemas.SetZScaling) -> schemas.SetZScalingResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         cam = scene.renderer.GetActiveCamera()
         transform = vtkTransform()
         transform.Scale(1, 1, params.z_scale)
@@ -416,7 +418,7 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.preview_points_route)
     def preview_points(self, params: schemas.PreviewPoints) -> schemas.PreviewPointsResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         points_data = params.points
         style_name = params.style.value if hasattr(params.style, "value") else params.style
 
@@ -424,7 +426,7 @@ class VtkViewerView(VtkObjectView):
             if scene.preview_actor is not None:
                 scene.renderer.RemoveActor(scene.preview_actor)
                 scene.preview_actor = None
-                self.render(params.scene_id)
+                self.render(params.viewer_id)
             return schemas.PreviewPointsResponse()
         polydata = self._ensure_preview_polydata(scene)
         points = polydata.GetPoints()
@@ -451,7 +453,7 @@ class VtkViewerView(VtkObjectView):
         polydata.SetLines(lines)
         polydata.SetPolys(polys)
         polydata.Modified()
-        self.render(params.scene_id)
+        self.render(params.viewer_id)
         return schemas.PreviewPointsResponse()
 
     def _update_clipping_plane_previews(
@@ -525,7 +527,7 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.ruler_route)
     def set_ruler_rpc(self, params: schemas.Ruler) -> schemas.RulerResponse:
-        scene = self.get_scene(params.scene_id)
+        scene = self.get_scene(params.viewer_id)
         point1 = params.points[0]
         point2 = params.points[1] if len(params.points) > 1 else None
         distance = scene.ruler.set_endpoints(point1, point2, renderer=scene.renderer)
@@ -533,5 +535,5 @@ class VtkViewerView(VtkObjectView):
 
     @typed_rpc(viewer_prefix, schemas.reset_ruler_route)
     def reset_ruler(self, params: schemas.ResetRuler) -> schemas.ResetRulerResponse:
-        self.get_scene(params.scene_id).ruler.reset()
+        self.get_scene(params.viewer_id).ruler.reset()
         return schemas.ResetRulerResponse()

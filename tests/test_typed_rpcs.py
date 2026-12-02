@@ -70,12 +70,12 @@ class _Protocol:
 
 
 def test_typed_rpc_returns_dict_without_none() -> None:
-    assert _Protocol().pick({"scene_id": "scene_1", "x": 1, "y": 2}) == {}
+    assert _Protocol().pick({"viewer_id": "viewer_1", "x": 1, "y": 2}) == {}
 
 
 def test_typed_rpc_returns_json_serializable_enum() -> None:
     payload = _Protocol().highlight(
-        {"scene_id": "scene_1", "field_type": "POINT", "ids": ["0" * 32], "x": 1, "y": 2}
+        {"viewer_id": "viewer_1", "field_type": "POINT", "ids": ["0" * 32], "x": 1, "y": 2}
     )
     assert payload["field_type"] == "POINT"
     json.dumps(payload)
@@ -83,23 +83,23 @@ def test_typed_rpc_returns_json_serializable_enum() -> None:
 
 def test_typed_rpc_stream_publishes() -> None:
     protocol = _Protocol()
-    protocol.pick({"scene_id": "scene_1", "x": 1, "y": 2}, stream=True)
+    protocol.pick({"viewer_id": "viewer_1", "x": 1, "y": 2}, stream=True)
     assert protocol.published == [
-        (PREFIX + "pick_colormap", {"scene_id": "scene_1", "x": 1, "y": 2})
+        (PREFIX + "pick_colormap", {"viewer_id": "viewer_1", "x": 1, "y": 2})
     ]
 
 
 def test_typed_rpc_bad_params() -> None:
     with pytest.raises(Exception, match="Bad request"):
-        _Protocol().pick({"scene_id": "scene_1", "x": "not a number", "y": 2})
+        _Protocol().pick({"viewer_id": "viewer_1", "x": "not a number", "y": 2})
 
 
 def test_typed_rpc_wrong_response_type() -> None:
     with pytest.raises(TypeError):
-        _Protocol().wrong_type({"scene_id": "scene_1", "x": 1, "y": 2})
+        _Protocol().wrong_type({"viewer_id": "viewer_1", "x": 1, "y": 2})
 
 
 def test_typed_rpc_invalid_response(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PYTHON_ENV", "test")
     with pytest.raises(fastjsonschema.JsonSchemaException):
-        _Protocol().invalid_payload({"scene_id": "scene_1", "x": 1, "y": 2})
+        _Protocol().invalid_payload({"viewer_id": "viewer_1", "x": 1, "y": 2})

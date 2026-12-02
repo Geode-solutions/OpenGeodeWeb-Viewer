@@ -26,5 +26,5 @@ class VtkModelSurfacesAttributePolygonView(VtkModelView):
     def set_model_surfaces_polygon_attribute(
         self, params: schemas.Attribute
     ) -> schemas.AttributeResponse:
-        self.display_attribute_on_cells(params.scene_id, params.id, params.block_ids, params)
+        self.display_attribute_on_cells(params.viewer_id, params.id, params.block_ids, params)
         return schemas.AttributeResponse()

@@ -242,10 +242,6 @@
   "PointSize": {
     "type": "number"
   },
-  "SceneId": {
-    "type": "string",
-    "minLength": 1
-  },
   "ViewerElementsType": {
     "type": "string",
     "enum": [
@@ -255,6 +251,10 @@
       "polyhedra",
       "default"
     ]
+  },
+  "ViewerId": {
+    "type": "string",
+    "minLength": 1
   },
   "ViewerObjectType": {
     "type": "string",

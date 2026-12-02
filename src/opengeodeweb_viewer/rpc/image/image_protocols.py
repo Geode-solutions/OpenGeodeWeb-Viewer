@@ -31,10 +31,10 @@ class VtkImageView(VtkObjectView):
 
     @typed_rpc(image_prefix, schemas.visibility_route)
     def set_image_visibility(self, params: schemas.Visibility) -> schemas.VisibilityResponse:
-        self.set_visibility(params.scene_id, params.id, visibility=params.visibility)
+        self.set_visibility(params.viewer_id, params.id, visibility=params.visibility)
         return schemas.VisibilityResponse()
 
     @typed_rpc(image_prefix, schemas.opacity_route)
     def set_image_opacity(self, params: schemas.Opacity) -> schemas.OpacityResponse:
-        self.set_opacity(params.scene_id, params.id, params.opacity)
+        self.set_opacity(params.viewer_id, params.id, params.opacity)
         return schemas.OpacityResponse()

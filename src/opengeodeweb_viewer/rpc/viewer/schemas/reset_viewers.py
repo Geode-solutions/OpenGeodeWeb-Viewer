@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 
 @dataclass
-class ResetScenes(DataClassJsonMixin):
+class ResetViewers(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
@@ -14,17 +14,17 @@ class ResetScenes(DataClassJsonMixin):
 
 
 @dataclass
-class ResetScenesResponse(DataClassJsonMixin):
+class ResetViewersResponse(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
     pass
 
 
-reset_scenes_route = Route(
+reset_viewers_route = Route(
     schema=load_schema(Path(__file__)),
-    params=ResetScenes,
-    response=ResetScenesResponse,
+    params=ResetViewers,
+    response=ResetViewersResponse,
 )
 
-__all__ = ["ResetScenes", "ResetScenesResponse", "reset_scenes_route"]
+__all__ = ["ResetViewers", "ResetViewersResponse", "reset_viewers_route"]

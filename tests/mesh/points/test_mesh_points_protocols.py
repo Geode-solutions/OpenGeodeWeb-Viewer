@@ -24,7 +24,7 @@ def test_points_visibility(server: ServerMonitor, dataset_factory: Callable[...,
     server.call(
         VtkMeshPointsView.mesh_points_prefix
         + VtkMeshPointsView.mesh_points_schemas_dict["visibility"]["rpc"],
-        [{"scene_id": "scene_1", "id": mesh_id, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": True}],
     )
     assert server.compare_image("mesh/points/visibility.jpeg")
 
@@ -36,7 +36,7 @@ def test_points_size(server: ServerMonitor, dataset_factory: Callable[..., str])
     server.call(
         VtkMeshPointsView.mesh_points_prefix
         + VtkMeshPointsView.mesh_points_schemas_dict["size"]["rpc"],
-        [{"scene_id": "scene_1", "id": mesh_id, "size": 15}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "size": 15}],
     )
     assert server.compare_image("mesh/points/size.jpeg")
 
@@ -50,7 +50,7 @@ def test_points_color(server: ServerMonitor, dataset_factory: Callable[..., str]
         + VtkMeshPointsView.mesh_points_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "color": {"red": 255, "green": 0, "blue": 0, "alpha": 1},
             }
@@ -68,13 +68,13 @@ def test_points_with_point_set(server: ServerMonitor, dataset_factory: Callable[
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "points.vtp"}],
     )
-    server.add_to_scene(mesh_id)
+    server.add_to_viewer(mesh_id)
     assert server.compare_image("mesh/points/register_point_set.jpeg")
 
     server.call(
         VtkMeshPointsView.mesh_points_prefix
         + VtkMeshPointsView.mesh_points_schemas_dict["size"]["rpc"],
-        [{"scene_id": "scene_1", "id": mesh_id, "size": 10}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "size": 10}],
     )
     assert server.compare_image("mesh/points/point_set_size.jpeg")
 
@@ -83,7 +83,7 @@ def test_points_with_point_set(server: ServerMonitor, dataset_factory: Callable[
         + VtkMeshPointsView.mesh_points_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "color": {"red": 255, "green": 0, "blue": 0, "alpha": 1.0},
             }
@@ -94,7 +94,7 @@ def test_points_with_point_set(server: ServerMonitor, dataset_factory: Callable[
     server.call(
         VtkMeshPointsView.mesh_points_prefix
         + VtkMeshPointsView.mesh_points_schemas_dict["visibility"]["rpc"],
-        [{"scene_id": "scene_1", "id": mesh_id, "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": False}],
     )
     assert server.compare_image("mesh/points/point_set_visibility.jpeg")
 
@@ -104,13 +104,13 @@ def test_points_color_is_per_scene(
 ) -> None:
     mesh_id = "12345678901234567890123456789012"
     test_points_size(server, dataset_factory)
-    server.create_data_scene("scene_2")
-    server.add_to_scene(mesh_id, "scene_2")
+    server.create_data_scene("viewer_2")
+    server.add_to_viewer(mesh_id, "viewer_2")
     for name, value in (("visibility", True), ("size", 15)):
         server.call(
             VtkMeshPointsView.mesh_points_prefix
             + VtkMeshPointsView.mesh_points_schemas_dict[name]["rpc"],
-            [{"scene_id": "scene_2", "id": mesh_id, name: value}],
+            [{"viewer_id": "viewer_2", "id": mesh_id, name: value}],
         )
 
     server.call(
@@ -118,11 +118,11 @@ def test_points_color_is_per_scene(
         + VtkMeshPointsView.mesh_points_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "color": {"red": 255, "green": 0, "blue": 0, "alpha": 1},
             }
         ],
     )
-    assert server.compare_image("mesh/points/color.jpeg", "scene_1")
-    assert server.compare_image("mesh/points/size.jpeg", "scene_2")
+    assert server.compare_image("mesh/points/color.jpeg", "viewer_1")
+    assert server.compare_image("mesh/points/size.jpeg", "viewer_2")

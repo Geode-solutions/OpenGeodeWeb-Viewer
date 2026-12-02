@@ -30,7 +30,7 @@ DEFAULT_BACKGROUND = (180 / 255, 180 / 255, 180 / 255)
 class Scene:
     """Everything one view shows: its own render window, scene widgets and data render side."""
 
-    scene_id: str
+    viewer_id: str
     view_id: str
     renderer: vtkRenderer
     render_window: vtkRenderWindow
@@ -50,13 +50,13 @@ class Scene:
         self.reset()
 
     @classmethod
-    def create(cls, scene_id: str, object_id_map: vtkObjectIdMap) -> Scene:
+    def create(cls, viewer_id: str, object_id_map: vtkObjectIdMap) -> Scene:
         renderer = vtkRenderer()
         render_window = vtkRenderWindow()
         render_window.AddRenderer(renderer)
         render_window.SetOffScreenRendering(True)  # noqa: FBT003 VTK API
         view_id = str(object_id_map.GetGlobalId(render_window))
-        return cls(scene_id, view_id, renderer, render_window, object_id_map)
+        return cls(viewer_id, view_id, renderer, render_window, object_id_map)
 
     def dispose(self) -> None:
         self.widget.EnabledOff()

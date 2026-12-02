@@ -34,36 +34,36 @@ mesh_id = "12345678901234567890123456789012"
 
 
 def show_mesh(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
-    server.create_scene()
+    server.create_viewer()
     register_hat(server, dataset_factory, mesh_id)
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": mesh_id})
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": mesh_id})
 
 
 def test_reset_visualization(server: ServerMonitor) -> None:
-    server.create_scene()
+    server.create_viewer()
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"scene_id": "scene_1"}],
+        [{"viewer_id": "viewer_1"}],
     )
     assert server.compare_image("viewer/reset_visualization.jpeg")
 
 
 def test_reset_camera(server: ServerMonitor) -> None:
-    server.create_scene()
+    server.create_viewer()
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["reset_camera"]["rpc"],
-        [{"scene_id": "scene_1"}],
+        [{"viewer_id": "viewer_1"}],
     )
     assert server.compare_image("viewer/reset_camera.jpeg")
 
 
 def test_set_viewer_background_color(server: ServerMonitor) -> None:
-    server.create_scene()
+    server.create_viewer()
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_background_color"]["rpc"],
-        [{"scene_id": "scene_1", "color": {"red": 0, "green": 0, "blue": 255}}],
+        [{"viewer_id": "viewer_1", "color": {"red": 0, "green": 0, "blue": 255}}],
     )
     assert server.compare_image("viewer/set_background_color.jpeg")
 
@@ -74,7 +74,7 @@ def test_set_text_style(server: ServerMonitor, dataset_factory: Callable[..., st
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_text_style"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "color": {"red": 255, "green": 0, "blue": 0},
                 "font_family": "courier",
                 "opacity": 0.5,
@@ -92,7 +92,7 @@ def test_set_text_style_then_attribute(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_text_style"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "color": {"red": 255, "green": 0, "blue": 0},
                 "font_family": "times",
                 "opacity": 1.0,
@@ -107,7 +107,7 @@ def test_set_text_style_then_attribute(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": points_mesh_id,
                 "name": "lambert2SG",
                 "item": 0,
@@ -127,7 +127,7 @@ def test_get_point_position(server: ServerMonitor, dataset_factory: Callable[...
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["get_point_position"]["rpc"],
-        [{"scene_id": "scene_1", "x": 0, "y": 0}],
+        [{"viewer_id": "viewer_1", "x": 0, "y": 0}],
     )
     result = server.get_result(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["get_point_position"]["rpc"]
@@ -155,7 +155,7 @@ def test_take_screenshot(server: ServerMonitor, dataset_factory: Callable[..., s
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["take_screenshot"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "filename": "take_screenshot_with_background",
                 "output_extension": "jpg",
                 "include_background": True,
@@ -179,7 +179,7 @@ def test_take_screenshot(server: ServerMonitor, dataset_factory: Callable[..., s
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["take_screenshot"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "filename": "take_screenshot_without_background",
                 "output_extension": "png",
                 "include_background": False,
@@ -203,7 +203,7 @@ def test_take_screenshot(server: ServerMonitor, dataset_factory: Callable[..., s
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["take_screenshot"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "filename": "take_screenshot_with_background",
                 "output_extension": "png",
                 "include_background": True,
@@ -238,7 +238,7 @@ def test_take_screenshot_custom_size(
             rpc,
             [
                 {
-                    "scene_id": "scene_1",
+                    "viewer_id": "viewer_1",
                     "filename": "take_screenshot_size",
                     "output_extension": "png",
                     "include_background": True,
@@ -267,7 +267,7 @@ def test_picked_ids(server: ServerMonitor, dataset_factory: Callable[..., str]) 
 
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["picked_ids"]["rpc"],
-        [{"scene_id": "scene_1", "x": 0, "y": 0, "ids": ["00000000000000000000000123456789"]}],
+        [{"viewer_id": "viewer_1", "x": 0, "y": 0, "ids": ["00000000000000000000000123456789"]}],
     )
     response = server.get_rpc_response(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["picked_ids"]["rpc"]
@@ -290,20 +290,20 @@ def test_picked_ids(server: ServerMonitor, dataset_factory: Callable[..., str]) 
 
 def test_grid_scale(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     data_id = "00000000000000000000000123456789"
-    server.create_scene()
+    server.create_viewer()
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"scene_id": "scene_1"}],
+        [{"viewer_id": "viewer_1"}],
     )
     assert server.compare_image("viewer/reset_visualization.jpeg")
     register_hat(server, dataset_factory, data_id)
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": data_id})
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
     assert server.compare_image("viewer/register_hat.jpeg")
 
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["grid_scale"]["rpc"],
-        [{"scene_id": "scene_1", "visibility": True}],
+        [{"viewer_id": "viewer_1", "visibility": True}],
     )
     assert server.compare_image("viewer/grid_scale_on.jpeg")
 
@@ -312,14 +312,14 @@ def test_grid_scale_after_clipping_removal(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     data_id = "00000000000000000000000123456789"
-    server.create_scene()
+    server.create_viewer()
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"scene_id": "scene_1"}],
+        [{"viewer_id": "viewer_1"}],
     )
     register_hat(server, dataset_factory, data_id)
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": data_id})
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
     assert server.compare_image("viewer/register_hat.jpeg")
 
     clipping_planes_rpc = (
@@ -329,7 +329,7 @@ def test_grid_scale_after_clipping_removal(
         clipping_planes_rpc,
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [data_id],
                 "planes": [{"origin": [0.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0]}],
             }
@@ -338,11 +338,11 @@ def test_grid_scale_after_clipping_removal(
     assert not server.compare_image("viewer/register_hat.jpeg")
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["grid_scale"]["rpc"],
-        [{"scene_id": "scene_1", "visibility": True}],
+        [{"viewer_id": "viewer_1", "visibility": True}],
     )
     assert not server.compare_image("viewer/grid_scale_on.jpeg")
 
-    server.call(clipping_planes_rpc, [{"scene_id": "scene_1", "ids": [data_id], "planes": []}])
+    server.call(clipping_planes_rpc, [{"viewer_id": "viewer_1", "ids": [data_id], "planes": []}])
     assert server.compare_image("viewer/grid_scale_on.jpeg")
 
 
@@ -352,7 +352,7 @@ def test_axes(server: ServerMonitor) -> None:
 
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["axes"]["rpc"],
-        [{"scene_id": "scene_1", "visibility": False}],
+        [{"viewer_id": "viewer_1", "visibility": False}],
     )
 
     assert server.compare_image("viewer/axes_off.jpeg")
@@ -364,7 +364,7 @@ def test_set_orientation_widget_compass(server: ServerMonitor) -> None:
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_text_style"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "color": {"red": 255, "green": 0, "blue": 0},
                 "font_family": "arial",
                 "opacity": 1.0,
@@ -374,7 +374,7 @@ def test_set_orientation_widget_compass(server: ServerMonitor) -> None:
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_orientation_widget"]["rpc"],
-        [{"scene_id": "scene_1", "marker": "compass"}],
+        [{"viewer_id": "viewer_1", "marker": "compass"}],
     )
     assert server.compare_image("viewer/orientation_widget_compass.jpeg")
 
@@ -384,13 +384,13 @@ def test_set_text_style_after_compass(server: ServerMonitor) -> None:
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_orientation_widget"]["rpc"],
-        [{"scene_id": "scene_1", "marker": "compass"}],
+        [{"viewer_id": "viewer_1", "marker": "compass"}],
     )
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_text_style"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "color": {"red": 255, "green": 0, "blue": 0},
                 "font_family": "arial",
                 "opacity": 1.0,
@@ -404,12 +404,12 @@ def test_orientation_widget_keeps_visibility(server: ServerMonitor) -> None:
     test_reset_visualization(server)
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["axes"]["rpc"],
-        [{"scene_id": "scene_1", "visibility": False}],
+        [{"viewer_id": "viewer_1", "visibility": False}],
     )
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_orientation_widget"]["rpc"],
-        [{"scene_id": "scene_1", "marker": "compass"}],
+        [{"viewer_id": "viewer_1", "marker": "compass"}],
     )
     assert server.compare_image("viewer/axes_off.jpeg")
 
@@ -420,10 +420,10 @@ def test_set_orientation_widget_none(server: ServerMonitor) -> None:
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_orientation_widget"]["rpc"]
     )
-    server.call(orientation_widget_rpc, [{"scene_id": "scene_1", "marker": "none"}])
+    server.call(orientation_widget_rpc, [{"viewer_id": "viewer_1", "marker": "none"}])
     assert server.compare_image("viewer/axes_off.jpeg")
 
-    server.call(orientation_widget_rpc, [{"scene_id": "scene_1", "marker": "axes"}])
+    server.call(orientation_widget_rpc, [{"viewer_id": "viewer_1", "marker": "axes"}])
     assert server.compare_image("viewer/reset_visualization.jpeg")
 
 
@@ -433,14 +433,14 @@ def test_orientation_widget_none_keeps_visibility(server: ServerMonitor) -> None
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_orientation_widget"]["rpc"]
     )
-    server.call(orientation_widget_rpc, [{"scene_id": "scene_1", "marker": "none"}])
+    server.call(orientation_widget_rpc, [{"viewer_id": "viewer_1", "marker": "none"}])
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["axes"]["rpc"],
-        [{"scene_id": "scene_1", "visibility": False}],
+        [{"viewer_id": "viewer_1", "visibility": False}],
     )
     assert server.compare_image("viewer/axes_off.jpeg")
 
-    server.call(orientation_widget_rpc, [{"scene_id": "scene_1", "marker": "axes"}])
+    server.call(orientation_widget_rpc, [{"viewer_id": "viewer_1", "marker": "axes"}])
     assert server.compare_image("viewer/axes_off.jpeg")
 
 
@@ -459,7 +459,7 @@ def test_update_camera(server: ServerMonitor, dataset_factory: Callable[..., str
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["update_camera"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "camera_options": camera_options,
             }
         ],
@@ -482,7 +482,7 @@ def test_render(server: ServerMonitor, dataset_factory: Callable[..., str]) -> N
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["update_camera"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "camera_options": camera_options,
             }
         ],
@@ -490,14 +490,14 @@ def test_render(server: ServerMonitor, dataset_factory: Callable[..., str]) -> N
 
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["render"]["rpc"],
-        [{"scene_id": "scene_1"}],
+        [{"viewer_id": "viewer_1"}],
     )
 
     assert server.compare_image("viewer/render.jpeg")
 
 
 def test_set_z_scaling(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
-    server.create_scene()
+    server.create_viewer()
     dataset_factory(
         data_id="00000000000000000000000123456789",
         viewable_file="polygon_attribute.vtp",
@@ -509,7 +509,7 @@ def test_set_z_scaling(server: ServerMonitor, dataset_factory: Callable[..., str
     )
     server.get_result(VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"])
     scene_rpc(
-        server, "add_to_scene", {"scene_id": "scene_1", "id": "00000000000000000000000123456789"}
+        server, "add_to_viewer", {"viewer_id": "viewer_1", "id": "00000000000000000000000123456789"}
     )
     assert server.compare_image("viewer/polygon_attribute.jpeg")
 
@@ -524,7 +524,7 @@ def test_set_z_scaling(server: ServerMonitor, dataset_factory: Callable[..., str
     )
     server.get_result(VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"])
     scene_rpc(
-        server, "add_to_scene", {"scene_id": "scene_1", "id": "00000000000000000000000987654321"}
+        server, "add_to_viewer", {"viewer_id": "viewer_1", "id": "00000000000000000000000987654321"}
     )
     assert server.compare_image("viewer/vertex_and_polygon_attribute.jpeg")
 
@@ -540,7 +540,7 @@ def test_set_z_scaling(server: ServerMonitor, dataset_factory: Callable[..., str
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["update_camera"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "camera_options": camera_options,
             }
         ],
@@ -548,7 +548,7 @@ def test_set_z_scaling(server: ServerMonitor, dataset_factory: Callable[..., str
 
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_z_scaling"]["rpc"],
-        [{"scene_id": "scene_1", "z_scale": 2.5}],
+        [{"viewer_id": "viewer_1", "z_scale": 2.5}],
     )
     assert server.compare_image("viewer/set_z_scaling.jpeg")
 
@@ -556,24 +556,24 @@ def test_set_z_scaling(server: ServerMonitor, dataset_factory: Callable[..., str
 def test_combined_scaling_and_grid(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
-    server.create_scene()
+    server.create_viewer()
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"scene_id": "scene_1"}],
+        [{"viewer_id": "viewer_1"}],
     )
     assert server.compare_image("viewer/reset_visualization.jpeg")
     register_hat(server, dataset_factory, mesh_id)
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": mesh_id})
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": mesh_id})
     assert server.compare_image("viewer/register_hat.jpeg")
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["grid_scale"]["rpc"],
-        [{"scene_id": "scene_1", "visibility": True}],
+        [{"viewer_id": "viewer_1", "visibility": True}],
     )
     assert server.compare_image("viewer/grid_scale_on.jpeg")
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_z_scaling"]["rpc"],
-        [{"scene_id": "scene_1", "z_scale": 2.5}],
+        [{"viewer_id": "viewer_1", "z_scale": 2.5}],
     )
     assert server.compare_image("viewer/combined_scaling_and_grid.jpeg")
 
@@ -584,7 +584,7 @@ def test_clipping_planes(server: ServerMonitor, dataset_factory: Callable[..., s
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "planes": [
                     {
@@ -605,7 +605,7 @@ def test_shrink(server: ServerMonitor, dataset_factory: Callable[..., str]) -> N
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "shrink_factor": 0.8,
             }
@@ -618,24 +618,24 @@ def test_shrink_stays_in_its_scene(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     show_mesh(server, dataset_factory)
-    server.create_scene("scene_2")
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_2", "id": mesh_id})
+    server.create_viewer("viewer_2")
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": mesh_id})
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
-        [{"scene_id": "scene_1", "ids": [mesh_id], "shrink_factor": 0.8}],
+        [{"viewer_id": "viewer_1", "ids": [mesh_id], "shrink_factor": 0.8}],
     )
     # The filter is on the data of its scene only: the other scene is not shrunk
-    assert server.compare_image("viewer/shrink.jpeg", "scene_1")
-    assert not server.compare_image("viewer/shrink.jpeg", "scene_2")
+    assert server.compare_image("viewer/shrink.jpeg", "viewer_1")
+    assert not server.compare_image("viewer/shrink.jpeg", "viewer_2")
 
 
 def test_explode_mesh(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     show_mesh(server, dataset_factory)
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["explode"]["rpc"],
-        [{"scene_id": "scene_1", "ids": [mesh_id], "explode_factor": 0.5}],
+        [{"viewer_id": "viewer_1", "ids": [mesh_id], "explode_factor": 0.5}],
     )
-    assert server.compare_image("viewer/add_to_scene.jpeg")
+    assert server.compare_image("viewer/add_to_viewer.jpeg")
 
 
 def test_clipping_then_shrink(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -644,7 +644,7 @@ def test_clipping_then_shrink(server: ServerMonitor, dataset_factory: Callable[.
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "planes": [
                     {
@@ -659,7 +659,7 @@ def test_clipping_then_shrink(server: ServerMonitor, dataset_factory: Callable[.
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "shrink_factor": 0.8,
             }
@@ -674,7 +674,7 @@ def test_shrink_then_clipping(server: ServerMonitor, dataset_factory: Callable[.
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "shrink_factor": 0.8,
             }
@@ -684,7 +684,7 @@ def test_shrink_then_clipping(server: ServerMonitor, dataset_factory: Callable[.
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "planes": [
                     {
@@ -699,17 +699,17 @@ def test_shrink_then_clipping(server: ServerMonitor, dataset_factory: Callable[.
 
 
 def test_ruler(server: ServerMonitor) -> None:
-    server.create_scene()
+    server.create_viewer()
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"scene_id": "scene_1"}],
+        [{"viewer_id": "viewer_1"}],
     )
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["ruler"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "points": [[-0.2, -0.2, 0.0], [0.2, 0.2, 0.0]],
             }
         ],
@@ -737,73 +737,73 @@ def scene_rpc(server: ServerMonitor, name: str, params: dict[str, str]) -> dict[
     return server.get_rpc_response(rpc)
 
 
-def test_create_scene(server: ServerMonitor) -> None:
-    first_view_id = server.create_scene()
-    second_view_id = server.create_scene("scene_2")
+def test_create_viewer(server: ServerMonitor) -> None:
+    first_view_id = server.create_viewer()
+    second_view_id = server.create_viewer("viewer_2")
     assert first_view_id != second_view_id
 
 
-def test_add_to_scene_shares_pipeline(
+def test_add_to_viewer_shares_pipeline(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
-    server.create_scene()
-    server.create_scene("scene_2")
+    server.create_viewer()
+    server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": data_id})
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_2", "id": data_id})
-    assert server.compare_image("viewer/add_to_scene.jpeg", "scene_1")
-    assert server.compare_image("viewer/add_to_scene.jpeg", "scene_2")
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
+    assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_1")
+    assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_2")
 
 
 def test_empty_scene_stays_empty(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
-    server.create_scene()
-    server.create_scene("scene_2")
+    server.create_viewer()
+    server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": data_id})
-    assert server.compare_image("viewer/add_to_scene.jpeg", "scene_1")
-    assert server.compare_image("viewer/reset_visualization.jpeg", "scene_2")
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_1")
+    assert server.compare_image("viewer/reset_visualization.jpeg", "viewer_2")
 
 
-def test_remove_from_scene_keeps_data(
+def test_remove_from_viewer_keeps_data(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
-    server.create_scene()
-    server.create_scene("scene_2")
+    server.create_viewer()
+    server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": data_id})
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_2", "id": data_id})
-    scene_rpc(server, "remove_from_scene", {"scene_id": "scene_1", "id": data_id})
-    assert server.compare_image("viewer/reset_visualization.jpeg", "scene_1")
-    assert server.compare_image("viewer/add_to_scene.jpeg", "scene_2")
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
+    scene_rpc(server, "remove_from_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    assert server.compare_image("viewer/reset_visualization.jpeg", "viewer_1")
+    assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_2")
 
 
-def test_delete_scene(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
-    server.create_scene()
-    server.create_scene("scene_2")
+def test_delete_viewer(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
+    server.create_viewer()
+    server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "delete_scene", {"scene_id": "scene_2"})
-    response = scene_rpc(server, "add_to_scene", {"scene_id": "scene_2", "id": data_id})
+    scene_rpc(server, "delete_viewer", {"viewer_id": "viewer_2"})
+    response = scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
     assert "error" in response
 
 
-def test_reset_scenes(server: ServerMonitor) -> None:
-    server.create_scene()
-    server.create_scene("scene_2")
-    scene_rpc(server, "reset_scenes", {})
-    response = scene_rpc(server, "create_scene", {"scene_id": "scene_1"})
+def test_reset_viewers(server: ServerMonitor) -> None:
+    server.create_viewer()
+    server.create_viewer("viewer_2")
+    scene_rpc(server, "reset_viewers", {})
+    response = scene_rpc(server, "create_viewer", {"viewer_id": "viewer_1"})
     assert "error" not in response
 
 
 def test_update_camera_only_moves_its_scene(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
-    server.create_scene()
-    server.create_scene("scene_2")
+    server.create_viewer()
+    server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_1", "id": data_id})
-    scene_rpc(server, "add_to_scene", {"scene_id": "scene_2", "id": data_id})
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
     camera_options = {
         "focal_point": [-0.034399999999999986, 2.4513515, -0.10266900000000012],
         "view_up": [0.48981180389508683, 0.8647097694977263, -0.11118188386706776],
@@ -813,22 +813,24 @@ def test_update_camera_only_moves_its_scene(
     }
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["update_camera"]["rpc"],
-        [{"scene_id": "scene_2", "camera_options": camera_options}],
+        [{"viewer_id": "viewer_2", "camera_options": camera_options}],
     )
-    assert server.compare_image("viewer/add_to_scene.jpeg", "scene_1")
-    assert server.compare_image("viewer/update_camera.jpeg", "scene_2")
+    assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_1")
+    assert server.compare_image("viewer/update_camera.jpeg", "viewer_2")
 
 
-def test_remove_from_scene_unknown_data_is_not_found(server: ServerMonitor) -> None:
-    server.create_scene()
+def test_remove_from_viewer_unknown_data_is_not_found(server: ServerMonitor) -> None:
+    server.create_viewer()
     response = scene_rpc(
         server,
-        "remove_from_scene",
-        {"scene_id": "scene_1", "id": "00000000000000000000000123456789"},
+        "remove_from_viewer",
+        {"viewer_id": "viewer_1", "id": "00000000000000000000000123456789"},
     )
-    assert "Data 00000000000000000000000123456789 is not in scene scene_1" in str(response["error"])
+    assert "Data 00000000000000000000000123456789 is not in scene viewer_1" in str(
+        response["error"]
+    )
 
 
 def test_render_unknown_scene_is_not_found(server: ServerMonitor) -> None:
-    response = scene_rpc(server, "render", {"scene_id": "scene_1"})
-    assert "Scene scene_1 not found" in str(response["error"])
+    response = scene_rpc(server, "render", {"viewer_id": "viewer_1"})
+    assert "Scene viewer_1 not found" in str(response["error"])

@@ -2,8 +2,8 @@
   "rpc": "get_point_position",
   "type": "object",
   "properties": {
-    "scene_id": {
-      "title": "SceneId"
+    "viewer_id": {
+      "title": "ViewerId"
     },
     "x": {
       "type": "integer"
@@ -13,7 +13,7 @@
     }
   },
   "required": [
-    "scene_id",
+    "viewer_id",
     "x",
     "y"
   ],

@@ -31,7 +31,7 @@ def test_surfaces_polygons_visibility(
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -45,7 +45,7 @@ def test_surfaces_polygons_visibility(
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "visibility": True,
@@ -67,7 +67,7 @@ def test_surfaces_polygons_color(
         + VtkModelSurfacesView.model_surfaces_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "color_mode": "constant",
@@ -89,7 +89,7 @@ def test_surfaces_polygons_random_color(
         + VtkModelSurfacesView.model_surfaces_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "color_mode": "random",
@@ -110,7 +110,7 @@ def test_surfaces_polygons_random_collection_id(
         + VtkModelSurfacesView.model_surfaces_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(36, 47)),
                 "color_mode": "random",
@@ -137,7 +137,7 @@ def test_surfaces_clipping_plane(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [model_id],
                 "planes": [
                     {
@@ -159,7 +159,7 @@ def test_surfaces_shrink(server: ServerMonitor, dataset_factory: Callable[..., s
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [model_id],
                 "shrink_factor": 0.8,
             }

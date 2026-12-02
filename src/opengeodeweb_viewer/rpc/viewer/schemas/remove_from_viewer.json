@@ -1,8 +1,8 @@
 {
-  "rpc": "reset_scenes",
+  "rpc": "remove_from_viewer",
   "type": "object",
-  "properties": {},
-  "required": [],
+  "properties": {"viewer_id": { "title": "ViewerId" }, "id": {"title": "DataId"}},
+  "required": ["viewer_id", "id"],
   "additionalProperties": false,
   "response": {
     "type": "object",

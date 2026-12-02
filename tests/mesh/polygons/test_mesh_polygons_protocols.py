@@ -27,7 +27,7 @@ def test_polygons_color(server: ServerMonitor, dataset_factory: Callable[..., st
         + VtkMeshPolygonsView.mesh_polygons_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "color": {"red": 255, "green": 0, "blue": 0, "alpha": 1.0},
             }
@@ -43,7 +43,7 @@ def test_polygons_visibility(server: ServerMonitor, dataset_factory: Callable[..
     server.call(
         VtkMeshPolygonsView.mesh_polygons_prefix
         + VtkMeshPolygonsView.mesh_polygons_schemas_dict["visibility"]["rpc"],
-        [{"scene_id": "scene_1", "id": mesh_id, "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": False}],
     )
     assert server.compare_image("mesh/polygons/visibility.jpeg")
 
@@ -58,7 +58,7 @@ def test_polygons_clipping_plane(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "planes": [
                     {
@@ -80,7 +80,7 @@ def test_polygons_shrink(server: ServerMonitor, dataset_factory: Callable[..., s
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "shrink_factor": 0.8,
             }
@@ -96,6 +96,6 @@ def test_polygons_opacity(server: ServerMonitor, dataset_factory: Callable[..., 
     server.call(
         VtkMeshPolygonsView.mesh_polygons_prefix
         + VtkMeshPolygonsView.mesh_polygons_schemas_dict["opacity"]["rpc"],
-        [{"scene_id": "scene_1", "id": mesh_id, "opacity": 0.5}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "opacity": 0.5}],
     )
     assert server.compare_image("mesh/polygons/opacity.jpeg")

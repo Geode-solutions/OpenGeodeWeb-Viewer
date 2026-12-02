@@ -75,19 +75,19 @@ class VtkMeshView(VtkObjectView):
 
     @typed_rpc(mesh_prefix, schemas.visibility_route)
     def set_mesh_visibility(self, params: schemas.Visibility) -> schemas.VisibilityResponse:
-        self.set_visibility(params.scene_id, params.id, visibility=params.visibility)
+        self.set_visibility(params.viewer_id, params.id, visibility=params.visibility)
         return schemas.VisibilityResponse()
 
     @typed_rpc(mesh_prefix, schemas.color_route)
     def set_mesh_color(self, params: schemas.Color) -> schemas.ColorResponse:
         color = params.color
-        self.set_color(params.scene_id, params.id, color)
+        self.set_color(params.viewer_id, params.id, color)
         return schemas.ColorResponse()
 
     @typed_rpc(mesh_prefix, schemas.apply_textures_route)
     def mesh_apply_textures(self, params: schemas.ApplyTextures) -> schemas.ApplyTexturesResponse:
         mesh_id = params.id
-        scene_object = self.get_scene_object(params.scene_id, mesh_id)
+        scene_object = self.get_scene_object(params.viewer_id, mesh_id)
         for tex_info in params.textures:
             texture_id = tex_info.id
             texture_data = Data.get(texture_id)
@@ -187,16 +187,16 @@ class VtkMeshView(VtkObjectView):
         return schemas.BasemapDrapeResponse()
 
     def display_attribute_on_vertices(
-        self, scene_id: str, data_id: str, attribute: AttributeProtocol
+        self, viewer_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         scene_object.color_by_array(attribute.name, attribute.item, is_point=True)
         self.setup_color_map(scene, scene_object, attribute)
 
     def display_attribute_on_points(
-        self, scene_id: str, data_id: str, attribute: AttributeProtocol
+        self, viewer_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         self.ensure_points_actor(scene, scene_object)
         if scene_object.points_mapper is None:
             return
@@ -207,9 +207,9 @@ class VtkMeshView(VtkObjectView):
         self.update_scalar_bars_layout(scene)
 
     def display_attribute_on_edges(
-        self, scene_id: str, data_id: str, attribute: AttributeProtocol
+        self, viewer_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         self.ensure_edges_actor(scene, scene_object)
         if scene_object.edges_mapper is None:
             return
@@ -253,9 +253,9 @@ class VtkMeshView(VtkObjectView):
         )
 
     def display_attribute_on_cells(
-        self, scene_id: str, data_id: str, attribute: AttributeProtocol
+        self, viewer_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         scene_object.color_by_array(attribute.name, attribute.item, is_point=False)
         self.setup_color_map(scene, scene_object, attribute)
 
@@ -284,12 +284,12 @@ class VtkMeshView(VtkObjectView):
     @typed_rpc(mesh_prefix, schemas.highlight_route)
     def set_mesh_highlight(self, params: schemas.Highlight) -> schemas.HighlightResponse:
         pipeline = self.get_vtk_pipeline(params.id)
-        highlight = self.get_scene_object(params.scene_id, params.id).highlight
+        highlight = self.get_scene_object(params.viewer_id, params.id).highlight
         if params.visibility:
             dataset = pipeline.reader.GetOutputDataObject(0)
             highlight.mapper.SetInputDataObject(dataset)
         else:
             highlight.mapper.SetInputConnection(highlight.extract_selection.GetOutputPort())
         highlight.actor.SetVisibility(params.visibility)
-        self.render(params.scene_id)
+        self.render(params.viewer_id)
         return schemas.HighlightResponse()

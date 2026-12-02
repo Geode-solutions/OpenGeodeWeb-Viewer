@@ -23,7 +23,7 @@ def test_register_image(server: ServerMonitor, dataset_factory: Callable[..., st
         VtkGenericView.generic_prefix + VtkGenericView.generic_schemas_dict["register"]["rpc"],
         [{"id": data_id, "name": "hat_lambert2SG.vti"}],
     )
-    server.add_to_scene(data_id)
+    server.add_to_viewer(data_id)
     assert server.compare_image("image/register.jpeg") is True
 
 
@@ -36,7 +36,7 @@ def test_register_mesh(server: ServerMonitor, dataset_factory: Callable[..., str
         VtkGenericView.generic_prefix + VtkGenericView.generic_schemas_dict["register"]["rpc"],
         [{"id": data_id, "name": "hat.vtp"}],
     )
-    server.add_to_scene(data_id)
+    server.add_to_viewer(data_id)
     assert server.compare_image("mesh/register.jpeg") is True
 
 
@@ -49,7 +49,7 @@ def test_register_model(server: ServerMonitor, dataset_factory: Callable[..., st
         VtkGenericView.generic_prefix + VtkGenericView.generic_schemas_dict["register"]["rpc"],
         [{"id": data_id, "name": "CrossSection.vtm"}],
     )
-    server.add_to_scene(data_id)
+    server.add_to_viewer(data_id)
     assert server.compare_image("model/register.jpeg") is True
 
 

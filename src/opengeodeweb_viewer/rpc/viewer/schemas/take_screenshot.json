@@ -2,8 +2,8 @@
   "rpc": "take_screenshot",
   "type": "object",
   "properties": {
-    "scene_id": {
-      "title": "SceneId"
+    "viewer_id": {
+      "title": "ViewerId"
     },
     "filename": {
       "title": "Filename"
@@ -31,7 +31,7 @@
     }
   },
   "required": [
-    "scene_id",
+    "viewer_id",
     "filename",
     "output_extension",
     "include_background"

@@ -2,8 +2,8 @@
   "rpc": "preview_points",
   "type": "object",
   "properties": {
-    "scene_id": {
-      "title": "SceneId"
+    "viewer_id": {
+      "title": "ViewerId"
     },
     "points": {
       "type": "array",
@@ -24,7 +24,7 @@
     }
   },
   "required": [
-    "scene_id",
+    "viewer_id",
     "points",
     "style"
   ],

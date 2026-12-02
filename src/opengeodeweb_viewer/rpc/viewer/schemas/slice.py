@@ -1,5 +1,5 @@
 from opengeodeweb_microservice.schema_types import DataId
-from opengeodeweb_viewer.schema_types import SceneId
+from opengeodeweb_viewer.schema_types import ViewerId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -23,8 +23,8 @@ class Slice(DataClassJsonMixin):
         print_dataclass(self)
 
     ids: List[DataId]
-    scene_id: SceneId
     slices: List[SliceElement]
+    viewer_id: ViewerId
 
 
 @dataclass

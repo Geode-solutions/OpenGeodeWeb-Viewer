@@ -39,7 +39,7 @@ def test_corners_vertex_attribute(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -52,7 +52,7 @@ def test_corners_vertex_attribute(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "visibility": True,
@@ -67,7 +67,7 @@ def test_corners_vertex_attribute(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -103,7 +103,7 @@ def test_corners_vertex_color_map(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -116,7 +116,7 @@ def test_corners_vertex_color_map(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "visibility": True,
@@ -132,7 +132,7 @@ def test_corners_vertex_color_map(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -169,7 +169,7 @@ def test_corners_vertex_color_map_range_update(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -182,7 +182,7 @@ def test_corners_vertex_color_map_range_update(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "visibility": True,
@@ -198,7 +198,7 @@ def test_corners_vertex_color_map_range_update(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -230,7 +230,7 @@ def test_corners_vertex_color_map_range_update(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -267,7 +267,7 @@ def test_corners_vertex_color_map_red_shift(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -280,7 +280,7 @@ def test_corners_vertex_color_map_red_shift(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "visibility": True,
@@ -296,7 +296,7 @@ def test_corners_vertex_color_map_red_shift(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -328,7 +328,7 @@ def test_corners_vertex_color_map_red_shift(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -365,7 +365,7 @@ def test_corners_vertex_color_map_rainbow(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -378,7 +378,7 @@ def test_corners_vertex_color_map_rainbow(
         + VtkModelCornersView.model_corners_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "visibility": True,
@@ -394,7 +394,7 @@ def test_corners_vertex_color_map_rainbow(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",
@@ -450,7 +450,7 @@ def test_corners_vertex_color_map_rainbow(
         ]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 13)),
                 "name": "unique vertices",

@@ -1,8 +1,8 @@
 {
-  "rpc": "delete_scene",
+  "rpc": "delete_viewer",
   "type": "object",
-  "properties": {"scene_id": { "title": "SceneId" }},
-  "required": ["scene_id"],
+  "properties": {"viewer_id": { "title": "ViewerId" }},
+  "required": ["viewer_id"],
   "additionalProperties": false,
   "response": {
     "type": "object",

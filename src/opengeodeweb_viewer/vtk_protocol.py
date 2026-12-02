@@ -81,7 +81,7 @@ def not_found(description: str) -> ValueError:
 def scene_object_of(scene: Scene, data_id: str) -> SceneObject:
     scene_object = scene.objects.get(data_id)
     if scene_object is None:
-        msg = f"Data {data_id} is not in scene {scene.scene_id}"
+        msg = f"Data {data_id} is not in scene {scene.viewer_id}"
         raise not_found(msg)
     return scene_object
 
@@ -138,18 +138,18 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
     def get_scenes(self) -> dict[str, Scene]:
         return cast("dict[str, Scene]", self.getSharedObject("scenes"))
 
-    def get_scene(self, scene_id: str) -> Scene:
-        scene = self.get_scenes().get(scene_id)
+    def get_scene(self, viewer_id: str) -> Scene:
+        scene = self.get_scenes().get(viewer_id)
         if scene is None:
-            msg = f"Scene {scene_id} not found"
+            msg = f"Scene {viewer_id} not found"
             raise not_found(msg)
         return scene
 
-    def get_scene_object(self, scene_id: str, data_id: str) -> SceneObject:
-        return scene_object_of(self.get_scene(scene_id), data_id)
+    def get_scene_object(self, viewer_id: str, data_id: str) -> SceneObject:
+        return scene_object_of(self.get_scene(viewer_id), data_id)
 
-    def apply_scene_text_style(self, scene_id: str) -> None:
-        scene = self.get_scene(scene_id)
+    def apply_scene_text_style(self, viewer_id: str) -> None:
+        scene = self.get_scene(viewer_id)
         scene.apply_text_style()
         self.update_scalar_bars_layout(scene)
 
@@ -727,9 +727,9 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             bar.SetWidth(actual_width)
             bar.SetHeight(bar_height)
 
-    def render(self, scene_id: str) -> None:
+    def render(self, viewer_id: str) -> None:
         """Push the image of a scene."""
-        scene = self.get_scene(scene_id)
+        scene = self.get_scene(viewer_id)
         if scene.basemaps_dirty:
             scene.basemaps_dirty = False
             update_basemaps(self.get_data_base(), scene)

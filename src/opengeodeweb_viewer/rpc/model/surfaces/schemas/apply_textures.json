@@ -2,8 +2,8 @@
   "rpc": "apply_textures",
   "type": "object",
   "properties": {
-    "scene_id": {
-      "title": "SceneId"
+    "viewer_id": {
+      "title": "ViewerId"
     },
     "id": {
       "title": "DataId"
@@ -32,7 +32,7 @@
     }
   },
   "required": [
-    "scene_id",
+    "viewer_id",
     "id",
     "textures"
   ],

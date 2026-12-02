@@ -23,7 +23,7 @@ class VtkMeshEdgesAttributeVertexView(VtkMeshView):
         self, params: schemas.Attribute
     ) -> schemas.AttributeResponse:
         if self.get_viewer_data(params.id).viewer_elements_type == "edges":
-            self.display_attribute_on_vertices(params.scene_id, params.id, params)
+            self.display_attribute_on_vertices(params.viewer_id, params.id, params)
         else:
-            self.display_attribute_on_edges(params.scene_id, params.id, params)
+            self.display_attribute_on_edges(params.viewer_id, params.id, params)
         return schemas.AttributeResponse()

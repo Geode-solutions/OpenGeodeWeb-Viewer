@@ -17,7 +17,7 @@ ColorMapPoints = list[float]
 AttributeItem = int
 AttributeRangeMinimum = float
 AttributeRangeMaximum = float
-SceneId = str
+ViewerId = str
 
 
 @dataclass
@@ -60,6 +60,6 @@ __all__ = [
     "Opacity",
     "Point3D",
     "PointSize",
-    "SceneId",
+    "ViewerId",
     "Visibility",
 ]

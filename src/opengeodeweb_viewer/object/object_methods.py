@@ -149,12 +149,12 @@ class VtkObjectView(VtkView):
         self.mark_basemaps_dirty([data_id])
         self.deregister_object(data_id)
 
-    def scene_and_object(self, scene_id: str, data_id: str) -> tuple[Scene, SceneObject]:
-        scene = self.get_scene(scene_id)
+    def scene_and_object(self, viewer_id: str, data_id: str) -> tuple[Scene, SceneObject]:
+        scene = self.get_scene(viewer_id)
         return scene, scene_object_of(scene, data_id)
 
-    def set_visibility(self, scene_id: str, data_id: str, *, visibility: bool) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+    def set_visibility(self, viewer_id: str, data_id: str, *, visibility: bool) -> None:
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         scene_object.visibility = visibility
         scene_object.actor.SetVisibility(visibility)
         self.set_style_actors_visibility(scene_object, visibility=visibility)
@@ -184,12 +184,12 @@ class VtkObjectView(VtkView):
         for width_actor in scene_object.edges_width_actors.values():
             width_actor.actor.SetVisibility(visibility)
 
-    def set_opacity(self, scene_id: str, data_id: str, opacity: float) -> None:
-        actor = self.get_scene_object(scene_id, data_id).actor
+    def set_opacity(self, viewer_id: str, data_id: str, opacity: float) -> None:
+        actor = self.get_scene_object(viewer_id, data_id).actor
         actor.GetProperty().SetOpacity(opacity)
 
-    def set_color(self, scene_id: str, data_id: str, color: ColorClassProtocol) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+    def set_color(self, viewer_id: str, data_id: str, color: ColorClassProtocol) -> None:
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         scene_object.mapper.ScalarVisibilityOff()
         actor = scene_object.actor
         actor.GetProperty().SetColor([color.red / 255, color.green / 255, color.blue / 255])
@@ -199,11 +199,11 @@ class VtkObjectView(VtkView):
         self.update_style_scalar_bars_visibility(scene_object)
         self.update_scalar_bars_layout(scene)
 
-    def set_edges_visibility(self, scene_id: str, data_id: str, *, visibility: bool) -> None:
+    def set_edges_visibility(self, viewer_id: str, data_id: str, *, visibility: bool) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "edges":
-            self.set_visibility(scene_id, data_id, visibility=visibility)
+            self.set_visibility(viewer_id, data_id, visibility=visibility)
             return
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         if scene_object.edges_actor is None:
             scene_object.actor.GetProperty().SetEdgeVisibility(visibility)
             return
@@ -212,8 +212,8 @@ class VtkObjectView(VtkView):
         self.update_style_scalar_bars_visibility(scene_object)
         self.update_scalar_bars_layout(scene)
 
-    def set_edges_width(self, scene_id: str, data_id: str, width: float) -> None:
-        scene_object = self.get_scene_object(scene_id, data_id)
+    def set_edges_width(self, viewer_id: str, data_id: str, width: float) -> None:
+        scene_object = self.get_scene_object(viewer_id, data_id)
         if self.get_viewer_data(data_id).viewer_elements_type == "edges":
             scene_object.actor.GetProperty().SetLineWidth(width)
             return
@@ -222,11 +222,11 @@ class VtkObjectView(VtkView):
         if scene_object.edges_actor is not None:
             scene_object.edges_actor.GetProperty().SetLineWidth(width)
 
-    def set_edges_color(self, scene_id: str, data_id: str, color: ColorClassProtocol) -> None:
+    def set_edges_color(self, viewer_id: str, data_id: str, color: ColorClassProtocol) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "edges":
-            self.set_color(scene_id, data_id, color)
+            self.set_color(viewer_id, data_id, color)
             return
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         rgb = [color.red / 255, color.green / 255, color.blue / 255]
         scene_object.actor.GetProperty().SetEdgeColor(rgb)
         if scene_object.edges_actor is None or scene_object.edges_mapper is None:
@@ -241,19 +241,19 @@ class VtkObjectView(VtkView):
         self.update_style_scalar_bars_visibility(scene_object)
         self.update_scalar_bars_layout(scene)
 
-    def set_edges_opacity(self, scene_id: str, data_id: str, opacity: float) -> None:
+    def set_edges_opacity(self, viewer_id: str, data_id: str, opacity: float) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "edges":
-            self.set_opacity(scene_id, data_id, opacity)
+            self.set_opacity(viewer_id, data_id, opacity)
             return
-        scene_object = self.get_scene_object(scene_id, data_id)
+        scene_object = self.get_scene_object(viewer_id, data_id)
         if scene_object.edges_actor is not None:
             scene_object.edges_actor.GetProperty().SetOpacity(opacity)
 
-    def set_points_visibility(self, scene_id: str, data_id: str, *, visibility: bool) -> None:
+    def set_points_visibility(self, viewer_id: str, data_id: str, *, visibility: bool) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "points":
-            self.set_visibility(scene_id, data_id, visibility=visibility)
+            self.set_visibility(viewer_id, data_id, visibility=visibility)
             return
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         if scene_object.points_actor is not None:
             scene_object.points_visibility = visibility
             scene_object.points_actor.SetVisibility(visibility)
@@ -262,8 +262,8 @@ class VtkObjectView(VtkView):
         else:
             scene_object.actor.GetProperty().SetVertexVisibility(visibility)
 
-    def set_points_size(self, scene_id: str, data_id: str, size: float) -> None:
-        scene_object = self.get_scene_object(scene_id, data_id)
+    def set_points_size(self, viewer_id: str, data_id: str, size: float) -> None:
+        scene_object = self.get_scene_object(viewer_id, data_id)
         scene_object.actor.GetProperty().SetPointSize(size)
         if scene_object.points_actor is not None:
             scene_object.points_actor.GetProperty().SetPointSize(size)
@@ -386,11 +386,11 @@ class VtkObjectView(VtkView):
         scene_object.edges_scalar_bar = scalar_bar
         return actor
 
-    def set_points_color(self, scene_id: str, data_id: str, color: ColorClassProtocol) -> None:
+    def set_points_color(self, viewer_id: str, data_id: str, color: ColorClassProtocol) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "points":
-            self.set_color(scene_id, data_id, color)
+            self.set_color(viewer_id, data_id, color)
             return
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         rgb = [color.red / 255, color.green / 255, color.blue / 255]
         scene_object.actor.GetProperty().SetVertexColor(rgb)
         if scene_object.points_actor is None or scene_object.points_mapper is None:
@@ -405,19 +405,19 @@ class VtkObjectView(VtkView):
         self.update_style_scalar_bars_visibility(scene_object)
         self.update_scalar_bars_layout(scene)
 
-    def set_points_opacity(self, scene_id: str, data_id: str, opacity: float) -> None:
+    def set_points_opacity(self, viewer_id: str, data_id: str, opacity: float) -> None:
         if self.get_viewer_data(data_id).viewer_elements_type == "points":
-            self.set_opacity(scene_id, data_id, opacity)
+            self.set_opacity(viewer_id, data_id, opacity)
             return
-        scene_object = self.get_scene_object(scene_id, data_id)
+        scene_object = self.get_scene_object(viewer_id, data_id)
         if scene_object.points_actor is not None:
             scene_object.points_actor.GetProperty().SetOpacity(opacity)
 
     def set_blocks_visibility(
-        self, scene_id: str, data_id: str, block_ids: list[int], *, visibility: bool
+        self, viewer_id: str, data_id: str, block_ids: list[int], *, visibility: bool
     ) -> None:
         pipeline = self.get_vtk_pipeline(data_id)
-        scene_object = self.get_scene_object(scene_id, data_id)
+        scene_object = self.get_scene_object(viewer_id, data_id)
         mapper = scene_object.mapper
         if not isinstance(mapper, vtkCompositePolyDataMapper):
             msg = "Mapper is not a vtkCompositePolyDataMapper"

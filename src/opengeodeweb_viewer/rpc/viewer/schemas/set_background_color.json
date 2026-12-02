@@ -2,15 +2,15 @@
   "rpc": "set_background_color",
   "type": "object",
   "properties": {
-    "scene_id": {
-      "title": "SceneId"
+    "viewer_id": {
+      "title": "ViewerId"
     },
     "color": {
       "title": "ColorRGB"
     }
   },
   "required": [
-    "scene_id",
+    "viewer_id",
     "color"
   ],
   "additionalProperties": false,

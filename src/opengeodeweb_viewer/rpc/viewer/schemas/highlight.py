@@ -1,5 +1,5 @@
 from opengeodeweb_microservice.schema_types import DataId, GeodeId
-from opengeodeweb_viewer.schema_types import SceneId
+from opengeodeweb_viewer.schema_types import ViewerId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from typing import Dict, List, Union, Optional
@@ -22,7 +22,7 @@ class Highlight(DataClassJsonMixin):
 
     field_type: FieldType
     ids: List[DataId]
-    scene_id: SceneId
+    viewer_id: ViewerId
     x: float
     y: float
 

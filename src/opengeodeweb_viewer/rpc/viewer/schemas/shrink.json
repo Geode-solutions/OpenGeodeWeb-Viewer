@@ -2,8 +2,8 @@
   "rpc": "shrink",
   "type": "object",
   "properties": {
-    "scene_id": {
-      "title": "SceneId"
+    "viewer_id": {
+      "title": "ViewerId"
     },
     "ids": {
       "type": "array",
@@ -18,7 +18,7 @@
     }
   },
   "required": [
-    "scene_id",
+    "viewer_id",
     "ids",
     "shrink_factor"
   ],

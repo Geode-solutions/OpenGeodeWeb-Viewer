@@ -31,7 +31,7 @@ def test_register_model(server: ServerMonitor, dataset_factory: Callable[..., st
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
         [{"id": model_id, "name": "cube.vtm"}],
     )
-    server.add_to_scene(model_id)
+    server.add_to_viewer(model_id)
     assert server.compare_image("model/register.jpeg")
 
 
@@ -43,7 +43,7 @@ def test_register_model_cube(server: ServerMonitor, dataset_factory: Callable[..
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
         [{"id": model_id, "name": "cube.vtm"}],
     )
-    server.add_to_scene(model_id)
+    server.add_to_viewer(model_id)
     assert server.compare_image("model/cube_register.jpeg")
 
 
@@ -57,7 +57,7 @@ def test_register_model_implicit_attribute(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
         [{"id": model_id, "name": "implicit_attribute.vtm"}],
     )
-    server.add_to_scene(model_id)
+    server.add_to_viewer(model_id)
     assert server.compare_image("model/implicit_attribute_register.jpeg")
 
 
@@ -67,7 +67,7 @@ def test_visibility_model(server: ServerMonitor, dataset_factory: Callable[..., 
 
     server.call(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["visibility"]["rpc"],
-        [{"scene_id": "scene_1", "id": model_id, "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": model_id, "visibility": False}],
     )
     assert server.compare_image("model/visibility.jpeg")
 
@@ -99,7 +99,7 @@ def test_model_cube_side_view(server: ServerMonitor, dataset_factory: Callable[.
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["update_camera"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "camera_options": {
                     "focal_point": [5.0, 5.0, 7.5],
                     "view_up": [0.0, 0.0, 1.0],
@@ -117,7 +117,7 @@ def test_model_explode(server: ServerMonitor, dataset_factory: Callable[..., str
     test_model_cube_side_view(server, dataset_factory)
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["explode"]["rpc"],
-        [{"scene_id": "scene_1", "ids": [model_id], "explode_factor": 1.0}],
+        [{"viewer_id": "viewer_1", "ids": [model_id], "explode_factor": 1.0}],
     )
     assert server.compare_image("model/explode.jpeg")
 
@@ -126,7 +126,7 @@ def test_model_explode_removed(server: ServerMonitor, dataset_factory: Callable[
     test_model_explode(server, dataset_factory)
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["explode"]["rpc"],
-        [{"scene_id": "scene_1", "ids": [model_id], "explode_factor": 0.0}],
+        [{"viewer_id": "viewer_1", "ids": [model_id], "explode_factor": 0.0}],
     )
     assert server.compare_image("model/cube_side_view.jpeg")
 
@@ -140,7 +140,7 @@ def test_model_explode_blocks_color(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 48)),
                 "visibility": False,
@@ -152,7 +152,7 @@ def test_model_explode_blocks_color(
         + VtkModelBlocksView.model_blocks_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": [48],
                 "color_mode": "constant",
@@ -169,7 +169,7 @@ def test_model_explode_then_shrink(
     test_model_explode(server, dataset_factory)
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
-        [{"scene_id": "scene_1", "ids": [model_id], "shrink_factor": 0.8}],
+        [{"viewer_id": "viewer_1", "ids": [model_id], "shrink_factor": 0.8}],
     )
     assert server.compare_image("model/explode_then_shrink.jpeg")
 
@@ -181,7 +181,7 @@ def test_model_explode_blocks_hidden(
     server.call(
         VtkModelBlocksView.model_blocks_prefix
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
-        [{"scene_id": "scene_1", "id": model_id, "block_ids": [48, 49], "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": model_id, "block_ids": [48, 49], "visibility": False}],
     )
     assert server.compare_image("model/explode_blocks_hidden.jpeg")
 
@@ -201,7 +201,7 @@ def test_explode_stays_in_its_scene(monkeypatch: pytest.MonkeyPatch) -> None:
     view.get_data_base()[model_id] = pipeline
     scenes = [Scene.create(name, vtkWebApplication().GetObjectIdMap()) for name in ("a", "b")]
     for scene in scenes:
-        view.get_scenes()[scene.scene_id] = scene
+        view.get_scenes()[scene.viewer_id] = scene
         view.add_object(scene, model_id)
 
     view.set_explode(scenes[0], [model_id], 1.0)

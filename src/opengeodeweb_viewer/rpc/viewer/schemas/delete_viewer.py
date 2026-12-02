@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import SceneId
+from opengeodeweb_viewer.schema_types import ViewerId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -7,25 +7,25 @@ from dataclasses import dataclass
 
 
 @dataclass
-class DeleteScene(DataClassJsonMixin):
+class DeleteViewer(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
-    scene_id: SceneId
+    viewer_id: ViewerId
 
 
 @dataclass
-class DeleteSceneResponse(DataClassJsonMixin):
+class DeleteViewerResponse(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
     pass
 
 
-delete_scene_route = Route(
+delete_viewer_route = Route(
     schema=load_schema(Path(__file__)),
-    params=DeleteScene,
-    response=DeleteSceneResponse,
+    params=DeleteViewer,
+    response=DeleteViewerResponse,
 )
 
-__all__ = ["DeleteScene", "DeleteSceneResponse", "delete_scene_route"]
+__all__ = ["DeleteViewer", "DeleteViewerResponse", "delete_viewer_route"]

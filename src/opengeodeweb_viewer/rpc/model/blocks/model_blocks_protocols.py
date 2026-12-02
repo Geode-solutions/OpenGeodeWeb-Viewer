@@ -23,7 +23,7 @@ class VtkModelBlocksView(VtkModelView):
         self, params: schemas.Visibility
     ) -> schemas.VisibilityResponse:
         self.set_blocks_visibility(
-            params.scene_id, params.id, params.block_ids, visibility=params.visibility
+            params.viewer_id, params.id, params.block_ids, visibility=params.visibility
         )
         return schemas.VisibilityResponse()
 

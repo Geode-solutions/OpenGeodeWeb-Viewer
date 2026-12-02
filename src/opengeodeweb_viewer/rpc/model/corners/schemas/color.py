@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import BlockId, BlockIds, ColorRGBA, SceneId
+from opengeodeweb_viewer.schema_types import BlockId, BlockIds, ColorRGBA, ViewerId
 from opengeodeweb_microservice.schema_types import DataId, GeodeId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
@@ -23,7 +23,7 @@ class Color(DataClassJsonMixin):
     block_ids: BlockIds
     color_mode: ColorMode
     id: DataId
-    scene_id: SceneId
+    viewer_id: ViewerId
     collection_id: Optional[GeodeId] = None
     color: Optional[ColorRGBA] = None
 

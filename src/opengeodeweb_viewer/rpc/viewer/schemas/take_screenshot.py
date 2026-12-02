@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import Filename, SceneId
+from opengeodeweb_viewer.schema_types import Filename, ViewerId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from typing import Any
@@ -22,7 +22,7 @@ class TakeScreenshot(DataClassJsonMixin):
     filename: Filename
     include_background: bool
     output_extension: OutputExtension
-    scene_id: SceneId
+    viewer_id: ViewerId
     height: Optional[int] = None
     width: Optional[int] = None
 

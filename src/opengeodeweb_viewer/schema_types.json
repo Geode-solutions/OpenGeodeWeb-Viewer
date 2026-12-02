@@ -108,7 +108,7 @@
   "AttributeRangeMaximum": {
     "type": "number"
   },
-  "SceneId": {
+  "ViewerId": {
     "type": "string",
     "minLength": 1
   }

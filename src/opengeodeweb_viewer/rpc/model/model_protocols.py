@@ -60,7 +60,7 @@ class ModelColorParams(Protocol):
     """The params of the color RPC of every model component."""
 
     @property
-    def scene_id(self) -> str: ...
+    def viewer_id(self) -> str: ...
     @property
     def id(self) -> str: ...
     @property
@@ -112,7 +112,7 @@ class VtkModelView(VtkObjectView):
 
     def apply_color(self, params: ModelColorParams) -> list[ColorResult]:
         pipeline = self.get_vtk_pipeline(params.id)
-        scene, scene_object = self.scene_and_object(params.scene_id, params.id)
+        scene, scene_object = self.scene_and_object(params.viewer_id, params.id)
         color_mode = params.color_mode.value
         color = params.color
         collection_id = params.collection_id
@@ -234,24 +234,24 @@ class VtkModelView(VtkObjectView):
         self.update_scalar_bars_layout(scene)
 
     def display_attribute_on_vertices(
-        self, scene_id: str, data_id: str, block_ids: list[int], attribute: AttributeProtocol
+        self, viewer_id: str, data_id: str, block_ids: list[int], attribute: AttributeProtocol
     ) -> None:
-        self.display_attribute_on_blocks(scene_id, data_id, block_ids, attribute, "point")
+        self.display_attribute_on_blocks(viewer_id, data_id, block_ids, attribute, "point")
 
     def display_attribute_on_cells(
-        self, scene_id: str, data_id: str, block_ids: list[int], attribute: AttributeProtocol
+        self, viewer_id: str, data_id: str, block_ids: list[int], attribute: AttributeProtocol
     ) -> None:
-        self.display_attribute_on_blocks(scene_id, data_id, block_ids, attribute, "cell")
+        self.display_attribute_on_blocks(viewer_id, data_id, block_ids, attribute, "cell")
 
     def display_attribute_on_blocks(
         self,
-        scene_id: str,
+        viewer_id: str,
         data_id: str,
         block_ids: list[int],
         attribute: AttributeProtocol,
         location: Literal["point", "cell"],
     ) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         for block_id in block_ids:
             style = scene_object.get_block_style(block_id)
             style["name"] = attribute.name
@@ -312,7 +312,7 @@ class VtkModelView(VtkObjectView):
 
     def update_component_points(
         self,
-        scene_id: str,
+        viewer_id: str,
         data_id: str,
         component_type: str,
         block_ids: list[int],
@@ -320,7 +320,7 @@ class VtkModelView(VtkObjectView):
     ) -> None:
         """Apply update to the points style of each component, then redraw the points actors."""
         pipeline = self.get_vtk_pipeline(data_id)
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         styles = self.ensure_model_points_styles(pipeline, scene_object)
         component_types = pipeline.block_component_types()
         for block_id in block_ids:
@@ -331,7 +331,7 @@ class VtkModelView(VtkObjectView):
 
     def set_component_points_visibility(
         self,
-        scene_id: str,
+        viewer_id: str,
         data_id: str,
         component_type: str,
         block_ids: list[int],
@@ -341,11 +341,11 @@ class VtkModelView(VtkObjectView):
         def update(style: ModelPointsStyle) -> None:
             style.visibility = visibility
 
-        self.update_component_points(scene_id, data_id, component_type, block_ids, update)
+        self.update_component_points(viewer_id, data_id, component_type, block_ids, update)
 
     def set_component_points_color(
         self,
-        scene_id: str,
+        viewer_id: str,
         data_id: str,
         component_type: str,
         block_ids: list[int],
@@ -356,11 +356,11 @@ class VtkModelView(VtkObjectView):
             style.opacity = color.alpha
             style.attribute = None
 
-        self.update_component_points(scene_id, data_id, component_type, block_ids, update)
+        self.update_component_points(viewer_id, data_id, component_type, block_ids, update)
 
     def set_component_points_attribute(
         self,
-        scene_id: str,
+        viewer_id: str,
         data_id: str,
         component_type: str,
         block_ids: list[int],
@@ -369,31 +369,31 @@ class VtkModelView(VtkObjectView):
         def update(style: ModelPointsStyle) -> None:
             style.attribute = block_style(attribute)
 
-        self.update_component_points(scene_id, data_id, component_type, block_ids, update)
+        self.update_component_points(viewer_id, data_id, component_type, block_ids, update)
 
     def set_component_points_size(
-        self, scene_id: str, data_id: str, component_type: str, block_ids: list[int], size: float
+        self, viewer_id: str, data_id: str, component_type: str, block_ids: list[int], size: float
     ) -> None:
         def update(style: ModelPointsStyle) -> None:
             style.size = size
 
-        self.update_component_points(scene_id, data_id, component_type, block_ids, update)
+        self.update_component_points(viewer_id, data_id, component_type, block_ids, update)
 
     def set_model_points_visibility_on_all(
-        self, scene_id: str, data_id: str, *, visibility: bool
+        self, viewer_id: str, data_id: str, *, visibility: bool
     ) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         if not scene_object.points_block_styles:
-            self.set_points_visibility(scene_id, data_id, visibility=visibility)
+            self.set_points_visibility(viewer_id, data_id, visibility=visibility)
             return
         for style in scene_object.points_block_styles.values():
             style.visibility = visibility
         self.sync_points_size_actors(scene, scene_object)
         self.setup_model_color_map(scene, scene_object)
 
-    def set_model_points_size_on_all(self, scene_id: str, data_id: str, size: float) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
-        self.set_points_size(scene_id, data_id, size)
+    def set_model_points_size_on_all(self, viewer_id: str, data_id: str, size: float) -> None:
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
+        self.set_points_size(viewer_id, data_id, size)
         for style in scene_object.points_block_styles.values():
             style.size = size
         self.sync_points_size_actors(scene, scene_object)
@@ -442,7 +442,7 @@ class VtkModelView(VtkObjectView):
 
     def update_component_edges(
         self,
-        scene_id: str,
+        viewer_id: str,
         data_id: str,
         component_type: str,
         block_ids: list[int],
@@ -450,7 +450,7 @@ class VtkModelView(VtkObjectView):
     ) -> None:
         """Apply update to the edges style of each component, then redraw the edges actors."""
         pipeline = self.get_vtk_pipeline(data_id)
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         styles = self.ensure_model_edges_styles(pipeline, scene_object)
         component_types = pipeline.block_component_types()
         for block_id in block_ids:
@@ -461,7 +461,7 @@ class VtkModelView(VtkObjectView):
 
     def set_component_edges_visibility(
         self,
-        scene_id: str,
+        viewer_id: str,
         data_id: str,
         component_type: str,
         block_ids: list[int],
@@ -471,11 +471,11 @@ class VtkModelView(VtkObjectView):
         def update(style: ModelEdgesStyle) -> None:
             style.visibility = visibility
 
-        self.update_component_edges(scene_id, data_id, component_type, block_ids, update)
+        self.update_component_edges(viewer_id, data_id, component_type, block_ids, update)
 
     def set_component_edges_color(
         self,
-        scene_id: str,
+        viewer_id: str,
         data_id: str,
         component_type: str,
         block_ids: list[int],
@@ -486,11 +486,11 @@ class VtkModelView(VtkObjectView):
             style.opacity = color.alpha
             style.attribute = None
 
-        self.update_component_edges(scene_id, data_id, component_type, block_ids, update)
+        self.update_component_edges(viewer_id, data_id, component_type, block_ids, update)
 
     def set_component_edges_attribute(
         self,
-        scene_id: str,
+        viewer_id: str,
         data_id: str,
         component_type: str,
         block_ids: list[int],
@@ -499,32 +499,32 @@ class VtkModelView(VtkObjectView):
         def update(style: ModelEdgesStyle) -> None:
             style.attribute = block_style(attribute)
 
-        self.update_component_edges(scene_id, data_id, component_type, block_ids, update)
+        self.update_component_edges(viewer_id, data_id, component_type, block_ids, update)
 
     def set_component_edges_width(
-        self, scene_id: str, data_id: str, component_type: str, block_ids: list[int], width: float
+        self, viewer_id: str, data_id: str, component_type: str, block_ids: list[int], width: float
     ) -> None:
         def update(style: ModelEdgesStyle) -> None:
             style.width = width
 
-        self.update_component_edges(scene_id, data_id, component_type, block_ids, update)
+        self.update_component_edges(viewer_id, data_id, component_type, block_ids, update)
 
     def set_model_edges_visibility_on_all(
-        self, scene_id: str, data_id: str, *, visibility: bool
+        self, viewer_id: str, data_id: str, *, visibility: bool
     ) -> None:
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         if not scene_object.edges_block_styles:
-            self.set_edges_visibility(scene_id, data_id, visibility=visibility)
+            self.set_edges_visibility(viewer_id, data_id, visibility=visibility)
             return
         for style in scene_object.edges_block_styles.values():
             style.visibility = visibility
         self.sync_edges_width_actors(scene, scene_object)
         self.setup_model_color_map(scene, scene_object)
 
-    def set_model_edges_width_on_all(self, scene_id: str, data_id: str, width: float) -> None:
+    def set_model_edges_width_on_all(self, viewer_id: str, data_id: str, width: float) -> None:
         # The main actor line width would also resize the lines, so edges always use their styles
         pipeline = self.get_vtk_pipeline(data_id)
-        scene, scene_object = self.scene_and_object(scene_id, data_id)
+        scene, scene_object = self.scene_and_object(viewer_id, data_id)
         scene_object.actor.GetProperty().SetEdgeWidth(width)
         for style in self.ensure_model_edges_styles(pipeline, scene_object).values():
             style.width = width
@@ -569,15 +569,15 @@ class VtkModelView(VtkObjectView):
 
     @typed_rpc(model_prefix, schemas.visibility_route)
     def set_model_visibility(self, params: schemas.Visibility) -> schemas.VisibilityResponse:
-        self.set_visibility(params.scene_id, params.id, visibility=params.visibility)
+        self.set_visibility(params.viewer_id, params.id, visibility=params.visibility)
         if params.visibility:
             # Bars come back from the displayed attributes, hidden components' ones stay hidden
-            self.setup_model_color_map(*self.scene_and_object(params.scene_id, params.id))
+            self.setup_model_color_map(*self.scene_and_object(params.viewer_id, params.id))
         return schemas.VisibilityResponse()
 
     @typed_rpc(model_prefix, schemas.highlight_route)
     def set_model_highlight(self, params: schemas.Highlight) -> schemas.HighlightResponse:
-        scene_object = self.get_scene_object(params.scene_id, params.id)
+        scene_object = self.get_scene_object(params.viewer_id, params.id)
         highlight = scene_object.highlight
         if params.visibility and params.block_ids:
             append = vtkAppendDataSets()
@@ -591,7 +591,7 @@ class VtkModelView(VtkObjectView):
         else:
             highlight.mapper.SetInputConnection(highlight.extract_selection.GetOutputPort())
         highlight.actor.SetVisibility(params.visibility)
-        self.render(params.scene_id)
+        self.render(params.viewer_id)
         return schemas.HighlightResponse()
 
     @typed_rpc(model_prefix, schemas.get_blocks_bounds_route)

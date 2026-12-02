@@ -39,7 +39,7 @@ def test_blocks_vertex_attribute(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -52,7 +52,7 @@ def test_blocks_vertex_attribute(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -67,7 +67,7 @@ def test_blocks_vertex_attribute(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "unique vertices",
@@ -103,7 +103,7 @@ def test_blocks_vertex_color_map(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -116,7 +116,7 @@ def test_blocks_vertex_color_map(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -132,7 +132,7 @@ def test_blocks_vertex_color_map(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "unique vertices",
@@ -169,7 +169,7 @@ def test_blocks_vertex_color_map_range_update(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -182,7 +182,7 @@ def test_blocks_vertex_color_map_range_update(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -198,7 +198,7 @@ def test_blocks_vertex_color_map_range_update(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "unique vertices",
@@ -230,7 +230,7 @@ def test_blocks_vertex_color_map_range_update(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "unique vertices",
@@ -267,7 +267,7 @@ def test_blocks_vertex_color_map_green_shift(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -280,7 +280,7 @@ def test_blocks_vertex_color_map_green_shift(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -296,7 +296,7 @@ def test_blocks_vertex_color_map_green_shift(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "unique vertices",
@@ -328,7 +328,7 @@ def test_blocks_vertex_color_map_green_shift(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "unique vertices",
@@ -365,7 +365,7 @@ def test_blocks_vertex_color_map_rainbow(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -378,7 +378,7 @@ def test_blocks_vertex_color_map_rainbow(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -394,7 +394,7 @@ def test_blocks_vertex_color_map_rainbow(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "unique vertices",
@@ -450,7 +450,7 @@ def test_blocks_vertex_color_map_rainbow(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "unique vertices",
@@ -511,7 +511,7 @@ def test_blocks_vertex_attribute_item(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -524,7 +524,7 @@ def test_blocks_vertex_attribute_item(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -539,7 +539,7 @@ def test_blocks_vertex_attribute_item(
         ],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "name": "unique vertices",

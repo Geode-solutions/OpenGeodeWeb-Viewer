@@ -1,5 +1,5 @@
 from opengeodeweb_microservice.schema_types import DataId
-from opengeodeweb_viewer.schema_types import AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum, ColorMapPoints, ColorRGBA, SceneId
+from opengeodeweb_viewer.schema_types import AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum, ColorMapPoints, ColorRGBA, ViewerId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -21,7 +21,7 @@ class Attribute(DataClassJsonMixin):
     points: ColorMapPoints
     """Flat array of [value, r, g, b, ...]"""
 
-    scene_id: SceneId
+    viewer_id: ViewerId
     no_data_color: Optional[ColorRGBA] = None
 
 

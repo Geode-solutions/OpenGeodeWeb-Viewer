@@ -31,7 +31,7 @@ def test_blocks_polyhedra_visibility(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -46,7 +46,7 @@ def test_blocks_polyhedra_visibility(
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "visibility": True,
@@ -66,7 +66,7 @@ def test_blocks_polyhedra_color(server: ServerMonitor, dataset_factory: Callable
         + VtkModelBlocksView.model_blocks_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(48, 50)),
                 "color_mode": "constant",
@@ -85,7 +85,7 @@ def test_blocks_clipping_plane(server: ServerMonitor, dataset_factory: Callable[
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [model_id],
                 "planes": [
                     {
@@ -107,7 +107,7 @@ def test_blocks_shrink(server: ServerMonitor, dataset_factory: Callable[..., str
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [model_id],
                 "shrink_factor": 0.8,
             }
@@ -124,7 +124,7 @@ def test_blocks_threshold(server: ServerMonitor, dataset_factory: Callable[..., 
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["threshold"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [model_id],
                 "attributes": [
                     {

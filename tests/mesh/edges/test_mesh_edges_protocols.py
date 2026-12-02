@@ -26,7 +26,7 @@ def test_edges_visibility(server: ServerMonitor, dataset_factory: Callable[..., 
     server.call(
         VtkMeshEdgesView.mesh_edges_prefix
         + VtkMeshEdgesView.mesh_edges_schemas_dict["visibility"]["rpc"],
-        [{"scene_id": "scene_1", "id": mesh_id, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": True}],
     )
     assert server.compare_image("mesh/edges/visibility.jpeg")
 
@@ -39,7 +39,7 @@ def test_edges_color(server: ServerMonitor, dataset_factory: Callable[..., str])
         + VtkMeshEdgesView.mesh_edges_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "color": {"red": 255, "green": 0, "blue": 0, "alpha": 0.5},
             }
@@ -56,7 +56,7 @@ def test_edges_with_edged_curve(server: ServerMonitor, dataset_factory: Callable
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "edged_curve.vtp"}],
     )
-    server.add_to_scene(mesh_id)
+    server.add_to_viewer(mesh_id)
     assert server.compare_image("mesh/edges/register_edged_curve.jpeg")
 
     server.call(
@@ -64,7 +64,7 @@ def test_edges_with_edged_curve(server: ServerMonitor, dataset_factory: Callable
         + VtkMeshEdgesView.mesh_edges_schemas_dict["color"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "color": {"red": 255, "green": 0, "blue": 0, "alpha": 1},
             }
@@ -75,7 +75,7 @@ def test_edges_with_edged_curve(server: ServerMonitor, dataset_factory: Callable
     server.call(
         VtkMeshEdgesView.mesh_edges_prefix
         + VtkMeshEdgesView.mesh_edges_schemas_dict["visibility"]["rpc"],
-        [{"scene_id": "scene_1", "id": mesh_id, "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": False}],
     )
     assert server.compare_image("mesh/edges/edged_curve_visibility.jpeg")
 
@@ -87,7 +87,7 @@ def test_edges_clipping_plane(server: ServerMonitor, dataset_factory: Callable[.
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "planes": [
                     {
@@ -108,7 +108,7 @@ def test_edges_shrink(server: ServerMonitor, dataset_factory: Callable[..., str]
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [
             {
-                "scene_id": "scene_1",
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "shrink_factor": 0.8,
             }
