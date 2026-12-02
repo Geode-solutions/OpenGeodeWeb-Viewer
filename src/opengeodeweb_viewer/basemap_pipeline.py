@@ -8,7 +8,7 @@ from vtkmodules.vtkCommonDataModel import vtkPolyData
 from vtkmodules.vtkRenderingCore import vtkCompositePolyDataMapper
 
 # Local application imports
-from opengeodeweb_viewer.basemap_compose import basemap_texture, textures
+from opengeodeweb_viewer.basemap_compose import basemap_texture, textures, viewer_texture
 from opengeodeweb_viewer.basemap_drape import (
     BASEMAP_POLYGON_OFFSET_UNITS,
     DETAIL_DRAPE_POLYGON_OFFSET_UNITS,
@@ -204,7 +204,7 @@ def _update_base(
     basemap_top = dataset.GetBounds()[5]
     if draped:
         viewer_object.drape_actor = drape_actor(
-            drape_polydata(draped, dataset), basemap.full_texture
+            drape_polydata(draped, dataset), viewer_texture(basemap.full_texture)
         )
         viewer.renderer.AddActor(viewer_object.drape_actor)
         # The flat map goes under the draped relief
@@ -231,7 +231,7 @@ def _update_detail(database: Mapping[str, VtkPipeline], viewer: Viewer, data_id:
     if draped:
         viewer_object.drape_actor = drape_actor(
             drape_polydata(draped, dataset),
-            detail.full_texture,
+            viewer_texture(detail.full_texture),
             DETAIL_DRAPE_POLYGON_OFFSET_UNITS,
         )
         viewer.renderer.AddActor(viewer_object.drape_actor)
@@ -249,11 +249,11 @@ def retexture(pipeline: VtkPipeline, viewer_object: ViewerObject, viewer: Viewer
     around = basemap.around_texture
     draped = bool(base_object.draped_surfaces)
     viewer_object.actor.SetTexture(
-        around if draped and around is not None else basemap.full_texture
+        viewer_texture(around if draped and around is not None else basemap.full_texture)
     )
     # Hiding the flat map with nothing draped would hide the whole map
     flat_visible = around is not None or not draped
     viewer_object.actor.SetVisibility(viewer_object.visibility and flat_visible)
     if viewer_object.drape_actor is not None:
-        viewer_object.drape_actor.SetTexture(basemap.full_texture)
+        viewer_object.drape_actor.SetTexture(viewer_texture(basemap.full_texture))
         viewer_object.drape_actor.SetVisibility(viewer_object.visibility)
