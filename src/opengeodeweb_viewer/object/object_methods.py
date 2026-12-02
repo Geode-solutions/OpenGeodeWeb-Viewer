@@ -44,13 +44,13 @@ HIGHLIGHT_COLOR = (244 / 255, 136 / 255, 48 / 255)
 # Brand Auburn (#47250A), the dark orange of the brand palette, for the highlight outline
 HIGHLIGHT_EDGE_COLOR = (71 / 255, 37 / 255, 10 / 255)
 # Brand Anthracite (#1E1E1E)
-HIGHLIGHT_CORNER_COLOR = (30 / 255, 30 / 255, 30 / 255)
+HIGHLIGHT_LINE_COLOR = (30 / 255, 30 / 255, 30 / 255)
 # A whole model highlights each component type in its own color: surfaces in Orange, lines in
-# Auburn, corners in Anthracite. Blocks take the surfaces color.
+# Anthracite, corners in Auburn. Blocks take the surfaces color.
 WHOLE_MODEL_HIGHLIGHT_COLORS = {
     "surfaces": HIGHLIGHT_COLOR,
-    "lines": HIGHLIGHT_EDGE_COLOR,
-    "corners": HIGHLIGHT_CORNER_COLOR,
+    "lines": HIGHLIGHT_LINE_COLOR,
+    "corners": HIGHLIGHT_EDGE_COLOR,
 }
 HIGHLIGHT_COLOR_ARRAY = "highlight_color"
 RGB_MAX = 255

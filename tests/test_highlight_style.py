@@ -87,8 +87,8 @@ def test_the_whole_model_is_highlighted_with_a_color_per_component_type() -> Non
         for cell in first_cells.values()
     ] == [
         pytest.approx(rgb(0xF4, 0x88, 0x30)),
-        pytest.approx(rgb(0x47, 0x25, 0x0A)),
         pytest.approx(rgb(0x1E, 0x1E, 0x1E)),
+        pytest.approx(rgb(0x47, 0x25, 0x0A)),
     ]
 
 
