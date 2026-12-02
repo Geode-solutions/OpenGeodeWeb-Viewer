@@ -1,10 +1,18 @@
 from typing import TYPE_CHECKING
 
+import pytest
+from vtkmodules.vtkCommonExecutionModel import vtkTrivialProducer
+from vtkmodules.vtkWebCore import vtkWebApplication
+
 from opengeodeweb_viewer.rpc.model.blocks.model_blocks_protocols import (
     VtkModelBlocksView,
 )
 from opengeodeweb_viewer.rpc.model.model_protocols import VtkModelView
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
+from opengeodeweb_viewer.scene import Scene
+from opengeodeweb_viewer.vtk_pipeline import ViewerData, VtkPipeline
+from tests.mesh.test_mesh_protocols import _SharedObjects
+from tests.test_vtk_pipeline import stacked_model
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -176,3 +184,32 @@ def test_model_explode_blocks_hidden(
         [{"scene_id": "scene_1", "id": model_id, "block_ids": [48, 49], "visibility": False}],
     )
     assert server.compare_image("model/explode_blocks_hidden.jpeg")
+
+
+def test_explode_stays_in_its_scene(monkeypatch: pytest.MonkeyPatch) -> None:
+    view = VtkModelView()
+    view.coreServer = _SharedObjects()
+    monkeypatch.setattr(
+        view,
+        "get_viewer_data",
+        lambda data_id: ViewerData(data_id, "stacked.vtm", "model", "polygons"),
+    )
+    source = vtkTrivialProducer()
+    source.SetOutput(stacked_model())
+    pipeline = VtkPipeline(source)  # type: ignore[arg-type]
+    view.setup_pipeline(pipeline, "stacked")
+    view.get_data_base()[model_id] = pipeline
+    scenes = [Scene.create(name, vtkWebApplication().GetObjectIdMap()) for name in ("a", "b")]
+    for scene in scenes:
+        view.get_scenes()[scene.scene_id] = scene
+        view.add_object(scene, model_id)
+
+    view.set_explode(scenes[0], [model_id], 1.0)
+
+    exploded, unexploded = (scene.objects[model_id] for scene in scenes)
+    assert exploded.filters.explode_factor == 1.0
+    assert exploded.actor.GetBounds()[5] > 10
+    assert unexploded.filters.explode_factor == 0.0
+    assert unexploded.actor.GetBounds() == pytest.approx((0, 30, 0, 10, 0, 10))
+    # The blocks of each scene are its own (flat index 2: the first leaf)
+    assert exploded.filters.block_data_sets[2] is not unexploded.filters.block_data_sets[2]

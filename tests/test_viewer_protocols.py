@@ -614,7 +614,7 @@ def test_shrink(server: ServerMonitor, dataset_factory: Callable[..., str]) -> N
     assert server.compare_image("viewer/shrink.jpeg")
 
 
-def test_shrink_reaches_every_scene(
+def test_shrink_stays_in_its_scene(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     show_mesh(server, dataset_factory)
@@ -624,8 +624,9 @@ def test_shrink_reaches_every_scene(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [{"scene_id": "scene_1", "ids": [mesh_id], "shrink_factor": 0.8}],
     )
-    # The filter is on the shared data: the other scene shows it too
-    assert server.compare_image("viewer/shrink.jpeg", "scene_2")
+    # The filter is on the data of its scene only: the other scene is not shrunk
+    assert server.compare_image("viewer/shrink.jpeg", "scene_1")
+    assert not server.compare_image("viewer/shrink.jpeg", "scene_2")
 
 
 def test_explode_mesh(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
