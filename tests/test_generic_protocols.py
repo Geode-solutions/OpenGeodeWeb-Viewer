@@ -18,7 +18,7 @@ def test_register_image(server: ServerMonitor, dataset_factory: Callable[..., st
         viewer_elements_type="polygons",
     )
 
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkGenericView.generic_prefix + VtkGenericView.generic_schemas_dict["register"]["rpc"],
         [{"id": data_id, "name": "hat_lambert2SG.vti"}],
@@ -31,7 +31,7 @@ def test_register_mesh(server: ServerMonitor, dataset_factory: Callable[..., str
     data_id = "00000000000000000000000123456789"
     dataset_factory(data_id=data_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
 
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkGenericView.generic_prefix + VtkGenericView.generic_schemas_dict["register"]["rpc"],
         [{"id": data_id, "name": "hat.vtp"}],
@@ -44,7 +44,7 @@ def test_register_model(server: ServerMonitor, dataset_factory: Callable[..., st
     data_id = "00000000000000000000000123456789"
     dataset_factory(data_id=data_id, viewable_file="CrossSection.vtm")
 
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkGenericView.generic_prefix + VtkGenericView.generic_schemas_dict["register"]["rpc"],
         [{"id": data_id, "name": "CrossSection.vtm"}],

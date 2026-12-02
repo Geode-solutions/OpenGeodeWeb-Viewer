@@ -13,14 +13,14 @@ from vtkmodules.vtkRenderingCore import (
 from vtkmodules.vtkWebCore import vtkWebApplication
 
 # Local application imports
-from opengeodeweb_viewer.scene import Scene, SceneObject
+from opengeodeweb_viewer.viewer import Viewer, ViewerObject
 from opengeodeweb_viewer.vtk_pipeline import BlockStyle
 
 
-def test_scenes_have_distinct_render_windows() -> None:
+def test_viewers_have_distinct_render_windows() -> None:
     object_id_map = vtkWebApplication().GetObjectIdMap()
-    a = Scene.create("viewer_1", object_id_map)
-    b = Scene.create("viewer_2", object_id_map)
+    a = Viewer.create("viewer_1", object_id_map)
+    b = Viewer.create("viewer_2", object_id_map)
     assert a.render_window is not b.render_window
     assert a.view_id != b.view_id
     assert a.renderer.GetActiveCamera() is not b.renderer.GetActiveCamera()
@@ -30,10 +30,10 @@ def test_scenes_have_distinct_render_windows() -> None:
 
 def test_dispose_removes_props() -> None:
     object_id_map = vtkWebApplication().GetObjectIdMap()
-    scene = Scene.create("viewer_1", object_id_map)
-    scene.renderer.AddActor(vtkActor())
-    scene.dispose()
-    assert scene.renderer.GetViewProps().GetNumberOfItems() == 0
+    viewer = Viewer.create("viewer_1", object_id_map)
+    viewer.renderer.AddActor(vtkActor())
+    viewer.dispose()
+    assert viewer.renderer.GetViewProps().GetNumberOfItems() == 0
 
 
 def block_with_arrays(names: list[str]) -> vtkPolyData:
@@ -45,18 +45,18 @@ def block_with_arrays(names: list[str]) -> vtkPolyData:
     return block
 
 
-def composite_scene_object() -> SceneObject:
+def composite_viewer_object() -> ViewerObject:
     mapper = vtkCompositePolyDataMapper()
     mapper.SetCompositeDataDisplayAttributes(vtkCompositeDataDisplayAttributes())
-    return SceneObject(mapper)
+    return ViewerObject(mapper)
 
 
-def test_scenes_colour_shared_block_by_their_own_array() -> None:
+def test_viewers_colour_shared_block_by_their_own_array() -> None:
     block = block_with_arrays(["first", "second"])
-    scene_objects = {name: composite_scene_object() for name in ("first", "second")}
-    for name, scene_object in scene_objects.items():
-        scene_object.filters.block_data_sets = [block]
-        scene_object.block_styles[0] = BlockStyle(
+    viewer_objects = {name: composite_viewer_object() for name in ("first", "second")}
+    for name, viewer_object in viewer_objects.items():
+        viewer_object.filters.block_data_sets = [block]
+        viewer_object.block_styles[0] = BlockStyle(
             name=name,
             attribute_location="point",
             points=[],
@@ -65,10 +65,10 @@ def test_scenes_colour_shared_block_by_their_own_array() -> None:
             item=0,
             no_data_color=None,
         )
-        scene_object.update_block_colors(0)
+        viewer_object.update_block_colors(0)
 
-    for name, scene_object in scene_objects.items():
-        mapper = scene_object.mapper
+    for name, viewer_object in viewer_objects.items():
+        mapper = viewer_object.mapper
         assert isinstance(mapper, vtkCompositePolyDataMapper)
         attributes = mapper.GetCompositeDataDisplayAttributes()
         assert attributes.GetBlockArrayName(block) == name
@@ -76,14 +76,14 @@ def test_scenes_colour_shared_block_by_their_own_array() -> None:
     assert block.GetPointData().GetScalars() is None
 
 
-def test_scenes_colour_shared_mesh_by_their_own_array() -> None:
+def test_viewers_colour_shared_mesh_by_their_own_array() -> None:
     mesh = block_with_arrays(["first", "second"])
-    scene_objects = {name: SceneObject(vtkDataSetMapper()) for name in ("first", "second")}
-    for name, scene_object in scene_objects.items():
-        scene_object.mapper.SetInputDataObject(mesh)
-        scene_object.color_by_array(name, 0, is_point=True)
+    viewer_objects = {name: ViewerObject(vtkDataSetMapper()) for name in ("first", "second")}
+    for name, viewer_object in viewer_objects.items():
+        viewer_object.mapper.SetInputDataObject(mesh)
+        viewer_object.color_by_array(name, 0, is_point=True)
 
-    for name, scene_object in scene_objects.items():
-        assert scene_object.mapper.GetArrayName() == name
-        assert scene_object.mapper.GetScalarMode() == VTK_SCALAR_MODE_USE_POINT_FIELD_DATA
+    for name, viewer_object in viewer_objects.items():
+        assert viewer_object.mapper.GetArrayName() == name
+        assert viewer_object.mapper.GetScalarMode() == VTK_SCALAR_MODE_USE_POINT_FIELD_DATA
     assert mesh.GetPointData().GetScalars() is None

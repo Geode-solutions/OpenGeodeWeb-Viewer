@@ -17,7 +17,7 @@ from wslink import server  # type: ignore[import-untyped]
 # Local application imports
 from opengeodeweb_viewer.config import Config, DevConfig, ProdConfig, TestConfig
 from opengeodeweb_viewer.egl_device import select_egl_device
-from opengeodeweb_viewer.image_delivery import SceneImageDelivery
+from opengeodeweb_viewer.image_delivery import ViewerImageDelivery
 from opengeodeweb_viewer.rpc.generic.generic_protocols import VtkGenericView
 from opengeodeweb_viewer.rpc.image.image_protocols import VtkImageView
 from opengeodeweb_viewer.rpc.mesh.mesh_protocols import VtkMeshView
@@ -59,7 +59,7 @@ class _Server(VtkTypingMixin, ServerProtocol):
         # Bring used components
         self.registerVtkWebProtocol(vtk_protocols.vtkWebMouseHandler())
         self.registerVtkWebProtocol(vtk_protocols.vtkWebViewPort())
-        publisher = SceneImageDelivery(decode=False)
+        publisher = ViewerImageDelivery(decode=False)
         publisher.deltaStaleTimeBeforeRender = 0.1
         self.registerVtkWebProtocol(publisher)
         self.setSharedObject("db", {})
@@ -96,7 +96,7 @@ class _Server(VtkTypingMixin, ServerProtocol):
         vtk_std_err_out = vtkOutputWindow()
         vtk_std_err_out.SetInstance(err_out)
 
-        self.setSharedObject("scenes", {})
+        self.setSharedObject("viewers", {})
 
 
 # =============================================================================

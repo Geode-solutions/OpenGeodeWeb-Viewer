@@ -28,7 +28,7 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
 
     dataset_factory(data_id=mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
 
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "hat.vtp"}],
@@ -374,7 +374,7 @@ def test_polygons_vertex_no_data(
         viewer_elements_type="polygons",
     )
 
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "polygon_attribute.vtp"}],

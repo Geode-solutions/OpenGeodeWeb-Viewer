@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Any
 from vtkmodules.web import protocols as vtk_protocols
 
 from opengeodeweb_viewer import image_delivery
-from opengeodeweb_viewer.image_delivery import SceneImageDelivery
+from opengeodeweb_viewer.image_delivery import ViewerImageDelivery
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -51,7 +51,7 @@ def push_two_stale_views(monkeypatch: pytest.MonkeyPatch, delivery_class: type) 
 
 
 def test_every_stale_view_is_pushed_again(monkeypatch: pytest.MonkeyPatch) -> None:
-    pushed = push_two_stale_views(monkeypatch, SceneImageDelivery)
+    pushed = push_two_stale_views(monkeypatch, ViewerImageDelivery)
     assert sorted(pushed) == ["1", "1", "3", "3"]
 
 

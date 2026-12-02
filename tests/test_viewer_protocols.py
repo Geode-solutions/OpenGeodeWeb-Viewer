@@ -36,7 +36,7 @@ mesh_id = "12345678901234567890123456789012"
 def show_mesh(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     server.create_viewer()
     register_hat(server, dataset_factory, mesh_id)
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": mesh_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": mesh_id})
 
 
 def test_reset_visualization(server: ServerMonitor) -> None:
@@ -298,7 +298,7 @@ def test_grid_scale(server: ServerMonitor, dataset_factory: Callable[..., str]) 
     )
     assert server.compare_image("viewer/reset_visualization.jpeg")
     register_hat(server, dataset_factory, data_id)
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
     assert server.compare_image("viewer/register_hat.jpeg")
 
     server.call(
@@ -319,7 +319,7 @@ def test_grid_scale_after_clipping_removal(
         [{"viewer_id": "viewer_1"}],
     )
     register_hat(server, dataset_factory, data_id)
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
     assert server.compare_image("viewer/register_hat.jpeg")
 
     clipping_planes_rpc = (
@@ -508,7 +508,7 @@ def test_set_z_scaling(server: ServerMonitor, dataset_factory: Callable[..., str
         [{"id": "00000000000000000000000123456789", "name": "hat.vtp"}],
     )
     server.get_result(VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"])
-    scene_rpc(
+    viewer_rpc(
         server, "add_to_viewer", {"viewer_id": "viewer_1", "id": "00000000000000000000000123456789"}
     )
     assert server.compare_image("viewer/polygon_attribute.jpeg")
@@ -523,7 +523,7 @@ def test_set_z_scaling(server: ServerMonitor, dataset_factory: Callable[..., str
         [{"id": "00000000000000000000000987654321", "name": "vertex_attribute.vtp"}],
     )
     server.get_result(VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"])
-    scene_rpc(
+    viewer_rpc(
         server, "add_to_viewer", {"viewer_id": "viewer_1", "id": "00000000000000000000000987654321"}
     )
     assert server.compare_image("viewer/vertex_and_polygon_attribute.jpeg")
@@ -564,7 +564,7 @@ def test_combined_scaling_and_grid(
     )
     assert server.compare_image("viewer/reset_visualization.jpeg")
     register_hat(server, dataset_factory, mesh_id)
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": mesh_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": mesh_id})
     assert server.compare_image("viewer/register_hat.jpeg")
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["grid_scale"]["rpc"],
@@ -614,17 +614,17 @@ def test_shrink(server: ServerMonitor, dataset_factory: Callable[..., str]) -> N
     assert server.compare_image("viewer/shrink.jpeg")
 
 
-def test_shrink_stays_in_its_scene(
+def test_shrink_stays_in_its_viewer(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     show_mesh(server, dataset_factory)
     server.create_viewer("viewer_2")
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": mesh_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": mesh_id})
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [{"viewer_id": "viewer_1", "ids": [mesh_id], "shrink_factor": 0.8}],
     )
-    # The filter is on the data of its scene only: the other scene is not shrunk
+    # The filter is on the data of its viewer only: the other viewer is not shrunk
     assert server.compare_image("viewer/shrink.jpeg", "viewer_1")
     assert not server.compare_image("viewer/shrink.jpeg", "viewer_2")
 
@@ -731,7 +731,7 @@ def register_hat(
     return data_id
 
 
-def scene_rpc(server: ServerMonitor, name: str, params: dict[str, str]) -> dict[str, object]:
+def viewer_rpc(server: ServerMonitor, name: str, params: dict[str, str]) -> dict[str, object]:
     rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict[name]["rpc"]
     server.call(rpc, [params])
     return server.get_rpc_response(rpc)
@@ -749,19 +749,19 @@ def test_add_to_viewer_shares_pipeline(
     server.create_viewer()
     server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
     assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_1")
     assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_2")
 
 
-def test_empty_scene_stays_empty(
+def test_empty_viewer_stays_empty(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     server.create_viewer()
     server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
     assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_1")
     assert server.compare_image("viewer/reset_visualization.jpeg", "viewer_2")
 
@@ -772,9 +772,9 @@ def test_remove_from_viewer_keeps_data(
     server.create_viewer()
     server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
-    scene_rpc(server, "remove_from_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
+    viewer_rpc(server, "remove_from_viewer", {"viewer_id": "viewer_1", "id": data_id})
     assert server.compare_image("viewer/reset_visualization.jpeg", "viewer_1")
     assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_2")
 
@@ -783,27 +783,27 @@ def test_delete_viewer(server: ServerMonitor, dataset_factory: Callable[..., str
     server.create_viewer()
     server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "delete_viewer", {"viewer_id": "viewer_2"})
-    response = scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
+    viewer_rpc(server, "delete_viewer", {"viewer_id": "viewer_2"})
+    response = viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
     assert "error" in response
 
 
 def test_reset_viewers(server: ServerMonitor) -> None:
     server.create_viewer()
     server.create_viewer("viewer_2")
-    scene_rpc(server, "reset_viewers", {})
-    response = scene_rpc(server, "create_viewer", {"viewer_id": "viewer_1"})
+    viewer_rpc(server, "reset_viewers", {})
+    response = viewer_rpc(server, "create_viewer", {"viewer_id": "viewer_1"})
     assert "error" not in response
 
 
-def test_update_camera_only_moves_its_scene(
+def test_update_camera_only_moves_its_viewer(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     server.create_viewer()
     server.create_viewer("viewer_2")
     data_id = register_hat(server, dataset_factory)
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
-    scene_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
+    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
     camera_options = {
         "focal_point": [-0.034399999999999986, 2.4513515, -0.10266900000000012],
         "view_up": [0.48981180389508683, 0.8647097694977263, -0.11118188386706776],
@@ -821,16 +821,16 @@ def test_update_camera_only_moves_its_scene(
 
 def test_remove_from_viewer_unknown_data_is_not_found(server: ServerMonitor) -> None:
     server.create_viewer()
-    response = scene_rpc(
+    response = viewer_rpc(
         server,
         "remove_from_viewer",
         {"viewer_id": "viewer_1", "id": "00000000000000000000000123456789"},
     )
-    assert "Data 00000000000000000000000123456789 is not in scene viewer_1" in str(
+    assert "Data 00000000000000000000000123456789 is not in viewer viewer_1" in str(
         response["error"]
     )
 
 
-def test_render_unknown_scene_is_not_found(server: ServerMonitor) -> None:
-    response = scene_rpc(server, "render", {"viewer_id": "viewer_1"})
-    assert "Scene viewer_1 not found" in str(response["error"])
+def test_render_unknown_viewer_is_not_found(server: ServerMonitor) -> None:
+    response = viewer_rpc(server, "render", {"viewer_id": "viewer_1"})
+    assert "Viewer viewer_1 not found" in str(response["error"])

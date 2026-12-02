@@ -42,14 +42,14 @@ from opengeodeweb_viewer.basemap_pipeline import (
     basemap_actors,
     basemaps_follow,
     drape_planes,
-    scene_basemaps,
     update_basemaps,
+    viewer_basemaps,
 )
 from opengeodeweb_viewer.rpc.viewer.schemas.threshold import Attribute, Location
-from opengeodeweb_viewer.scene import sync_composite_pipeline
 from opengeodeweb_viewer.text_style import (
     apply_text_property,
 )
+from opengeodeweb_viewer.viewer import sync_composite_pipeline
 from opengeodeweb_viewer.vtk_pipeline import (
     ViewerData,
     VtkPipeline,
@@ -67,7 +67,7 @@ if TYPE_CHECKING:
 
     from opengeodeweb_viewer.rpc.viewer.schemas.clipping_planes import Plane
     from opengeodeweb_viewer.rpc.viewer.schemas.slice import SliceElement
-    from opengeodeweb_viewer.scene import Scene, SceneObject
+    from opengeodeweb_viewer.viewer import Viewer, ViewerObject
 
 logger = logging.getLogger(__name__)
 
@@ -78,12 +78,12 @@ def not_found(description: str) -> ValueError:
     return ValueError({"code": 404, "name": "Not found", "description": description})
 
 
-def scene_object_of(scene: Scene, data_id: str) -> SceneObject:
-    scene_object = scene.objects.get(data_id)
-    if scene_object is None:
-        msg = f"Data {data_id} is not in scene {scene.viewer_id}"
+def viewer_object_of(viewer: Viewer, data_id: str) -> ViewerObject:
+    viewer_object = viewer.objects.get(data_id)
+    if viewer_object is None:
+        msg = f"Data {data_id} is not in viewer {viewer.viewer_id}"
         raise not_found(msg)
-    return scene_object
+    return viewer_object
 
 
 def _clipping_function(planes_data: list[Plane]) -> vtkImplicitBoolean:
@@ -124,9 +124,9 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
 
     @override
     def getView(self, view_id: str) -> vtkRenderWindow:
-        for scene in self.get_scenes().values():
-            if scene.view_id == str(view_id):
-                return scene.render_window
+        for viewer in self.get_viewers().values():
+            if viewer.view_id == str(view_id):
+                return viewer.render_window
         return super().getView(view_id)
 
     def get_data_base(self) -> dict[str, VtkPipeline]:
@@ -135,23 +135,23 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
     def get_vtk_pipeline(self, data_id: str) -> VtkPipeline:
         return self.get_data_base()[data_id]
 
-    def get_scenes(self) -> dict[str, Scene]:
-        return cast("dict[str, Scene]", self.getSharedObject("scenes"))
+    def get_viewers(self) -> dict[str, Viewer]:
+        return cast("dict[str, Viewer]", self.getSharedObject("viewers"))
 
-    def get_scene(self, viewer_id: str) -> Scene:
-        scene = self.get_scenes().get(viewer_id)
-        if scene is None:
-            msg = f"Scene {viewer_id} not found"
+    def get_viewer(self, viewer_id: str) -> Viewer:
+        viewer = self.get_viewers().get(viewer_id)
+        if viewer is None:
+            msg = f"Viewer {viewer_id} not found"
             raise not_found(msg)
-        return scene
+        return viewer
 
-    def get_scene_object(self, viewer_id: str, data_id: str) -> SceneObject:
-        return scene_object_of(self.get_scene(viewer_id), data_id)
+    def get_viewer_object(self, viewer_id: str, data_id: str) -> ViewerObject:
+        return viewer_object_of(self.get_viewer(viewer_id), data_id)
 
     def apply_scene_text_style(self, viewer_id: str) -> None:
-        scene = self.get_scene(viewer_id)
-        scene.apply_text_style()
-        self.update_scalar_bars_layout(scene)
+        viewer = self.get_viewer(viewer_id)
+        viewer.apply_text_style()
+        self.update_scalar_bars_layout(viewer)
 
     def get_viewer_data(self, data_id: str) -> ViewerData:
         if Data is None:
@@ -191,10 +191,10 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
 
         return str(Path(data_folder_path) / data_id / filename)
 
-    def reset_camera_clipping_range(self, scene: Scene) -> None:
-        if scene.grid_scale.GetVisibility():
-            scene.grid_scale.UseBoundsOn()
-        scene.renderer.ResetCameraClippingRange()
+    def reset_camera_clipping_range(self, viewer: Viewer) -> None:
+        if viewer.grid_scale.GetVisibility():
+            viewer.grid_scale.UseBoundsOn()
+        viewer.renderer.ResetCameraClippingRange()
 
     def setup_pipeline(self, pipeline: VtkPipeline, name: str) -> vtkDataObject | None:
         pipeline.filter.SetInputConnection(pipeline.reader.GetOutputPort())
@@ -206,12 +206,12 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
 
     def update_highlight(
         self,
-        scene_object: SceneObject,
+        viewer_object: ViewerObject,
         id_to_select: int,
         field_type: str,
         dataset: vtkDataObject | None = None,
     ) -> None:
-        highlight = scene_object.highlight
+        highlight = viewer_object.highlight
         node = highlight.selection_node
         node.SetContentType(vtkSelectionNode.INDICES)
         node.SetFieldType(vtkSelectionNode.CELL if field_type == "CELL" else vtkSelectionNode.POINT)
@@ -219,37 +219,37 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         selection_list.SetNumberOfComponents(1)
         selection_list.InsertNextValue(id_to_select)
         node.SetSelectionList(selection_list)
-        target_dataset = dataset or scene_object.mapper.GetInputDataObject(0, 0)
+        target_dataset = dataset or viewer_object.mapper.GetInputDataObject(0, 0)
         highlight.extract_selection.SetInputData(0, target_dataset)
         highlight.extract_selection.Modified()
         highlight.extract_selection.Update()
         highlight.actor.VisibilityOn()
 
-    def clear_highlights(self, scene: Scene, data_ids: list[str]) -> None:
+    def clear_highlights(self, viewer: Viewer, data_ids: list[str]) -> None:
         for data_id in data_ids:
-            scene_object_of(scene, data_id).highlight.actor.VisibilityOff()
+            viewer_object_of(viewer, data_id).highlight.actor.VisibilityOff()
 
-    def scene_objects_of(self, pipeline: VtkPipeline) -> list[SceneObject]:
-        """The render side of a data, in every scene showing it."""
+    def viewer_objects_of(self, pipeline: VtkPipeline) -> list[ViewerObject]:
+        """The render side of a data, in every viewer showing it."""
         data_ids = [data_id for data_id, other in self.get_data_base().items() if other is pipeline]
         return [
-            scene.objects[data_id]
-            for scene in self.get_scenes().values()
+            viewer.objects[data_id]
+            for viewer in self.get_viewers().values()
             for data_id in data_ids
-            if data_id in scene.objects
+            if data_id in viewer.objects
         ]
 
     def refresh_filters(self, pipeline: VtkPipeline) -> None:
-        """Recompute the data side and the filtered output of every scene after a source change."""
+        """Recompute the data side and the filtered output of every viewer after a source change."""
         pipeline.filter.Modified()
         pipeline.filter.Update()
-        for scene_object in self.scene_objects_of(pipeline):
-            scene_object.filters.filter.Modified()
-            scene_object.filters.filter.Update()
+        for viewer_object in self.viewer_objects_of(pipeline):
+            viewer_object.filters.filter.Modified()
+            viewer_object.filters.filter.Update()
 
-    def update_scene_filter(self, scene_object: SceneObject, pipeline: VtkPipeline) -> None:
-        """Run the filter chain of a data in one scene: other scenes keep their own."""
-        filters = scene_object.filters
+    def update_viewer_filter(self, viewer_object: ViewerObject, pipeline: VtkPipeline) -> None:
+        """Run the filter chain of a data in one viewer: other viewers keep their own."""
+        filters = viewer_object.filters
         current_input_port = (
             filters.slice_filter.GetOutputPort()
             if filters.slice_filter is not None
@@ -276,9 +276,9 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         if isinstance(filtered_dataset, vtkMultiBlockDataSet):
             if filters.explode_factor > 0:
                 filtered_dataset = pipeline.explode_blocks(filtered_dataset, filters.explode_factor)
-            sync_composite_pipeline(pipeline, scene_object, filtered_dataset)
+            sync_composite_pipeline(pipeline, viewer_object, filtered_dataset)
         else:
-            scene_object.connect_mappers()
+            viewer_object.connect_mappers()
             target_dataset = (
                 cast("vtkDataSet", filtered_dataset)
                 if active_filters or filters.slice_filter is not None
@@ -289,7 +289,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         self.fit_grid_scale()
 
     def set_clipping_planes(
-        self, scene: Scene, data_ids: list[str], planes_data: list[Plane]
+        self, viewer: Viewer, data_ids: list[str], planes_data: list[Plane]
     ) -> None:
         database = self.get_data_base()
         for data_id in data_ids:
@@ -297,8 +297,8 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             # A basemap is cut like the data it lies under, below
             if pipeline.basemap is not None:
                 continue
-            scene_object = scene_object_of(scene, data_id)
-            filters = scene_object.filters
+            viewer_object = viewer_object_of(viewer, data_id)
+            filters = viewer_object.filters
             filters.clipping_planes = planes_data
             if planes_data:
                 clipping_filter = vtkExtractGeometry()
@@ -306,43 +306,45 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                 filters.clipping_filter = clipping_filter
             else:
                 filters.clipping_filter = None
-            self.update_scene_filter(scene_object, pipeline)
-        for data_id, basemap in scene_basemaps(database, scene):
+            self.update_viewer_filter(viewer_object, pipeline)
+        for data_id, basemap in viewer_basemaps(database, viewer):
             if not set(basemap.drape_ids).isdisjoint(data_ids):
-                self.clip_basemap(scene, data_id)
-        self.mark_basemaps_dirty(data_ids, scene)
+                self.clip_basemap(viewer, data_id)
+        self.mark_basemaps_dirty(data_ids, viewer)
 
-    def clip_basemap(self, scene: Scene, data_id: str) -> None:
-        """The basemap is cut like the georeferenced data it lies under in the scene."""
+    def clip_basemap(self, viewer: Viewer, data_id: str) -> None:
+        """The basemap is cut like the georeferenced data it lies under in the viewer."""
         pipeline = self.get_vtk_pipeline(data_id)
-        scene_object = scene_object_of(scene, data_id)
-        planes_data = [] if pipeline.basemap is None else drape_planes(scene, pipeline.basemap)
-        scene_object.filters.clipping_filter = (
+        viewer_object = viewer_object_of(viewer, data_id)
+        planes_data = [] if pipeline.basemap is None else drape_planes(viewer, pipeline.basemap)
+        viewer_object.filters.clipping_filter = (
             basemap_clipping_filter(planes_data) if planes_data else None
         )
-        self.update_scene_filter(scene_object, pipeline)
+        self.update_viewer_filter(viewer_object, pipeline)
 
     def clip_basemaps(self, data_id: str) -> None:
-        """Cut a basemap in every scene showing it, like the data it lies under there."""
-        for scene in self.get_scenes().values():
-            if data_id in scene.objects:
-                self.clip_basemap(scene, data_id)
+        """Cut a basemap in every viewer showing it, like the data it lies under there."""
+        for viewer in self.get_viewers().values():
+            if data_id in viewer.objects:
+                self.clip_basemap(viewer, data_id)
 
     def mark_basemaps_dirty(
-        self, data_ids: Iterable[str] | None = None, scene: Scene | None = None
+        self, data_ids: Iterable[str] | None = None, viewer: Viewer | None = None
     ) -> None:
-        """The drapes of the scene, or of every scene, are rebuilt once, at its next render,
+        """The drapes of the viewer, or of every viewer, are rebuilt once, at its next render,
         when a change on data_ids moves them."""
-        scenes = list(self.get_scenes().values()) if scene is None else [scene]
-        if data_ids is None or basemaps_follow(self.get_data_base(), scenes, data_ids):
-            for dirty_scene in scenes:
-                dirty_scene.basemaps_dirty = True
+        viewers = list(self.get_viewers().values()) if viewer is None else [viewer]
+        if data_ids is None or basemaps_follow(self.get_data_base(), viewers, data_ids):
+            for dirty_viewer in viewers:
+                dirty_viewer.basemaps_dirty = True
 
-    def set_threshold(self, scene: Scene, data_ids: list[str], attributes: list[Attribute]) -> None:
+    def set_threshold(
+        self, viewer: Viewer, data_ids: list[str], attributes: list[Attribute]
+    ) -> None:
         for data_id in data_ids:
             pipeline = self.get_vtk_pipeline(data_id)
-            scene_object = scene_object_of(scene, data_id)
-            scene_object.filters.threshold_filters = []
+            viewer_object = viewer_object_of(viewer, data_id)
+            viewer_object.filters.threshold_filters = []
             for attribute in attributes:
                 threshold_filter = vtkThreshold()
                 threshold_filter.SetInputArrayToProcess(
@@ -359,25 +361,25 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                 threshold_filter.SetSelectedComponent(attribute.item)
                 threshold_filter.SetLowerThreshold(attribute.minimum)
                 threshold_filter.SetUpperThreshold(attribute.maximum)
-                scene_object.filters.threshold_filters.append(threshold_filter)
-            self.update_scene_filter(scene_object, pipeline)
-        self.mark_basemaps_dirty(data_ids, scene)
+                viewer_object.filters.threshold_filters.append(threshold_filter)
+            self.update_viewer_filter(viewer_object, pipeline)
+        self.mark_basemaps_dirty(data_ids, viewer)
 
-    def set_shrink(self, scene: Scene, data_ids: list[str], shrink_factor: float) -> None:
+    def set_shrink(self, viewer: Viewer, data_ids: list[str], shrink_factor: float) -> None:
         for data_id in data_ids:
             pipeline = self.get_vtk_pipeline(data_id)
-            scene_object = scene_object_of(scene, data_id)
+            viewer_object = viewer_object_of(viewer, data_id)
             if shrink_factor < 1.0:
                 shrink_filter = vtkShrinkFilter()
                 shrink_filter.SetShrinkFactor(shrink_factor)
-                scene_object.filters.shrink_filter = shrink_filter
+                viewer_object.filters.shrink_filter = shrink_filter
             else:
-                scene_object.filters.shrink_filter = None
-            self.update_scene_filter(scene_object, pipeline)
-        self.mark_basemaps_dirty(data_ids, scene)
+                viewer_object.filters.shrink_filter = None
+            self.update_viewer_filter(viewer_object, pipeline)
+        self.mark_basemaps_dirty(data_ids, viewer)
 
     def set_explode(
-        self, scene: Scene, data_ids: list[str], explode_factor: float
+        self, viewer: Viewer, data_ids: list[str], explode_factor: float
     ) -> dict[str, list[float]]:
         """Returns the bounds of each exploded data, for the simplified view of the client."""
         exploded_bounds: dict[str, list[float]] = {}
@@ -385,33 +387,35 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             pipeline = self.get_vtk_pipeline(data_id)
             if not isinstance(pipeline.filter.GetOutputDataObject(0), vtkMultiBlockDataSet):
                 continue
-            scene_object = scene_object_of(scene, data_id)
-            scene_object.filters.explode_factor = explode_factor
-            self.update_scene_filter(scene_object, pipeline)
+            viewer_object = viewer_object_of(viewer, data_id)
+            viewer_object.filters.explode_factor = explode_factor
+            self.update_viewer_filter(viewer_object, pipeline)
             bounds = pipeline.exploded_bounds(explode_factor)
             if bounds is not None:
                 exploded_bounds[data_id] = bounds
         # Even back to 0: the flat map was lifted over the exploded blocks
-        self.mark_basemaps_dirty(scene=scene)
+        self.mark_basemaps_dirty(viewer=viewer)
         return exploded_bounds
 
-    def set_slice(self, scene: Scene, data_ids: list[str], slices: list[SliceElement]) -> list[int]:
+    def set_slice(
+        self, viewer: Viewer, data_ids: list[str], slices: list[SliceElement]
+    ) -> list[int]:
         max_indices = [0, 0, 0]
         for data_id in data_ids:
             pipeline = self.get_vtk_pipeline(data_id)
             image = pipeline.reader.GetOutputAsDataSet()
             if not isinstance(image, vtkImageData):
                 continue
-            scene_object = scene_object_of(scene, data_id)
+            viewer_object = viewer_object_of(viewer, data_id)
             extent = image.GetExtent()
             last_indices = [extent[2 * axis + 1] - extent[2 * axis] for axis in range(3)]
             max_indices = [
                 max(current, last) for current, last in zip(max_indices, last_indices, strict=True)
             ]
             if not slices:
-                if scene_object.filters.slice_filter is None:
+                if viewer_object.filters.slice_filter is None:
                     continue
-                scene_object.filters.slice_filter = None
+                viewer_object.filters.slice_filter = None
             else:
                 slice_filter = vtkAppendFilter()
                 for slice_item in slices:
@@ -422,41 +426,41 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                     extract_voi.SetInputConnection(pipeline.reader.GetOutputPort())
                     extract_voi.SetVOI(voi)
                     slice_filter.AddInputConnection(extract_voi.GetOutputPort())
-                scene_object.filters.slice_filter = slice_filter
-            self.update_scene_filter(scene_object, pipeline)
+                viewer_object.filters.slice_filter = slice_filter
+            self.update_viewer_filter(viewer_object, pipeline)
         return max_indices
 
     def swap_pick_mappers(
-        self, scene: Scene, data_ids: list[str], *, use_pick_mapper: bool
+        self, viewer: Viewer, data_ids: list[str], *, use_pick_mapper: bool
     ) -> None:
         # Swap actor mappers between the default and the pick_mapper
         # (where hidden blocks are pruned).
         for data_id in data_ids:
-            scene_object = scene_object_of(scene, data_id)
-            if scene_object.pick_mapper:
-                mapper = scene_object.pick_mapper if use_pick_mapper else scene_object.mapper
-                scene_object.actor.SetMapper(mapper)
+            viewer_object = viewer_object_of(viewer, data_id)
+            if viewer_object.pick_mapper:
+                mapper = viewer_object.pick_mapper if use_pick_mapper else viewer_object.mapper
+                viewer_object.actor.SetMapper(mapper)
 
     def pick_cell_or_point(
         self,
-        scene: Scene,
+        viewer: Viewer,
         data_ids: list[str],
         position: tuple[float, float],
         field_type: str,
         picker: vtkCellPicker,
     ) -> tuple[str | None, int]:
-        self.swap_pick_mappers(scene, data_ids, use_pick_mapper=True)
+        self.swap_pick_mappers(viewer, data_ids, use_pick_mapper=True)
         try:
-            picker.Pick(position[0], position[1], 0, scene.renderer)
+            picker.Pick(position[0], position[1], 0, viewer.renderer)
         finally:
-            self.swap_pick_mappers(scene, data_ids, use_pick_mapper=False)
+            self.swap_pick_mappers(viewer, data_ids, use_pick_mapper=False)
         actor = picker.GetActor()
         # Find which pipeline owns the picked actor
         data_id = next(
             (
                 current_data_id
                 for current_data_id in data_ids
-                if scene_object_of(scene, current_data_id).actor == actor
+                if viewer_object_of(viewer, current_data_id).actor == actor
             ),
             None,
         )
@@ -464,10 +468,10 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         return data_id, id_to_select
 
     def pick_actors_under_coordinate(
-        self, scene: Scene, data_ids: list[str], x: float, y: float, picker: vtkCellPicker
+        self, viewer: Viewer, data_ids: list[str], x: float, y: float, picker: vtkCellPicker
     ) -> tuple[list[vtkActor], int]:
-        renderer = scene.renderer
-        self.swap_pick_mappers(scene, data_ids, use_pick_mapper=True)
+        renderer = viewer.renderer
+        self.swap_pick_mappers(viewer, data_ids, use_pick_mapper=True)
         actors = []
         block_id = -1
         try:
@@ -480,17 +484,17 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         finally:
             for actor in actors:
                 actor.PickableOn()
-            self.swap_pick_mappers(scene, data_ids, use_pick_mapper=False)
+            self.swap_pick_mappers(viewer, data_ids, use_pick_mapper=False)
         return actors, block_id
 
     def get_composite_block_info(
-        self, pipeline: VtkPipeline, scene_object: SceneObject, picker: vtkCellPicker
+        self, pipeline: VtkPipeline, viewer_object: ViewerObject, picker: vtkCellPicker
     ) -> tuple[vtkDataObject | None, str | None]:
         # Extract the specific block dataset and metadata from a picked composite flat index
-        if not isinstance(scene_object.mapper, vtkCompositePolyDataMapper):
+        if not isinstance(viewer_object.mapper, vtkCompositePolyDataMapper):
             return None, None
         flat_index = picker.GetFlatBlockIndex()
-        block_data_sets = scene_object.filters.block_data_sets
+        block_data_sets = viewer_object.filters.block_data_sets
         if not (0 <= flat_index < len(block_data_sets)):
             return None, None
         dataset = block_data_sets[flat_index]
@@ -509,12 +513,12 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
 
     def extract_picked_attributes(
         self,
-        scene_object: SceneObject,
+        viewer_object: ViewerObject,
         id_to_select: int,
         field_type: str,
         dataset: vtkDataObject | None,
     ) -> dict[str, list[float] | float]:
-        data_object = dataset or scene_object.mapper.GetInputDataObject(0, 0)
+        data_object = dataset or viewer_object.mapper.GetInputDataObject(0, 0)
         if not isinstance(data_object, vtkDataSet):
             return {}
         field_data = (
@@ -529,24 +533,24 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             attributes["coordinates"] = list(coords)
         return attributes
 
-    def update_grid_scale_and_clipping_range(self, scene: Scene) -> None:
-        grid_scale = scene.grid_scale
-        renderer = scene.renderer
+    def update_grid_scale_and_clipping_range(self, viewer: Viewer) -> None:
+        grid_scale = viewer.grid_scale
+        renderer = viewer.renderer
         if not grid_scale.GetVisibility():
             self.fit_grid_scale_to_visible_props(
-                grid_scale, renderer, basemap_actors(self.get_data_base(), scene)
+                grid_scale, renderer, basemap_actors(self.get_data_base(), viewer)
             )
         final_bounds = list(grid_scale.GetBounds())
         if final_bounds[0] <= final_bounds[1]:
             for axis in range(3):
                 dist = self._axis_display_length(renderer, final_bounds, axis)
                 self._update_grid_scale_axis_labels(grid_scale, final_bounds, axis, dist)
-        self.reset_camera_clipping_range(scene)
+        self.reset_camera_clipping_range(viewer)
 
     def fit_grid_scale(self) -> None:
-        for scene in self.get_scenes().values():
+        for viewer in self.get_viewers().values():
             self.fit_grid_scale_to_visible_props(
-                scene.grid_scale, scene.renderer, basemap_actors(self.get_data_base(), scene)
+                viewer.grid_scale, viewer.renderer, basemap_actors(self.get_data_base(), viewer)
             )
 
     @staticmethod
@@ -630,46 +634,46 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             grid_scale.SetAxisLabels(axis, None)
 
     def visible_scalar_bars(
-        self, data_id: str, pipeline: VtkPipeline, scene_object: SceneObject
+        self, data_id: str, pipeline: VtkPipeline, viewer_object: ViewerObject
     ) -> list[tuple[vtkScalarBarActor, str, str, VtkPipeline]]:
         visible_bars: list[tuple[vtkScalarBarActor, str, str, VtkPipeline]] = []
-        scalar_bar = scene_object.scalar_bar
+        scalar_bar = viewer_object.scalar_bar
         if scalar_bar.GetVisibility() and scalar_bar.GetLookupTable() is not None:
-            # The mapper of the scene colours by name: the shared data has no active scalars
-            attr_name = scene_object.mapper.GetArrayName() or "Attribute"
+            # The mapper of the viewer colours by name: the shared data has no active scalars
+            attr_name = viewer_object.mapper.GetArrayName() or "Attribute"
             visible_bars.append((scalar_bar, attr_name, data_id, pipeline))
 
-        points_bar = scene_object.points_scalar_bar
+        points_bar = viewer_object.points_scalar_bar
         if (
             points_bar is not None
-            and scene_object.points_mapper is not None
+            and viewer_object.points_mapper is not None
             and points_bar.GetVisibility()
             and points_bar.GetLookupTable() is not None
         ):
-            points_attr_name = scene_object.points_mapper.GetArrayName()
+            points_attr_name = viewer_object.points_mapper.GetArrayName()
             visible_bars.append((points_bar, points_attr_name, data_id, pipeline))
 
-        edges_bar = scene_object.edges_scalar_bar
+        edges_bar = viewer_object.edges_scalar_bar
         if (
             edges_bar is not None
-            and scene_object.edges_mapper is not None
+            and viewer_object.edges_mapper is not None
             and edges_bar.GetVisibility()
             and edges_bar.GetLookupTable() is not None
         ):
-            edges_attr_name = scene_object.edges_mapper.GetArrayName()
+            edges_attr_name = viewer_object.edges_mapper.GetArrayName()
             visible_bars.append((edges_bar, edges_attr_name, data_id, pipeline))
 
-        for attr_name, model_bar in scene_object.scalar_bars.items():
+        for attr_name, model_bar in viewer_object.scalar_bars.items():
             if model_bar.actor.GetVisibility() and model_bar.actor.GetLookupTable() is not None:
                 visible_bars.append((model_bar.actor, attr_name, data_id, pipeline))
         return visible_bars
 
-    def update_scalar_bars_layout(self, scene: Scene) -> None:
+    def update_scalar_bars_layout(self, viewer: Viewer) -> None:
         database = self.get_data_base()
         visible_bars = [
             bar
-            for data_id, scene_object in scene.objects.items()
-            for bar in self.visible_scalar_bars(data_id, database[data_id], scene_object)
+            for data_id, viewer_object in viewer.objects.items()
+            for bar in self.visible_scalar_bars(data_id, database[data_id], viewer_object)
         ]
 
         if not visible_bars:
@@ -683,7 +687,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         cols = 5
         actual_width = 0.10
         row_height = 0.12
-        text_style = scene.text_style
+        text_style = viewer.text_style
 
         for i, (bar, attr_name, data_id, pipeline) in enumerate(visible_bars):
             dataset = pipeline.filter.GetOutputDataObject(0)
@@ -728,13 +732,13 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             bar.SetHeight(bar_height)
 
     def render(self, viewer_id: str) -> None:
-        """Push the image of a scene."""
-        scene = self.get_scene(viewer_id)
-        if scene.basemaps_dirty:
-            scene.basemaps_dirty = False
-            update_basemaps(self.get_data_base(), scene)
-        self.update_grid_scale_and_clipping_range(scene)
-        self.getSharedObject("publisher").imagePush({"view": scene.view_id})
+        """Push the image of a viewer."""
+        viewer = self.get_viewer(viewer_id)
+        if viewer.basemaps_dirty:
+            viewer.basemaps_dirty = False
+            update_basemaps(self.get_data_base(), viewer)
+        self.update_grid_scale_and_clipping_range(viewer)
+        self.getSharedObject("publisher").imagePush({"view": viewer.view_id})
 
     def register_object(self, data_id: str, data: VtkPipeline) -> None:
         self.get_data_base()[data_id] = data

@@ -8,11 +8,11 @@ from vtkmodules.web import protocols as vtk_protocols
 from wslink import schedule_callback  # type: ignore[import-untyped]
 
 
-class SceneImageDelivery(vtk_protocols.vtkWebPublishImageDelivery):
+class ViewerImageDelivery(vtk_protocols.vtkWebPublishImageDelivery):
     """Image publisher tracking the stale state of each view independently.
 
     The base class keeps a single stale timestamp and a single re-push slot for
-    all views: when two scenes render back to back, only the first one gets its
+    all views: when two viewers render back to back, only the first one gets its
     final image.
     """
 

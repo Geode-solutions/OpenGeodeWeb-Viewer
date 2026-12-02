@@ -63,7 +63,7 @@ def test_points_with_point_set(server: ServerMonitor, dataset_factory: Callable[
     mesh_id = "00000000000000000000000044556677"
 
     dataset_factory(data_id=mesh_id, viewable_file="points.vtp", viewer_elements_type="points")
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "points.vtp"}],
@@ -99,12 +99,12 @@ def test_points_with_point_set(server: ServerMonitor, dataset_factory: Callable[
     assert server.compare_image("mesh/points/point_set_visibility.jpeg")
 
 
-def test_points_color_is_per_scene(
+def test_points_color_is_per_viewer(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     mesh_id = "12345678901234567890123456789012"
     test_points_size(server, dataset_factory)
-    server.create_data_scene("viewer_2")
+    server.create_data_viewer("viewer_2")
     server.add_to_viewer(mesh_id, "viewer_2")
     for name, value in (("visibility", True), ("size", 15)):
         server.call(

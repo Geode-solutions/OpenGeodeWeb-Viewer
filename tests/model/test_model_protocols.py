@@ -9,7 +9,7 @@ from opengeodeweb_viewer.rpc.model.blocks.model_blocks_protocols import (
 )
 from opengeodeweb_viewer.rpc.model.model_protocols import VtkModelView
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
-from opengeodeweb_viewer.scene import Scene
+from opengeodeweb_viewer.viewer import Viewer
 from opengeodeweb_viewer.vtk_pipeline import ViewerData, VtkPipeline
 from tests.mesh.test_mesh_protocols import _SharedObjects
 from tests.test_vtk_pipeline import stacked_model
@@ -26,7 +26,7 @@ model_id = "12345678901234567890123456789012"
 def test_register_model(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
 
     dataset_factory(data_id=model_id, viewable_file="CrossSection.vtm")
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
         [{"id": model_id, "name": "cube.vtm"}],
@@ -38,7 +38,7 @@ def test_register_model(server: ServerMonitor, dataset_factory: Callable[..., st
 def test_register_model_cube(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
 
     dataset_factory(data_id=model_id, viewable_file="cube.vtm")
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
         [{"id": model_id, "name": "cube.vtm"}],
@@ -52,7 +52,7 @@ def test_register_model_implicit_attribute(
 ) -> None:
 
     dataset_factory(data_id=model_id, viewable_file="implicit_attribute.vtm")
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
         [{"id": model_id, "name": "implicit_attribute.vtm"}],
@@ -186,7 +186,7 @@ def test_model_explode_blocks_hidden(
     assert server.compare_image("model/explode_blocks_hidden.jpeg")
 
 
-def test_explode_stays_in_its_scene(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_explode_stays_in_its_viewer(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkModelView()
     view.coreServer = _SharedObjects()
     monkeypatch.setattr(
@@ -199,17 +199,17 @@ def test_explode_stays_in_its_scene(monkeypatch: pytest.MonkeyPatch) -> None:
     pipeline = VtkPipeline(source)  # type: ignore[arg-type]
     view.setup_pipeline(pipeline, "stacked")
     view.get_data_base()[model_id] = pipeline
-    scenes = [Scene.create(name, vtkWebApplication().GetObjectIdMap()) for name in ("a", "b")]
-    for scene in scenes:
-        view.get_scenes()[scene.viewer_id] = scene
-        view.add_object(scene, model_id)
+    viewers = [Viewer.create(name, vtkWebApplication().GetObjectIdMap()) for name in ("a", "b")]
+    for viewer in viewers:
+        view.get_viewers()[viewer.viewer_id] = viewer
+        view.add_object(viewer, model_id)
 
-    view.set_explode(scenes[0], [model_id], 1.0)
+    view.set_explode(viewers[0], [model_id], 1.0)
 
-    exploded, unexploded = (scene.objects[model_id] for scene in scenes)
+    exploded, unexploded = (viewer.objects[model_id] for viewer in viewers)
     assert exploded.filters.explode_factor == 1.0
     assert exploded.actor.GetBounds()[5] > 10
     assert unexploded.filters.explode_factor == 0.0
     assert unexploded.actor.GetBounds() == pytest.approx((0, 30, 0, 10, 0, 10))
-    # The blocks of each scene are its own (flat index 2: the first leaf)
+    # The blocks of each viewer are its own (flat index 2: the first leaf)
     assert exploded.filters.block_data_sets[2] is not unexploded.filters.block_data_sets[2]

@@ -122,8 +122,8 @@ class ServerMonitor:
         self._drain_initial_messages(view_id)
         return view_id
 
-    def create_data_scene(self, viewer_id: str = "viewer_1") -> str:
-        """A scene drawn like the data references: black background, no orientation widget.
+    def create_data_viewer(self, viewer_id: str = "viewer_1") -> str:
+        """A viewer drawn like the data references: black background, no orientation widget.
         Kept as it is when the test already created it."""
         if viewer_id in self.view_ids:
             return self.view_ids[viewer_id]

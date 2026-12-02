@@ -27,7 +27,7 @@ def test_register_mesh(server: ServerMonitor, dataset_factory: Callable[..., str
         viewer_elements_type="polyhedra",
     )
 
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "polyhedron_attribute.vtu"}],

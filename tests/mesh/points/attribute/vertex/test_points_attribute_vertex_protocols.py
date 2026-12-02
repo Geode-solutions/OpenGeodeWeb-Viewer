@@ -35,7 +35,7 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
         viewer_elements_type="points",
     )
 
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "hat.vtp"}],
@@ -373,7 +373,7 @@ def display_points_attribute(
         viewable_file=viewable_file,
         viewer_elements_type=viewer_elements_type,
     )
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": viewable_file}],

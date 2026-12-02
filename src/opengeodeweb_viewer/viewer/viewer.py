@@ -21,14 +21,14 @@ from opengeodeweb_viewer.vtk_pipeline import ClippingPlanePreview, RulerPipeline
 if TYPE_CHECKING:
     from vtkmodules.vtkWebCore import vtkObjectIdMap
 
-    from opengeodeweb_viewer.scene.scene_object import SceneObject
+    from opengeodeweb_viewer.viewer.viewer_object import ViewerObject
 
 DEFAULT_BACKGROUND = (180 / 255, 180 / 255, 180 / 255)
 
 
 @dataclass
-class Scene:
-    """Everything one view shows: its own render window, scene widgets and data render side."""
+class Viewer:
+    """Everything one view shows: its own render window, viewer widgets and data render side."""
 
     viewer_id: str
     view_id: str
@@ -44,13 +44,13 @@ class Scene:
     basemaps_dirty: bool = False
     preview_actor: vtkActor | None = None
     clipping_plane_previews: list[ClippingPlanePreview] = field(default_factory=list)
-    objects: dict[str, SceneObject] = field(default_factory=dict)
+    objects: dict[str, ViewerObject] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.reset()
 
     @classmethod
-    def create(cls, viewer_id: str, object_id_map: vtkObjectIdMap) -> Scene:
+    def create(cls, viewer_id: str, object_id_map: vtkObjectIdMap) -> Viewer:
         renderer = vtkRenderer()
         render_window = vtkRenderWindow()
         render_window.AddRenderer(renderer)
@@ -115,7 +115,7 @@ class Scene:
         renderer.ResetCamera()
 
     def apply_text_style(self) -> None:
-        """Style the scene widgets: the scalar bars layout is the caller's, it needs the data."""
+        """Style the viewer widgets: the scalar bars layout is the caller's, it needs the data."""
         style = self.text_style
         style_grid_scale(self.grid_scale, style)
         style_marker(self.widget.GetOrientationMarker(), style)

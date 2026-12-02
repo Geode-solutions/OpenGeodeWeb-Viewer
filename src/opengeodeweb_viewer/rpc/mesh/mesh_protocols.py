@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
 
     from opengeodeweb_viewer.basemap_compose import LayerState
-    from opengeodeweb_viewer.scene import Scene, SceneObject
+    from opengeodeweb_viewer.viewer import Viewer, ViewerObject
 
 logger = logging.getLogger(__name__)
 
@@ -87,7 +87,7 @@ class VtkMeshView(VtkObjectView):
     @typed_rpc(mesh_prefix, schemas.apply_textures_route)
     def mesh_apply_textures(self, params: schemas.ApplyTextures) -> schemas.ApplyTexturesResponse:
         mesh_id = params.id
-        scene_object = self.get_scene_object(params.viewer_id, mesh_id)
+        viewer_object = self.get_viewer_object(params.viewer_id, mesh_id)
         for tex_info in params.textures:
             texture_id = tex_info.id
             texture_data = Data.get(texture_id)
@@ -109,7 +109,7 @@ class VtkMeshView(VtkObjectView):
             if array:
                 output.GetPointData().SetTCoords(array)
             self.refresh_filters(pipeline)
-            scene_object.actor.SetTexture(texture)
+            viewer_object.actor.SetTexture(texture)
         return schemas.ApplyTexturesResponse()
 
     @typed_rpc(mesh_prefix, schemas.apply_basemap_route)
@@ -143,9 +143,9 @@ class VtkMeshView(VtkObjectView):
         output = pipeline.reader.GetOutputAsDataSet()
         output.GetPointData().SetTCoords(output.GetPointData().GetArray("basemap_uv"))
         self.refresh_filters(pipeline)
-        # A basemap is a global setting: every scene showing the data draws it
-        for scene_object in self.scene_objects_of(pipeline):
-            style_basemap_object(basemap, scene_object)
+        # A basemap is a global setting: every viewer showing the data draws it
+        for viewer_object in self.viewer_objects_of(pipeline):
+            style_basemap_object(basemap, viewer_object)
         if pipeline.basemap is not None:
             basemap.drape_ids = pipeline.basemap.drape_ids
         pipeline.basemap = basemap
@@ -168,10 +168,10 @@ class VtkMeshView(VtkObjectView):
         basemap.layers = layers
         if basemap.images:
             compose(basemap, next(iter(basemap.images.values())).shape[:2])
-            # Same geometry: the existing actors of every scene only get the new textures
-            for scene in self.get_scenes().values():
-                if (scene_object := scene.objects.get(params.id)) is not None:
-                    retexture(pipeline, scene_object, scene)
+            # Same geometry: the existing actors of every viewer only get the new textures
+            for viewer in self.get_viewers().values():
+                if (viewer_object := viewer.objects.get(params.id)) is not None:
+                    retexture(pipeline, viewer_object, viewer)
         return schemas.BasemapLayersResponse()
 
     @typed_rpc(mesh_prefix, schemas.basemap_drape_route)
@@ -189,35 +189,35 @@ class VtkMeshView(VtkObjectView):
     def display_attribute_on_vertices(
         self, viewer_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
-        scene, scene_object = self.scene_and_object(viewer_id, data_id)
-        scene_object.color_by_array(attribute.name, attribute.item, is_point=True)
-        self.setup_color_map(scene, scene_object, attribute)
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        viewer_object.color_by_array(attribute.name, attribute.item, is_point=True)
+        self.setup_color_map(viewer, viewer_object, attribute)
 
     def display_attribute_on_points(
         self, viewer_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
-        scene, scene_object = self.scene_and_object(viewer_id, data_id)
-        self.ensure_points_actor(scene, scene_object)
-        if scene_object.points_mapper is None:
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        self.ensure_points_actor(viewer, viewer_object)
+        if viewer_object.points_mapper is None:
             return
-        scene_object.points_color_map_key = self.display_attribute_on_style_mapper(
-            scene_object.points_mapper, scene_object.points_scalar_bar, attribute
+        viewer_object.points_color_map_key = self.display_attribute_on_style_mapper(
+            viewer_object.points_mapper, viewer_object.points_scalar_bar, attribute
         )
-        self.update_style_scalar_bars_visibility(scene_object)
-        self.update_scalar_bars_layout(scene)
+        self.update_style_scalar_bars_visibility(viewer_object)
+        self.update_scalar_bars_layout(viewer)
 
     def display_attribute_on_edges(
         self, viewer_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
-        scene, scene_object = self.scene_and_object(viewer_id, data_id)
-        self.ensure_edges_actor(scene, scene_object)
-        if scene_object.edges_mapper is None:
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        self.ensure_edges_actor(viewer, viewer_object)
+        if viewer_object.edges_mapper is None:
             return
-        scene_object.edges_color_map_key = self.display_attribute_on_style_mapper(
-            scene_object.edges_mapper, scene_object.edges_scalar_bar, attribute
+        viewer_object.edges_color_map_key = self.display_attribute_on_style_mapper(
+            viewer_object.edges_mapper, viewer_object.edges_scalar_bar, attribute
         )
-        self.update_style_scalar_bars_visibility(scene_object)
-        self.update_scalar_bars_layout(scene)
+        self.update_style_scalar_bars_visibility(viewer_object)
+        self.update_scalar_bars_layout(viewer)
 
     def display_attribute_on_style_mapper(
         self,
@@ -255,36 +255,36 @@ class VtkMeshView(VtkObjectView):
     def display_attribute_on_cells(
         self, viewer_id: str, data_id: str, attribute: AttributeProtocol
     ) -> None:
-        scene, scene_object = self.scene_and_object(viewer_id, data_id)
-        scene_object.color_by_array(attribute.name, attribute.item, is_point=False)
-        self.setup_color_map(scene, scene_object, attribute)
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        viewer_object.color_by_array(attribute.name, attribute.item, is_point=False)
+        self.setup_color_map(viewer, viewer_object, attribute)
 
     def setup_color_map(
-        self, scene: Scene, scene_object: SceneObject, attribute: AttributeProtocol
+        self, viewer: Viewer, viewer_object: ViewerObject, attribute: AttributeProtocol
     ) -> None:
-        mapper = scene_object.mapper
+        mapper = viewer_object.mapper
         minimum = attribute.minimum
         maximum = attribute.maximum
         lut = create_color_transfer_function(
             attribute.points, minimum, maximum, attribute.item, attribute.no_data_color
         )
         mapper.SetLookupTable(lut)
-        scene_object.color_map_points = list(attribute.points)
+        viewer_object.color_map_points = list(attribute.points)
 
         mapper.SetScalarRange(minimum, maximum)
         lut.SetRange(minimum, maximum)
         mapper.UseLookupTableScalarRangeOff()
         mapper.InterpolateScalarsBeforeMappingOn()
 
-        scene_object.scalar_bar.SetLookupTable(lut)
-        scene_object.scalar_bar.VisibilityOn()
-        self.update_style_scalar_bars_visibility(scene_object)
-        self.update_scalar_bars_layout(scene)
+        viewer_object.scalar_bar.SetLookupTable(lut)
+        viewer_object.scalar_bar.VisibilityOn()
+        self.update_style_scalar_bars_visibility(viewer_object)
+        self.update_scalar_bars_layout(viewer)
 
     @typed_rpc(mesh_prefix, schemas.highlight_route)
     def set_mesh_highlight(self, params: schemas.Highlight) -> schemas.HighlightResponse:
         pipeline = self.get_vtk_pipeline(params.id)
-        highlight = self.get_scene_object(params.viewer_id, params.id).highlight
+        highlight = self.get_viewer_object(params.viewer_id, params.id).highlight
         if params.visibility:
             dataset = pipeline.reader.GetOutputDataObject(0)
             highlight.mapper.SetInputDataObject(dataset)

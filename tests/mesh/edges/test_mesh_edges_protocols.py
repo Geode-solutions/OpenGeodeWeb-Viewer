@@ -51,7 +51,7 @@ def test_edges_color(server: ServerMonitor, dataset_factory: Callable[..., str])
 def test_edges_with_edged_curve(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     dataset_factory(data_id=mesh_id, viewable_file="edged_curve.vtp", viewer_elements_type="edges")
 
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "edged_curve.vtp"}],

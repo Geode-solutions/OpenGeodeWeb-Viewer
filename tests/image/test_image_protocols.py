@@ -12,7 +12,7 @@ from vtkmodules.vtkWebCore import vtkWebApplication
 from opengeodeweb_viewer.rpc.image.image_protocols import VtkImageView
 from opengeodeweb_viewer.rpc.mesh.mesh_protocols import VtkMeshView
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
-from opengeodeweb_viewer.scene import Scene
+from opengeodeweb_viewer.viewer import Viewer
 from opengeodeweb_viewer.vtk_pipeline import ViewerData, VtkPipeline
 from tests.mesh.test_mesh_protocols import _SharedObjects
 
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
     from vtkmodules.vtkCommonDataModel import vtkImageData
 
-    from opengeodeweb_viewer.scene import SceneObject
+    from opengeodeweb_viewer.viewer import ViewerObject
     from tests.conftest import ServerMonitor
 
 image_id = "123456789012345678901234567image"
@@ -50,7 +50,7 @@ def _register_image(
         geode_object_type=geode_object_type,
         viewer_elements_type="polygons" if geode_object_type == "RasterImage2D" else "polyhedra",
     )
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(_image_rpc("register"), [{"id": image_id, "name": viewable_file}])
     server.add_to_viewer(image_id)
 
@@ -197,12 +197,12 @@ def test_image_is_not_pickable(server: ServerMonitor, dataset_factory: Callable[
     assert server.get_result(rpc)["array_ids"] == []
 
 
-def _image_scene(
+def _image_viewer(
     view: VtkImageView | VtkMeshView,
     monkeypatch: pytest.MonkeyPatch,
     viewer_object_type: str,
-) -> SceneObject:
-    """The image, read as a data of viewer_object_type, shown in a scene of the view."""
+) -> ViewerObject:
+    """The image, read as a data of viewer_object_type, shown in a viewer of the view."""
     view.coreServer = _SharedObjects()
     monkeypatch.setattr(
         view,
@@ -215,35 +215,35 @@ def _image_scene(
     pipeline = VtkPipeline(reader)
     view.setup_pipeline(pipeline, image_id)
     view.get_data_base()[image_id] = pipeline
-    scene = Scene.create("viewer_1", vtkWebApplication().GetObjectIdMap())
-    view.get_scenes()["viewer_1"] = scene
-    view.add_object(scene, image_id)
-    return scene.objects[image_id]
+    viewer = Viewer.create("viewer_1", vtkWebApplication().GetObjectIdMap())
+    view.get_viewers()["viewer_1"] = viewer
+    view.add_object(viewer, image_id)
+    return viewer.objects[image_id]
 
 
 def test_image_visibility_keeps_scalar_bar_hidden(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkImageView()
-    scene_object = _image_scene(view, monkeypatch, "image")
+    viewer_object = _image_viewer(view, monkeypatch, "image")
     view.set_visibility("viewer_1", image_id, visibility=False)
     view.set_visibility("viewer_1", image_id, visibility=True)
-    assert not scene_object.scalar_bar.GetVisibility()
+    assert not viewer_object.scalar_bar.GetVisibility()
 
 
 def test_mesh_visibility_shows_its_scalar_bar(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkMeshView()
-    scene_object = _image_scene(view, monkeypatch, "mesh")
+    viewer_object = _image_viewer(view, monkeypatch, "mesh")
     view.set_visibility("viewer_1", image_id, visibility=False)
     view.set_visibility("viewer_1", image_id, visibility=True)
-    assert scene_object.scalar_bar.GetVisibility()
+    assert viewer_object.scalar_bar.GetVisibility()
 
 
 def test_image_actor_shows_unlit_unpickable_colors(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkImageView()
-    scene_object = _image_scene(view, monkeypatch, "image")
-    assert scene_object.mapper.GetScalarVisibility()
-    assert scene_object.mapper.GetColorMode() == VTK_COLOR_MODE_DIRECT_SCALARS
-    assert not scene_object.actor.GetProperty().GetLighting()
-    assert not scene_object.actor.GetPickable()
+    viewer_object = _image_viewer(view, monkeypatch, "image")
+    assert viewer_object.mapper.GetScalarVisibility()
+    assert viewer_object.mapper.GetColorMode() == VTK_COLOR_MODE_DIRECT_SCALARS
+    assert not viewer_object.actor.GetProperty().GetLighting()
+    assert not viewer_object.actor.GetPickable()
 
 
 @pytest.mark.parametrize("view_class", [VtkImageView, VtkMeshView])

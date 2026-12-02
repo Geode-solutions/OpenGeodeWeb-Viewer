@@ -330,7 +330,7 @@ class BasemapState:
     layers: Mapping[str, LayerState]
     # Detail only: the base basemap it lies on
     detail_of: str | None = None
-    # The georeferenced data it drapes, its drape actor is per scene
+    # The georeferenced data it drapes, its drape actor is per viewer
     drape_ids: list[str] = field(default_factory=list)
     # Every visible map (drape), and the visible maps not cropped (flat map around)
     full_texture: vtkTexture | None = None
@@ -339,7 +339,7 @@ class BasemapState:
 
 @dataclass
 class VtkPipeline:
-    """The data side of a data, shared by every scene showing it."""
+    """The data side of a data, shared by every viewer showing it."""
 
     reader: vtkXMLReader
     filter: vtkGeometryFilter = field(default_factory=vtkGeometryFilter)

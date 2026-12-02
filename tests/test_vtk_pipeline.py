@@ -18,14 +18,14 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
-from opengeodeweb_viewer.scene import SceneObject
+from opengeodeweb_viewer.viewer import ViewerObject
 from opengeodeweb_viewer.vtk_pipeline import STACKING_GAP_RATIO, VtkPipeline
 
 
 def test_sync_block_display_attributes_drops_replaced_blocks() -> None:
     mapper = vtkCompositePolyDataMapper()
     mapper.SetCompositeDataDisplayAttributes(vtkCompositeDataDisplayAttributes())
-    scene_object = SceneObject(mapper)
+    viewer_object = ViewerObject(mapper)
     source_block = vtkPolyData()
     destination_block = vtkPolyData()
     attributes = mapper.GetCompositeDataDisplayAttributes()
@@ -33,7 +33,7 @@ def test_sync_block_display_attributes_drops_replaced_blocks() -> None:
     attributes.SetBlockOpacity(source_block, 0.5)
     attributes.SetBlockColor(source_block, [1.0, 0.0, 0.0])
 
-    scene_object.sync_block_display_attributes([source_block], [destination_block])
+    viewer_object.sync_block_display_attributes([source_block], [destination_block])
 
     attributes = mapper.GetCompositeDataDisplayAttributes()
     assert not attributes.GetBlockVisibility(destination_block)

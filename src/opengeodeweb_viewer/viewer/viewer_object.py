@@ -23,9 +23,10 @@ from vtkmodules.vtkRenderingCore import (
     vtkMapper,
 )
 
-# Local application imports
-from opengeodeweb_viewer.scene.scene_filters import SceneFilters
 from opengeodeweb_viewer.utils_functions import create_color_transfer_function
+
+# Local application imports
+from opengeodeweb_viewer.viewer.viewer_filters import ViewerFilters
 from opengeodeweb_viewer.vtk_pipeline import (
     BlockStyle,
     ColorMapKey,
@@ -44,15 +45,15 @@ if TYPE_CHECKING:
 
 
 @dataclass
-class SceneObject:
-    """The render side of a data in one scene: its data side is the shared VtkPipeline."""
+class ViewerObject:
+    """The render side of a data in one viewer: its data side is the shared VtkPipeline."""
 
     mapper: vtkMapper
     actor: vtkActor = field(default_factory=vtkActor)
     # Set by set_visibility: the basemap actors also hide on their own, without forgetting it
     visibility: bool = True
-    # The filters of the data in this scene only: the shared data is never filtered
-    filters: SceneFilters = field(default_factory=SceneFilters)
+    # The filters of the data in this viewer only: the shared data is never filtered
+    filters: ViewerFilters = field(default_factory=ViewerFilters)
     highlight: HighlightPipeline = field(default_factory=HighlightPipeline)
     scalar_bar: vtkScalarBarActor = field(default_factory=vtkScalarBarActor)
     scalar_bars: dict[str, ModelScalarBar] = field(default_factory=dict)
@@ -81,7 +82,7 @@ class SceneObject:
     edges_block_styles: dict[int, ModelEdgesStyle] = field(default_factory=dict)
     # Set by apply_basemap on a basemap: its drape over the georeferenced data
     drape_actor: vtkActor | None = None
-    # Base only: the top surfaces it drapes in this scene, for its detail
+    # Base only: the top surfaces it drapes in this viewer, for its detail
     draped_surfaces: list[vtkPolyData] = field(default_factory=list)
 
     def connect_mappers(self) -> None:
@@ -310,11 +311,11 @@ class SceneObject:
 
 
 def sync_composite_pipeline(
-    pipeline: VtkPipeline, scene_object: SceneObject, dataset: vtkDataObject
+    pipeline: VtkPipeline, viewer_object: ViewerObject, dataset: vtkDataObject
 ) -> None:
-    """Swap the blocks of the data in a scene, keeping the block styles of this scene."""
+    """Swap the blocks of the data in a viewer, keeping the block styles of this viewer."""
     new_blocks = pipeline.extract_blocks(dataset)
-    scene_object.sync_block_display_attributes(scene_object.filters.block_data_sets, new_blocks)
-    scene_object.filters.block_data_sets = new_blocks
-    scene_object.update_block_actors()
-    scene_object.set_composite_input(pipeline, dataset)
+    viewer_object.sync_block_display_attributes(viewer_object.filters.block_data_sets, new_blocks)
+    viewer_object.filters.block_data_sets = new_blocks
+    viewer_object.update_block_actors()
+    viewer_object.set_composite_input(pipeline, dataset)

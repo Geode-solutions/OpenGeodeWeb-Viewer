@@ -19,7 +19,7 @@ def test_reset_project_after_import(
     # Mock
     pre_id = "00000000000000000000000123456789"
     dataset_factory(data_id=pre_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": pre_id, "name": "hat.vtp"}],
@@ -42,7 +42,7 @@ def test_reset_project_after_import(
         VtkUtilsView.utils_prefix + VtkUtilsView.utils_schemas_dict["import_project"]["rpc"]
     )
 
-    # The import disposed of the scenes: the client creates them again
+    # The import disposed of the viewers: the client creates them again
     server.create_viewer()
     assert server.compare_image("viewer/reset_visualization.jpeg") is True
 

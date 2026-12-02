@@ -60,7 +60,7 @@ def register_model_cube_with_polygon_attribute(
 ) -> None:
     dataset_factory(data_id=model_id, viewable_file="cube.vtm")
     add_polygon_attribute_to_cube(model_id)
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
         [{"id": model_id, "name": "cube.vtm"}],

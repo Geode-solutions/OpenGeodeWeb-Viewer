@@ -27,7 +27,7 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
         viewer_elements_type="cells",
     )
 
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "regular_grid_2d.vti"}],
@@ -128,7 +128,7 @@ def register_grid_3d(server: ServerMonitor, dataset_factory: Callable[..., str])
         viewable_file="regular_grid_3d.vti",
         viewer_elements_type="cells",
     )
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": grid_3d_id, "name": "regular_grid_3d.vti"}],
@@ -199,7 +199,7 @@ def test_slice_on_non_grid_removed(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     dataset_factory(data_id=other_mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": other_mesh_id, "name": "hat.vtp"}],
@@ -216,7 +216,7 @@ def test_slice_on_non_grid_ignored(
 ) -> None:
     register_grid_3d(server, dataset_factory)
     dataset_factory(data_id=other_mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
-    server.create_data_scene()
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": other_mesh_id, "name": "hat.vtp"}],
