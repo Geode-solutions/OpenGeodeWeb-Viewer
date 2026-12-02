@@ -826,9 +826,7 @@ def test_remove_from_viewer_unknown_data_is_not_found(server: ServerMonitor) -> 
         "remove_from_viewer",
         {"viewer_id": "viewer_1", "id": "00000000000000000000000123456789"},
     )
-    assert "Data 00000000000000000000000123456789 is not in viewer_1" in str(
-        response["error"]
-    )
+    assert "Data 00000000000000000000000123456789 is not in viewer_1" in str(response["error"])
 
 
 def test_render_unknown_viewer_is_not_found(server: ServerMonitor) -> None:
