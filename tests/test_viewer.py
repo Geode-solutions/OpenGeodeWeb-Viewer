@@ -1,4 +1,6 @@
 # Standard library imports
+from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 # Third party imports
 from vtkmodules.vtkCommonCore import vtkFloatArray
@@ -14,7 +16,11 @@ from vtkmodules.vtkWebCore import vtkWebApplication
 
 # Local application imports
 from opengeodeweb_viewer.viewer import Viewer, ViewerObject
+from opengeodeweb_viewer.viewer import viewer as viewer_module
 from opengeodeweb_viewer.vtk_pipeline import BlockStyle
+
+if TYPE_CHECKING:
+    import pytest
 
 
 def test_viewers_have_distinct_render_windows() -> None:
@@ -26,6 +32,20 @@ def test_viewers_have_distinct_render_windows() -> None:
     assert a.renderer.GetActiveCamera() is not b.renderer.GetActiveCamera()
     a.dispose()
     b.dispose()
+
+
+def test_a_new_viewer_does_not_probe_the_render_window_backend_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    first = Viewer.create("viewer_1", object_id_map)
+    # On Windows, the probe of the GPU window resets the OpenGL functions the viewers already use
+    probe = Mock(side_effect=AssertionError("the render window backend is probed again"))
+    monkeypatch.setattr(viewer_module, "vtkRenderWindow", probe)
+    second = Viewer.create("viewer_2", object_id_map)
+    assert type(second.render_window) is type(first.render_window)
+    first.dispose()
+    second.dispose()
 
 
 def test_dispose_removes_props() -> None:
