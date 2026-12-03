@@ -25,20 +25,18 @@ if TYPE_CHECKING:
 
 DEFAULT_BACKGROUND = (180 / 255, 180 / 255, 180 / 255)
 
-# The render window class picked for the first viewer, by vtkRenderWindow's backend detection
+# The render window class picked by vtkRenderWindow's backend detection
 _render_window_class: list[type[vtkRenderWindow]] = []
 
 
-def _new_render_window() -> vtkRenderWindow:
-    """Only the first window detects the backend: on Windows, the detection tries a GPU window,
-    which resets the OpenGL functions the windows already created use, before it falls back on
-    OSMesa. The next windows are created from the same class, without detecting it again.
+def detect_render_window_class() -> type[vtkRenderWindow]:
+    """The backend is detected once: on Windows, the detection tries a GPU window, which resets
+    the OpenGL functions the windows already created use, before it falls back on OSMesa. It
+    takes seconds there, so the server detects it as it starts, not within a request.
     """
-    if _render_window_class:
-        return _render_window_class[0]()
-    render_window = vtkRenderWindow()
-    _render_window_class.append(type(render_window))
-    return render_window
+    if not _render_window_class:
+        _render_window_class.append(type(vtkRenderWindow()))
+    return _render_window_class[0]
 
 
 @dataclass
@@ -67,7 +65,7 @@ class Viewer:
     @classmethod
     def create(cls, viewer_id: str, object_id_map: vtkObjectIdMap) -> Viewer:
         renderer = vtkRenderer()
-        render_window = _new_render_window()
+        render_window = detect_render_window_class()()
         render_window.AddRenderer(renderer)
         render_window.SetOffScreenRendering(True)  # noqa: FBT003 VTK API
         view_id = str(object_id_map.GetGlobalId(render_window))

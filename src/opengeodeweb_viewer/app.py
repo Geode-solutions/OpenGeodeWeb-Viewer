@@ -25,6 +25,7 @@ from opengeodeweb_viewer.rpc.model.model_protocols import VtkModelView
 from opengeodeweb_viewer.rpc.protocols import MESH_PROTOCOLS, MODEL_PROTOCOLS
 from opengeodeweb_viewer.rpc.utils_protocols import VtkUtilsView
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
+from opengeodeweb_viewer.viewer import detect_render_window_class
 from opengeodeweb_viewer.vtk_protocol import VtkTypingMixin, VtkView
 
 # =============================================================================
@@ -96,6 +97,8 @@ class _Server(VtkTypingMixin, ServerProtocol):
         vtk_std_err_out = vtkOutputWindow()
         vtk_std_err_out.SetInstance(err_out)
 
+        # The first viewer is created within a request, which the detection would delay
+        detect_render_window_class()
         self.setSharedObject("viewers", {})
 
 
