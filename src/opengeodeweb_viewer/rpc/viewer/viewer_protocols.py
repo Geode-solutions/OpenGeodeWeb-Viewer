@@ -36,6 +36,13 @@ from vtkmodules.vtkRenderingCore import (
 )
 from vtkmodules.vtkRenderingUI import vtkGenericRenderWindowInteractor
 
+from opengeodeweb_viewer.object.object_methods import (
+    HighlightColors,
+    apply_highlight_colors,
+    reset_highlight_colors,
+    set_highlight_colors,
+    vtk_rgb,
+)
 from opengeodeweb_viewer.orientation_marker import NO_MARKER, build_marker, style_marker
 from opengeodeweb_viewer.rpc.viewer import schemas
 from opengeodeweb_viewer.rpc.viewer.schemas.explode import ExplodedBound
@@ -67,6 +74,8 @@ class VtkViewerView(VtkView):
         renderer = render_window.GetRenderers().GetFirstRenderer()
         renderer.RemoveAllViewProps()
         self._clipping_plane_previews = []
+        # A reset viewer draws its own highlight colors, until the app sets its own again
+        reset_highlight_colors()
 
         grid_scale = vtkCubeAxesActor()
         grid_scale.SetCamera(renderer.GetActiveCamera())
@@ -121,6 +130,25 @@ class VtkViewerView(VtkView):
 
         renderer.SetBackground([color.red / 255, color.green / 255, color.blue / 255])
         return schemas.SetBackgroundColorResponse()
+
+    @typed_rpc(viewer_prefix, schemas.set_highlight_colors_route)
+    def update_highlight_colors(
+        self, params: schemas.SetHighlightColors
+    ) -> schemas.SetHighlightColorsResponse:
+        set_highlight_colors(
+            HighlightColors(
+                color=vtk_rgb(params.color),
+                outline_color=vtk_rgb(params.outline_color),
+                surfaces_color=vtk_rgb(params.surfaces_color),
+                lines_color=vtk_rgb(params.lines_color),
+                corners_color=vtk_rgb(params.corners_color),
+            )
+        )
+        # Highlights of the data already loaded take the new colors too
+        for pipeline in self.get_data_base().values():
+            apply_highlight_colors(pipeline.highlight.actor)
+        self.render(-1)
+        return schemas.SetHighlightColorsResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_text_style_route)
     def update_text_style(self, params: schemas.SetTextStyle) -> schemas.SetTextStyleResponse:

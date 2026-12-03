@@ -5487,6 +5487,162 @@
           "additionalProperties": false
         }
       },
+      "set_highlight_colors": {
+        "$id": "opengeodeweb_viewer.viewer.set_highlight_colors",
+        "rpc": "set_highlight_colors",
+        "type": "object",
+        "properties": {
+          "color": {
+            "title": "ColorRGB",
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "green": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "blue": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            },
+            "required": [
+              "red",
+              "green",
+              "blue"
+            ],
+            "additionalProperties": false
+          },
+          "outline_color": {
+            "title": "ColorRGB",
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "green": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "blue": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            },
+            "required": [
+              "red",
+              "green",
+              "blue"
+            ],
+            "additionalProperties": false
+          },
+          "surfaces_color": {
+            "title": "ColorRGB",
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "green": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "blue": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            },
+            "required": [
+              "red",
+              "green",
+              "blue"
+            ],
+            "additionalProperties": false
+          },
+          "lines_color": {
+            "title": "ColorRGB",
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "green": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "blue": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            },
+            "required": [
+              "red",
+              "green",
+              "blue"
+            ],
+            "additionalProperties": false
+          },
+          "corners_color": {
+            "title": "ColorRGB",
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "green": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "blue": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            },
+            "required": [
+              "red",
+              "green",
+              "blue"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "color",
+          "outline_color",
+          "surfaces_color",
+          "lines_color",
+          "corners_color"
+        ],
+        "additionalProperties": false,
+        "response": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
       "set_background_color": {
         "$id": "opengeodeweb_viewer.viewer.set_background_color",
         "rpc": "set_background_color",

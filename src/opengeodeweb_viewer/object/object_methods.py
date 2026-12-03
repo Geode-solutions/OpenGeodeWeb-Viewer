@@ -1,4 +1,5 @@
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -30,6 +31,7 @@ if TYPE_CHECKING:
 
     from vtkmodules.vtkIOXML import vtkXMLReader
 
+    from opengeodeweb_viewer.schema_types import ColorRGB
     from opengeodeweb_viewer.utils_functions import ColorClassProtocol
     from opengeodeweb_viewer.vtk_pipeline import ColorMapKey
 
@@ -39,21 +41,72 @@ logger = logging.getLogger(__name__)
 EDGES_DEPTH_FACTOR_SHARE = 0.2
 
 
-# Geode Solutions brand Orange (#F48830): the accent color of the app's Import button
-HIGHLIGHT_COLOR = (244 / 255, 136 / 255, 48 / 255)
-# Brand Auburn (#47250A), the dark orange of the brand palette, for the highlight outline
-HIGHLIGHT_EDGE_COLOR = (71 / 255, 37 / 255, 10 / 255)
-# Brand Anthracite (#1E1E1E)
-HIGHLIGHT_LINE_COLOR = (30 / 255, 30 / 255, 30 / 255)
-# A whole model highlights each component type in its own color: surfaces in Orange, lines in
-# Anthracite, corners in Auburn. Blocks take the surfaces color.
-WHOLE_MODEL_HIGHLIGHT_COLORS = {
-    "surfaces": HIGHLIGHT_COLOR,
-    "lines": HIGHLIGHT_LINE_COLOR,
-    "corners": HIGHLIGHT_EDGE_COLOR,
-}
-HIGHLIGHT_COLOR_ARRAY = "highlight_color"
 RGB_MAX = 255
+
+Rgb = tuple[float, float, float]
+
+
+@dataclass
+class HighlightColors:
+    """The highlight colors of a session, VTK RGB (0-1)."""
+
+    # Some components, a picked cell or point
+    color: Rgb
+    # The outline of a picked cell
+    outline_color: Rgb
+    # A whole model highlighted shows each component type in its own color; blocks take surfaces'
+    surfaces_color: Rgb
+    lines_color: Rgb
+    corners_color: Rgb
+
+
+def vtk_rgb(color: ColorRGB) -> Rgb:
+    return (color.red / RGB_MAX, color.green / RGB_MAX, color.blue / RGB_MAX)
+
+
+_TEAL = (60 / RGB_MAX, 153 / RGB_MAX, 131 / RGB_MAX)
+_DARK_TEAL = (31 / RGB_MAX, 89 / RGB_MAX, 77 / RGB_MAX)
+# Without colors set by the app, the viewer stays brand-neutral
+DEFAULT_HIGHLIGHT_COLORS = HighlightColors(
+    color=_TEAL,
+    outline_color=_DARK_TEAL,
+    surfaces_color=_TEAL,
+    lines_color=_DARK_TEAL,
+    corners_color=_DARK_TEAL,
+)
+
+
+class _SessionHighlight:
+    """The highlight colors set by the app for this viewer, else the defaults."""
+
+    colors = DEFAULT_HIGHLIGHT_COLORS
+
+
+def set_highlight_colors(colors: HighlightColors) -> None:
+    _SessionHighlight.colors = colors
+
+
+def reset_highlight_colors() -> None:
+    _SessionHighlight.colors = DEFAULT_HIGHLIGHT_COLORS
+
+
+def apply_highlight_colors(actor: vtkActor) -> None:
+    """Give actor the session highlight colors."""
+    prop = actor.GetProperty()
+    prop.SetColor(*_SessionHighlight.colors.color)
+    prop.SetEdgeColor(*_SessionHighlight.colors.outline_color)
+
+
+def _component_type_color(component_type: str) -> Rgb:
+    colors = _SessionHighlight.colors
+    return {
+        "surfaces": colors.surfaces_color,
+        "lines": colors.lines_color,
+        "corners": colors.corners_color,
+    }.get(component_type, colors.surfaces_color)
+
+
+HIGHLIGHT_COLOR_ARRAY = "highlight_color"
 
 
 def apply_highlight_style(actor: vtkActor, mapper: vtkDataSetMapper) -> None:
@@ -61,13 +114,12 @@ def apply_highlight_style(actor: vtkActor, mapper: vtkDataSetMapper) -> None:
     mapper.SetResolveCoincidentTopologyToPolygonOffset()
     mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(-2, -2)
     prop = actor.GetProperty()
-    prop.SetColor(*HIGHLIGHT_COLOR)
     prop.SetLineWidth(4)
     prop.SetPointSize(15)
     prop.RenderPointsAsSpheresOn()
     prop.LightingOff()
     prop.EdgeVisibilityOn()
-    prop.SetEdgeColor(*HIGHLIGHT_EDGE_COLOR)
+    apply_highlight_colors(actor)
     actor.SetMapper(mapper)
     actor.VisibilityOff()
     actor.UseBoundsOff()
@@ -114,8 +166,7 @@ def highlight_whole_model(
     """Show every component of a model, each in the color of its component type."""
     append = vtkAppendDataSets()
     for block, component_type in typed_blocks:
-        color = WHOLE_MODEL_HIGHLIGHT_COLORS.get(component_type, HIGHLIGHT_COLOR)
-        append.AddInputData(_with_cell_color(block, color))
+        append.AddInputData(_with_cell_color(block, _component_type_color(component_type)))
     mapper = highlight.mapper
     mapper.ScalarVisibilityOn()
     mapper.SetScalarModeToUseCellFieldData()

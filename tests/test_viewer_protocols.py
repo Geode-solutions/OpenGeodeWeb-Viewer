@@ -58,6 +58,28 @@ def test_set_viewer_background_color(server: ServerMonitor) -> None:
     assert server.compare_image("viewer/set_background_color.jpeg")
 
 
+def test_set_highlight_colors(server: ServerMonitor) -> None:
+    rpc = (
+        VtkViewerView.viewer_prefix
+        + VtkViewerView.viewer_schemas_dict["set_highlight_colors"]["rpc"]
+    )
+    orange = {"red": 244, "green": 136, "blue": 48}
+    auburn = {"red": 71, "green": 37, "blue": 10}
+    server.call(
+        rpc,
+        [
+            {
+                "color": orange,
+                "outline_color": auburn,
+                "surfaces_color": orange,
+                "lines_color": {"red": 30, "green": 30, "blue": 30},
+                "corners_color": auburn,
+            }
+        ],
+    )
+    assert server.get_result(rpc) == {}
+
+
 def test_set_text_style(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     test_grid_scale(server, dataset_factory)
     server.call(

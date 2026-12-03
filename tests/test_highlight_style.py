@@ -8,29 +8,71 @@ from vtkmodules.vtkRenderingCore import vtkActor, vtkCompositePolyDataMapper, vt
 
 # Local application imports
 from opengeodeweb_viewer.object.object_methods import (
+    HighlightColors,
+    apply_highlight_colors,
     apply_highlight_style,
     highlight_whole_components,
     highlight_whole_model,
     is_whole_model,
+    reset_highlight_colors,
+    set_highlight_colors,
 )
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView
 from tests.helpers.colors import RGB_MAX, rgb
 
+TEAL = rgb(60, 153, 131)
+DARK_TEAL = rgb(31, 89, 77)
+ORANGE = rgb(0xF4, 0x88, 0x30)
+AUBURN = rgb(0x47, 0x25, 0x0A)
+ANTHRACITE = rgb(0x1E, 0x1E, 0x1E)
+BRAND_COLORS = HighlightColors(
+    color=ORANGE,
+    outline_color=AUBURN,
+    surfaces_color=ORANGE,
+    lines_color=ANTHRACITE,
+    corners_color=AUBURN,
+)
 
-def test_highlight_has_the_color_of_the_import_button() -> None:
+
+def test_highlight_has_neutral_colors_by_default() -> None:
     actor = vtkActor()
 
     apply_highlight_style(actor, vtkDataSetMapper())
 
-    # Geode Solutions brand Orange (#F48830), the accent color of the app's Import button
-    assert actor.GetProperty().GetColor() == pytest.approx(
-        (244 / RGB_MAX, 136 / RGB_MAX, 48 / RGB_MAX)
-    )
-    # Brand Auburn (#47250A), the dark orange of the brand palette, outlines it
-    assert actor.GetProperty().GetEdgeColor() == pytest.approx(
-        (71 / RGB_MAX, 37 / RGB_MAX, 10 / RGB_MAX)
-    )
+    assert actor.GetProperty().GetColor() == pytest.approx(TEAL)
+    assert actor.GetProperty().GetEdgeColor() == pytest.approx(DARK_TEAL)
+
+
+def test_highlight_takes_the_colors_set_by_the_app() -> None:
+    actor = vtkActor()
+
+    set_highlight_colors(BRAND_COLORS)
+    apply_highlight_style(actor, vtkDataSetMapper())
+
+    assert actor.GetProperty().GetColor() == pytest.approx(ORANGE)
+    assert actor.GetProperty().GetEdgeColor() == pytest.approx(AUBURN)
+
+
+def test_an_existing_highlight_takes_the_new_colors() -> None:
+    actor = vtkActor()
+    apply_highlight_style(actor, vtkDataSetMapper())
+
+    set_highlight_colors(BRAND_COLORS)
+    apply_highlight_colors(actor)
+
+    assert actor.GetProperty().GetColor() == pytest.approx(ORANGE)
+    assert actor.GetProperty().GetEdgeColor() == pytest.approx(AUBURN)
+
+
+def test_resetting_highlight_colors_brings_back_the_defaults() -> None:
+    actor = vtkActor()
+    set_highlight_colors(BRAND_COLORS)
+
+    reset_highlight_colors()
+    apply_highlight_style(actor, vtkDataSetMapper())
+
+    assert actor.GetProperty().GetColor() == pytest.approx(TEAL)
 
 
 def test_whole_components_are_highlighted_without_edges() -> None:
@@ -73,6 +115,7 @@ def test_the_whole_model_is_highlighted_with_a_color_per_component_type() -> Non
         source.Update()
     surface, line, corner = (source.GetOutput() for source in sources)
 
+    set_highlight_colors(BRAND_COLORS)
     highlight_whole_model(
         pipeline.highlight, [(surface, "surfaces"), (line, "lines"), (corner, "corners")]
     )
@@ -86,13 +129,33 @@ def test_the_whole_model_is_highlighted_with_a_color_per_component_type() -> Non
         tuple(component / RGB_MAX for component in colors.GetTuple3(cell))
         for cell in first_cells.values()
     ] == [
-        pytest.approx(rgb(0xF4, 0x88, 0x30)),
-        pytest.approx(rgb(0x1E, 0x1E, 0x1E)),
-        pytest.approx(rgb(0x47, 0x25, 0x0A)),
+        pytest.approx(ORANGE, abs=0.5 / RGB_MAX),
+        pytest.approx(ANTHRACITE, abs=0.5 / RGB_MAX),
+        pytest.approx(AUBURN, abs=0.5 / RGB_MAX),
     ]
 
 
-def test_some_components_are_highlighted_in_orange_after_the_whole_model() -> None:
+def test_the_whole_model_has_neutral_colors_by_default() -> None:
+    pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), vtkCompositePolyDataMapper())
+    apply_highlight_style(pipeline.highlight.actor, pipeline.highlight.mapper)
+    sources = [vtkCubeSource(), vtkLineSource()]
+    for source in sources:
+        source.Update()
+    surface, line = (source.GetOutput() for source in sources)
+
+    highlight_whole_model(pipeline.highlight, [(surface, "surfaces"), (line, "lines")])
+
+    mapper = pipeline.highlight.mapper
+    colors = mapper.GetInputDataObject(0, 0).GetCellData().GetArray(mapper.GetArrayName())
+    assert [
+        tuple(component / RGB_MAX for component in colors.GetTuple3(cell)) for cell in (0, 6)
+    ] == [
+        pytest.approx(TEAL, abs=0.5 / RGB_MAX),
+        pytest.approx(DARK_TEAL, abs=0.5 / RGB_MAX),
+    ]
+
+
+def test_some_components_take_the_highlight_color_after_the_whole_model() -> None:
     pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), vtkCompositePolyDataMapper())
     apply_highlight_style(pipeline.highlight.actor, pipeline.highlight.mapper)
     cube = vtkCubeSource()
@@ -102,10 +165,10 @@ def test_some_components_are_highlighted_in_orange_after_the_whole_model() -> No
     highlight_whole_components(pipeline.highlight, [cube.GetOutput()])
 
     assert not pipeline.highlight.mapper.GetScalarVisibility()
-    assert pipeline.highlight.actor.GetProperty().GetColor() == pytest.approx(rgb(0xF4, 0x88, 0x30))
+    assert pipeline.highlight.actor.GetProperty().GetColor() == pytest.approx(TEAL)
 
 
-def test_a_picked_cell_is_orange_after_the_whole_model() -> None:
+def test_a_picked_cell_takes_the_highlight_color_after_the_whole_model() -> None:
     pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), vtkCompositePolyDataMapper())
     apply_highlight_style(pipeline.highlight.actor, pipeline.highlight.mapper)
     cube = vtkCubeSource()
