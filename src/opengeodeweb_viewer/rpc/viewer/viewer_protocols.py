@@ -82,10 +82,7 @@ class VtkViewerView(VtkObjectView):
     @typed_rpc(viewer_prefix, schemas.reset_viewers_route)
     def reset_viewers(self, _params: schemas.ResetViewers) -> schemas.ResetViewersResponse:
         # A front that connects again starts from no viewer: the data pipelines stay in the db
-        viewers = self.get_viewers()
-        for viewer in viewers.values():
-            self.dispose_viewer(viewer)
-        viewers.clear()
+        self.dispose_viewers()
         return schemas.ResetViewersResponse()
 
     @typed_rpc(viewer_prefix, schemas.add_to_viewer_route)

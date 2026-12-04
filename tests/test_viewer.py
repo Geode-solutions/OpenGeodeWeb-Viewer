@@ -123,3 +123,17 @@ def test_disposing_a_viewer_forgets_its_view_in_the_publisher() -> None:
     view.getSharedObject = Mock(return_value=publisher)  # type: ignore[method-assign]
     view.dispose_viewer(viewer)
     assert publisher.trackingViews == {}
+
+
+def test_disposing_every_viewer_empties_the_viewers_and_the_publisher() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    viewers = {name: Viewer.create(name, object_id_map) for name in ("viewer_1", "viewer_2")}
+    publisher = ViewerImageDelivery()
+    publisher.trackingViews = {viewer.view_id: {"enabled": True} for viewer in viewers.values()}
+    view = VtkView()
+    view.getSharedObject = Mock(  # type: ignore[method-assign]
+        side_effect=lambda name: viewers if name == "viewers" else publisher
+    )
+    view.dispose_viewers()
+    assert viewers == {}
+    assert publisher.trackingViews == {}
