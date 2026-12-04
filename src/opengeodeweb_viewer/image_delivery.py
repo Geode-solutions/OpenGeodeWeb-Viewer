@@ -39,7 +39,8 @@ class ViewerImageDelivery(vtk_protocols.vtkWebPublishImageDelivery):
     ) -> None:
         if vId not in self.trackingViews or not self.trackingViews[vId]["enabled"]:
             return
-        if not ignoreAnimation and len(self.viewsInAnimations) > 0:
+        # An animation pushes the images of its own view: the other viewers keep theirs
+        if not ignoreAnimation and vId in self.viewsInAnimations:
             return
 
         tracking = self.trackingViews[vId]

@@ -146,6 +146,20 @@ def test_viewers_map_their_texture_with_their_own_array() -> None:
     assert mesh.GetPointData().GetTCoords() is None
 
 
+def test_an_animation_holds_back_the_images_of_its_view_only() -> None:
+    publisher = ViewerImageDelivery()
+    publisher.trackingViews = {
+        view_id: {"enabled": True, "originalSize": [1, 1], "mtime": 0, "quality": 100}
+        for view_id in ("animated", "still")
+    }
+    publisher.viewsInAnimations.append("animated")
+    publisher.stillRender = Mock(return_value={"image": "", "stale": False})  # type: ignore[method-assign]
+    publisher.pushRender("animated")
+    publisher.pushRender("still")
+    publisher.stillRender.assert_called_once()
+    assert publisher.stillRender.call_args.args[0]["view"] == "still"
+
+
 def test_disposing_a_viewer_forgets_its_view_in_the_publisher() -> None:
     object_id_map = vtkWebApplication().GetObjectIdMap()
     viewer = Viewer.create("viewer_1", object_id_map)
