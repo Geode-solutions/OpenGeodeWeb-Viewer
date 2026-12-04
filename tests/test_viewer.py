@@ -3,8 +3,8 @@ from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 # Third party imports
-from vtkmodules.vtkCommonCore import vtkFloatArray
-from vtkmodules.vtkCommonDataModel import vtkPolyData
+from vtkmodules.vtkCommonCore import vtkFloatArray, vtkPoints
+from vtkmodules.vtkCommonDataModel import vtkCellArray, vtkPolyData
 from vtkmodules.vtkRenderingCore import (
     VTK_SCALAR_MODE_USE_POINT_FIELD_DATA,
     vtkActor,
@@ -112,6 +112,38 @@ def test_viewers_colour_shared_mesh_by_their_own_array() -> None:
         assert viewer_object.mapper.GetArrayName() == name
         assert viewer_object.mapper.GetScalarMode() == VTK_SCALAR_MODE_USE_POINT_FIELD_DATA
     assert mesh.GetPointData().GetScalars() is None
+
+
+def textured_mesh(names: list[str]) -> vtkPolyData:
+    mesh = vtkPolyData()
+    points = vtkPoints()
+    points.InsertNextPoint(0.0, 0.0, 0.0)
+    mesh.SetPoints(points)
+    vertices = vtkCellArray()
+    vertices.InsertNextCell(1)
+    vertices.InsertCellPoint(0)
+    mesh.SetVerts(vertices)
+    for name in names:
+        array = vtkFloatArray()
+        array.SetName(name)
+        array.SetNumberOfComponents(2)
+        array.InsertNextTuple2(0.0, 0.0)
+        mesh.GetPointData().AddArray(array)
+    return mesh
+
+
+def test_viewers_map_their_texture_with_their_own_array() -> None:
+    mesh = textured_mesh(["first", "second"])
+    viewer_objects = {name: ViewerObject(vtkDataSetMapper()) for name in ("first", "second")}
+    for name, viewer_object in viewer_objects.items():
+        viewer_object.filters.filter.SetInputDataObject(mesh)
+        viewer_object.set_texture_coordinates(name)
+
+    for name, viewer_object in viewer_objects.items():
+        viewer_object.mapper.GetInputAlgorithm().Update()
+        mapped = viewer_object.mapper.GetInputAsDataSet()
+        assert mapped.GetPointData().GetTCoords().GetName() == name
+    assert mesh.GetPointData().GetTCoords() is None
 
 
 def test_disposing_a_viewer_forgets_its_view_in_the_publisher() -> None:

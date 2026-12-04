@@ -103,12 +103,8 @@ class VtkMeshView(VtkObjectView):
             texture = vtkTexture()
             texture.SetInputConnection(texture_reader.GetOutputPort())
             texture.InterpolateOn()
-            pipeline = self.get_vtk_pipeline(mesh_id)
-            output = pipeline.reader.GetOutputAsDataSet()
-            array = output.GetPointData().GetArray(tex_info.texture_name)
-            if array:
-                output.GetPointData().SetTCoords(array)
-            self.refresh_filters(pipeline)
+            # The texture coordinates are the viewer's own: another viewer may map another texture
+            viewer_object.set_texture_coordinates(tex_info.texture_name)
             viewer_object.actor.SetTexture(texture)
         return schemas.ApplyTexturesResponse()
 

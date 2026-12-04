@@ -6,10 +6,12 @@ from typing import TYPE_CHECKING, cast
 from vtkmodules.vtkCommonDataModel import (
     vtkDataObject,
     vtkDataSet,
+    vtkDataSetAttributes,
     vtkMultiBlockDataSet,
     vtkPolyData,
     vtkVector2d,
 )
+from vtkmodules.vtkFiltersCore import vtkAssignAttribute
 from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
 from vtkmodules.vtkRenderingCore import (
     VTK_GET_ARRAY_BY_NAME,
@@ -84,10 +86,25 @@ class ViewerObject:
     drape_actor: vtkActor | None = None
     # Base only: the top surfaces it drapes in this viewer, for its detail
     draped_surfaces: list[vtkPolyData] = field(default_factory=list)
+    # Set by apply_textures: the point array this viewer maps its texture with, the shared
+    # data keeps no texture coordinates
+    texture_coordinates: vtkAssignAttribute | None = None
+
+    def set_texture_coordinates(self, array_name: str) -> None:
+        texture_coordinates = vtkAssignAttribute()
+        texture_coordinates.Assign(
+            array_name, vtkDataSetAttributes.TCOORDS, vtkAssignAttribute.POINT_DATA
+        )
+        self.texture_coordinates = texture_coordinates
+        self.connect_mappers()
 
     def connect_mappers(self) -> None:
         output_port = self.filters.filter.GetOutputPort()
-        self.mapper.SetInputConnection(output_port)
+        if self.texture_coordinates is None:
+            self.mapper.SetInputConnection(output_port)
+        else:
+            self.texture_coordinates.SetInputConnection(output_port)
+            self.mapper.SetInputConnection(self.texture_coordinates.GetOutputPort())
         if self.points_mapper is not None:
             self.points_mapper.SetInputConnection(output_port)
         if self.edges_mapper is not None:
