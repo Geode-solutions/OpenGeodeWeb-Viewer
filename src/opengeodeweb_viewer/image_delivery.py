@@ -21,6 +21,16 @@ class ViewerImageDelivery(vtk_protocols.vtkWebPublishImageDelivery):
         self.last_stale_time: dict[str, float] = {}
         self.stale_handler_count: dict[str, int] = {}
 
+    def forget_view(self, vId: str) -> None:  # noqa: N803 vtkWeb API
+        """Drop everything tracked for a view: its render window is gone, a callback that is
+        still scheduled for it must not push a freed view.
+        """
+        self.trackingViews.pop(vId, None)
+        self.last_stale_time.pop(vId, None)
+        self.stale_handler_count.pop(vId, None)
+        if vId in self.viewsInAnimations:
+            self.viewsInAnimations.remove(vId)
+
     @override
     def pushRender(
         self,
@@ -62,6 +72,8 @@ class ViewerImageDelivery(vtk_protocols.vtkWebPublishImageDelivery):
 
     @override
     def renderStaleImage(self, vId: str) -> None:
+        if vId not in self.trackingViews:
+            return
         self.stale_handler_count[vId] = self.stale_handler_count.get(vId, 0) - 1
         last_stale_time = self.last_stale_time.get(vId, 0)
         if last_stale_time == 0:

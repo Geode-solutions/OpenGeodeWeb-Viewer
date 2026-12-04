@@ -15,9 +15,11 @@ from vtkmodules.vtkRenderingCore import (
 from vtkmodules.vtkWebCore import vtkWebApplication
 
 # Local application imports
+from opengeodeweb_viewer.image_delivery import ViewerImageDelivery
 from opengeodeweb_viewer.viewer import Viewer, ViewerObject, detect_render_window_class
 from opengeodeweb_viewer.viewer import viewer as viewer_module
 from opengeodeweb_viewer.vtk_pipeline import BlockStyle
+from opengeodeweb_viewer.vtk_protocol import VtkView
 
 if TYPE_CHECKING:
     import pytest
@@ -110,3 +112,14 @@ def test_viewers_colour_shared_mesh_by_their_own_array() -> None:
         assert viewer_object.mapper.GetArrayName() == name
         assert viewer_object.mapper.GetScalarMode() == VTK_SCALAR_MODE_USE_POINT_FIELD_DATA
     assert mesh.GetPointData().GetScalars() is None
+
+
+def test_disposing_a_viewer_forgets_its_view_in_the_publisher() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    viewer = Viewer.create("viewer_1", object_id_map)
+    publisher = ViewerImageDelivery()
+    publisher.trackingViews[viewer.view_id] = {"enabled": True}
+    view = VtkView()
+    view.getSharedObject = Mock(return_value=publisher)  # type: ignore[method-assign]
+    view.dispose_viewer(viewer)
+    assert publisher.trackingViews == {}

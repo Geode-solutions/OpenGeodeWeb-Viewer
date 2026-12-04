@@ -75,7 +75,7 @@ class VtkViewerView(VtkObjectView):
     @typed_rpc(viewer_prefix, schemas.delete_viewer_route)
     def delete_viewer(self, params: schemas.DeleteViewer) -> schemas.DeleteViewerResponse:
         # The data pipelines stay in the db: only the viewer and its objects go
-        self.get_viewer(params.viewer_id).dispose()
+        self.dispose_viewer(self.get_viewer(params.viewer_id))
         del self.get_viewers()[params.viewer_id]
         return schemas.DeleteViewerResponse()
 
@@ -84,7 +84,7 @@ class VtkViewerView(VtkObjectView):
         # A front that connects again starts from no viewer: the data pipelines stay in the db
         viewers = self.get_viewers()
         for viewer in viewers.values():
-            viewer.dispose()
+            self.dispose_viewer(viewer)
         viewers.clear()
         return schemas.ResetViewersResponse()
 

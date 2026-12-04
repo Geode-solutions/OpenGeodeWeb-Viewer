@@ -42,7 +42,7 @@ class VtkUtilsView(VtkView):
     @typed_rpc(utils_prefix, schemas.import_project_route)
     def import_project(self, _params: schemas.ImportProject) -> schemas.ImportProjectResponse:
         for viewer in self.get_viewers().values():
-            viewer.dispose()
+            self.dispose_viewer(viewer)
         self.get_viewers().clear()
         self.get_data_base().clear()
 

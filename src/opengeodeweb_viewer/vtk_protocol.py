@@ -145,6 +145,11 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             raise not_found(msg)
         return viewer
 
+    def dispose_viewer(self, viewer: Viewer) -> None:
+        viewer.dispose()
+        # The image publisher must not push, nor keep, a view whose render window is freed
+        self.getSharedObject("publisher").forget_view(viewer.view_id)
+
     def get_viewer_object(self, viewer_id: str, data_id: str) -> ViewerObject:
         return viewer_object_of(self.get_viewer(viewer_id), data_id)
 
