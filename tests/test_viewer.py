@@ -1,0 +1,209 @@
+# Standard library imports
+from typing import TYPE_CHECKING
+from unittest.mock import Mock
+
+# Third party imports
+from vtkmodules.vtkCommonCore import vtkFloatArray, vtkPoints
+from vtkmodules.vtkCommonDataModel import vtkCellArray, vtkPolyData
+from vtkmodules.vtkRenderingCore import (
+    VTK_SCALAR_MODE_USE_POINT_FIELD_DATA,
+    vtkActor,
+    vtkCompositeDataDisplayAttributes,
+    vtkCompositePolyDataMapper,
+    vtkDataSetMapper,
+)
+from vtkmodules.vtkWebCore import vtkWebApplication
+
+# Local application imports
+from opengeodeweb_viewer.image_delivery import ViewerImageDelivery
+from opengeodeweb_viewer.viewer import Viewer, ViewerObject, detect_render_window_class
+from opengeodeweb_viewer.viewer import viewer as viewer_module
+from opengeodeweb_viewer.vtk_pipeline import BlockStyle
+from opengeodeweb_viewer.vtk_protocol import VtkView
+
+if TYPE_CHECKING:
+    import pytest
+
+
+def test_viewers_have_distinct_render_windows() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    a = Viewer.create("viewer_1", object_id_map)
+    b = Viewer.create("viewer_2", object_id_map)
+    assert a.render_window is not b.render_window
+    assert a.view_id != b.view_id
+    assert a.renderer.GetActiveCamera() is not b.renderer.GetActiveCamera()
+    a.dispose()
+    b.dispose()
+
+
+def test_a_new_viewer_does_not_probe_the_render_window_backend_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(viewer_module, "_render_window_class", [])
+    render_window_class = detect_render_window_class()
+    # On Windows, the probe of the GPU window resets the OpenGL functions the viewers already use
+    probe = Mock(side_effect=AssertionError("the render window backend is probed again"))
+    monkeypatch.setattr(viewer_module, "vtkRenderWindow", probe)
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    first = Viewer.create("viewer_1", object_id_map)
+    second = Viewer.create("viewer_2", object_id_map)
+    assert type(first.render_window) is render_window_class
+    assert type(second.render_window) is render_window_class
+    first.dispose()
+    second.dispose()
+
+
+def test_dispose_removes_props() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    viewer = Viewer.create("viewer_1", object_id_map)
+    viewer.renderer.AddActor(vtkActor())
+    viewer.dispose()
+    assert viewer.renderer.GetViewProps().GetNumberOfItems() == 0
+
+
+def block_with_arrays(names: list[str]) -> vtkPolyData:
+    block = vtkPolyData()
+    for name in names:
+        array = vtkFloatArray()
+        array.SetName(name)
+        block.GetPointData().AddArray(array)
+    return block
+
+
+def composite_viewer_object() -> ViewerObject:
+    mapper = vtkCompositePolyDataMapper()
+    mapper.SetCompositeDataDisplayAttributes(vtkCompositeDataDisplayAttributes())
+    return ViewerObject(mapper)
+
+
+def test_viewers_colour_shared_block_by_their_own_array() -> None:
+    block = block_with_arrays(["first", "second"])
+    viewer_objects = {name: composite_viewer_object() for name in ("first", "second")}
+    for name, viewer_object in viewer_objects.items():
+        viewer_object.filters.block_data_sets = [block]
+        viewer_object.block_styles[0] = BlockStyle(
+            name=name,
+            attribute_location="point",
+            points=[],
+            minimum=0.0,
+            maximum=1.0,
+            item=0,
+            no_data_color=None,
+        )
+        viewer_object.update_block_colors(0)
+
+    for name, viewer_object in viewer_objects.items():
+        mapper = viewer_object.mapper
+        assert isinstance(mapper, vtkCompositePolyDataMapper)
+        attributes = mapper.GetCompositeDataDisplayAttributes()
+        assert attributes.GetBlockArrayName(block) == name
+        assert attributes.GetBlockScalarMode(block) == VTK_SCALAR_MODE_USE_POINT_FIELD_DATA
+    assert block.GetPointData().GetScalars() is None
+
+
+def test_viewers_colour_shared_mesh_by_their_own_array() -> None:
+    mesh = block_with_arrays(["first", "second"])
+    viewer_objects = {name: ViewerObject(vtkDataSetMapper()) for name in ("first", "second")}
+    for name, viewer_object in viewer_objects.items():
+        viewer_object.mapper.SetInputDataObject(mesh)
+        viewer_object.color_by_array(name, 0, is_point=True)
+
+    for name, viewer_object in viewer_objects.items():
+        assert viewer_object.mapper.GetArrayName() == name
+        assert viewer_object.mapper.GetScalarMode() == VTK_SCALAR_MODE_USE_POINT_FIELD_DATA
+    assert mesh.GetPointData().GetScalars() is None
+
+
+def textured_mesh(names: list[str]) -> vtkPolyData:
+    mesh = vtkPolyData()
+    points = vtkPoints()
+    points.InsertNextPoint(0.0, 0.0, 0.0)
+    mesh.SetPoints(points)
+    vertices = vtkCellArray()
+    vertices.InsertNextCell(1)
+    vertices.InsertCellPoint(0)
+    mesh.SetVerts(vertices)
+    for name in names:
+        array = vtkFloatArray()
+        array.SetName(name)
+        array.SetNumberOfComponents(2)
+        array.InsertNextTuple2(0.0, 0.0)
+        mesh.GetPointData().AddArray(array)
+    return mesh
+
+
+def test_viewers_map_their_texture_with_their_own_array() -> None:
+    mesh = textured_mesh(["first", "second"])
+    viewer_objects = {name: ViewerObject(vtkDataSetMapper()) for name in ("first", "second")}
+    for name, viewer_object in viewer_objects.items():
+        viewer_object.filters.filter.SetInputDataObject(mesh)
+        viewer_object.set_texture_coordinates(name)
+
+    for name, viewer_object in viewer_objects.items():
+        viewer_object.mapper.GetInputAlgorithm().Update()
+        mapped = viewer_object.mapper.GetInputAsDataSet()
+        assert mapped.GetPointData().GetTCoords().GetName() == name
+    assert mesh.GetPointData().GetTCoords() is None
+
+
+def test_an_animation_holds_back_the_images_of_its_view_only() -> None:
+    publisher = ViewerImageDelivery()
+    publisher.trackingViews = {
+        view_id: {"enabled": True, "originalSize": [1, 1], "mtime": 0, "quality": 100}
+        for view_id in ("animated", "still")
+    }
+    publisher.viewsInAnimations.append("animated")
+    publisher.stillRender = Mock(return_value={"image": "", "stale": False})  # type: ignore[method-assign]
+    publisher.pushRender("animated")
+    publisher.pushRender("still")
+    publisher.stillRender.assert_called_once()
+    assert publisher.stillRender.call_args.args[0]["view"] == "still"
+
+
+def test_disposing_a_viewer_forgets_its_view_in_the_publisher() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    viewer = Viewer.create("viewer_1", object_id_map)
+    publisher = ViewerImageDelivery()
+    publisher.trackingViews[viewer.view_id] = {"enabled": True}
+    view = VtkView()
+    view.getSharedObject = Mock(return_value=publisher)  # type: ignore[method-assign]
+    view.dispose_viewer(viewer)
+    assert publisher.trackingViews == {}
+
+
+def test_disposing_every_viewer_empties_the_viewers_and_the_publisher() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    viewers = {name: Viewer.create(name, object_id_map) for name in ("viewer_1", "viewer_2")}
+    publisher = ViewerImageDelivery()
+    publisher.trackingViews = {viewer.view_id: {"enabled": True} for viewer in viewers.values()}
+    view = VtkView()
+    view.getSharedObject = Mock(  # type: ignore[method-assign]
+        side_effect=lambda name: viewers if name == "viewers" else publisher
+    )
+    view.dispose_viewers()
+    assert viewers == {}
+    assert publisher.trackingViews == {}
+
+
+def test_a_filter_change_refits_the_grid_scale_of_its_viewer_once() -> None:
+    view = VtkView()
+    viewer = Mock(objects={"a": Mock(), "b": Mock()})
+    view.get_vtk_pipeline = Mock()  # type: ignore[method-assign]
+    view.update_viewer_filter = Mock()  # type: ignore[method-assign]
+    view.mark_basemaps_dirty = Mock()  # type: ignore[method-assign]
+    view.fit_grid_scale = Mock()  # type: ignore[method-assign]
+    view.set_shrink(viewer, ["a", "b"], 0.5)
+    assert view.update_viewer_filter.call_count == 2
+    view.fit_grid_scale.assert_called_once_with(viewer)
+
+
+def test_reset_keeps_the_renderers_of_the_render_window() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    viewer = Viewer.create("viewer_1", object_id_map)
+    renderers = viewer.render_window.GetRenderers().GetNumberOfItems()
+    widget = viewer.widget
+    for _ in range(3):
+        viewer.reset()
+    assert viewer.render_window.GetRenderers().GetNumberOfItems() == renderers
+    assert viewer.widget is widget
+    viewer.dispose()

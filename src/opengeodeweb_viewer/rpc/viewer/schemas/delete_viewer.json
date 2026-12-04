@@ -1,0 +1,13 @@
+{
+  "rpc": "delete_viewer",
+  "type": "object",
+  "properties": {"viewer_id": { "title": "ViewerId" }},
+  "required": ["viewer_id"],
+  "additionalProperties": false,
+  "response": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  }
+}

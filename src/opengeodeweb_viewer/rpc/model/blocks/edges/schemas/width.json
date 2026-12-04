@@ -2,6 +2,9 @@
   "rpc": "width",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "id": {
       "title": "DataId"
     },
@@ -13,6 +16,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "id",
     "block_ids",
     "width"

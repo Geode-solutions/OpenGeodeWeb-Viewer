@@ -23,16 +23,20 @@ class VtkModelLinesPointsView(VtkModelView):
         self, params: schemas.Visibility
     ) -> schemas.VisibilityResponse:
         self.set_component_points_visibility(
-            params.id, "lines", params.block_ids, visibility=params.visibility
+            params.viewer_id, params.id, "lines", params.block_ids, visibility=params.visibility
         )
         return schemas.VisibilityResponse()
 
     @typed_rpc(model_lines_points_prefix, schemas.color_route)
     def set_model_lines_points_color(self, params: schemas.Color) -> schemas.ColorResponse:
-        self.set_component_points_color(params.id, "lines", params.block_ids, params.color)
+        self.set_component_points_color(
+            params.viewer_id, params.id, "lines", params.block_ids, params.color
+        )
         return schemas.ColorResponse()
 
     @typed_rpc(model_lines_points_prefix, schemas.size_route)
     def set_model_lines_points_size(self, params: schemas.Size) -> schemas.SizeResponse:
-        self.set_component_points_size(params.id, "lines", params.block_ids, params.size)
+        self.set_component_points_size(
+            params.viewer_id, params.id, "lines", params.block_ids, params.size
+        )
         return schemas.SizeResponse()

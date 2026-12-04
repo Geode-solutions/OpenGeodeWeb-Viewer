@@ -2,6 +2,9 @@
   "rpc": "update_camera",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "camera_options": {
       "type": "object",
       "properties": {
@@ -51,6 +54,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "camera_options"
   ],
   "response": {

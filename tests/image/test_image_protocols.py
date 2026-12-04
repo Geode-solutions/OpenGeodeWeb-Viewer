@@ -7,12 +7,13 @@ import pytest
 from vtkmodules.vtkCommonCore import VTK_COLOR_MODE_DIRECT_SCALARS
 from vtkmodules.vtkIOImage import vtkPNGReader
 from vtkmodules.vtkIOXML import vtkXMLImageDataReader
-from vtkmodules.vtkRenderingCore import vtkDataSetMapper
+from vtkmodules.vtkWebCore import vtkWebApplication
 
 from opengeodeweb_viewer.rpc.image.image_protocols import VtkImageView
 from opengeodeweb_viewer.rpc.mesh.mesh_protocols import VtkMeshView
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
-from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
+from opengeodeweb_viewer.viewer import Viewer
+from opengeodeweb_viewer.vtk_pipeline import ViewerData, VtkPipeline
 from tests.mesh.test_mesh_protocols import _SharedObjects
 
 if TYPE_CHECKING:
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
 
     from vtkmodules.vtkCommonDataModel import vtkImageData
 
+    from opengeodeweb_viewer.viewer import ViewerObject
     from tests.conftest import ServerMonitor
 
 image_id = "123456789012345678901234567image"
@@ -48,7 +50,9 @@ def _register_image(
         geode_object_type=geode_object_type,
         viewer_elements_type="polygons" if geode_object_type == "RasterImage2D" else "polyhedra",
     )
+    server.create_data_viewer()
     server.call(_image_rpc("register"), [{"id": image_id, "name": viewable_file}])
+    server.add_to_viewer(image_id)
 
 
 def register_image_2d(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -63,7 +67,14 @@ def _screenshot(server: ServerMonitor) -> vtkImageData:
     rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["take_screenshot"]["rpc"]
     server.call(
         rpc,
-        [{"filename": "image_colors", "output_extension": "png", "include_background": True}],
+        [
+            {
+                "viewer_id": "viewer_1",
+                "filename": "image_colors",
+                "output_extension": "png",
+                "include_background": True,
+            }
+        ],
     )
     path = server.test_output_dir / "image_colors.png"
     path.write_bytes(server.get_result(rpc)["blob"])
@@ -153,15 +164,19 @@ def test_register_image_3d_true_colors(
 
 def test_image_visibility(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     register_image_2d(server, dataset_factory)
-    server.call(_image_rpc("visibility"), [{"id": image_id, "visibility": False}])
+    server.call(
+        _image_rpc("visibility"), [{"viewer_id": "viewer_1", "id": image_id, "visibility": False}]
+    )
     assert server.compare_image("image/visibility.jpeg")
-    server.call(_image_rpc("visibility"), [{"id": image_id, "visibility": True}])
+    server.call(
+        _image_rpc("visibility"), [{"viewer_id": "viewer_1", "id": image_id, "visibility": True}]
+    )
     assert server.compare_image("image/register.jpeg")
 
 
 def test_image_opacity(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     register_image_2d(server, dataset_factory)
-    server.call(_image_rpc("opacity"), [{"id": image_id, "opacity": 0.3}])
+    server.call(_image_rpc("opacity"), [{"viewer_id": "viewer_1", "id": image_id, "opacity": 0.3}])
     assert server.compare_image("image/opacity.jpeg")
 
 
@@ -178,45 +193,57 @@ def test_image_is_not_pickable(server: ServerMonitor, dataset_factory: Callable[
     # The image is drawn under the picked pixel
     _assert_between(_pixel(screenshot, x, y), _hat_bar_colors())
     rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["picked_ids"]["rpc"]
-    server.call(rpc, [{"x": x, "y": y, "ids": [image_id]}])
+    server.call(rpc, [{"viewer_id": "viewer_1", "x": x, "y": y, "ids": [image_id]}])
     assert server.get_result(rpc)["array_ids"] == []
 
 
-def _image_pipeline(view: VtkImageView | VtkMeshView, data_id: str) -> VtkPipeline:
+def _image_viewer(
+    view: VtkImageView | VtkMeshView,
+    monkeypatch: pytest.MonkeyPatch,
+    viewer_object_type: str,
+) -> ViewerObject:
+    """The image, read as a data of viewer_object_type, shown in a viewer of the view."""
     view.coreServer = _SharedObjects()
+    monkeypatch.setattr(
+        view,
+        "get_viewer_data",
+        lambda data_id: ViewerData(data_id, "hat_lambert2SG.vti", viewer_object_type, "polygons"),
+    )
     reader = vtkXMLImageDataReader()
     reader.SetFileName(str(DATA_PATH / "hat_lambert2SG.vti"))
     reader.Update()
-    pipeline = VtkPipeline(reader, vtkDataSetMapper())
-    view.setup_pipeline(pipeline, data_id)
-    view.configure_actor(pipeline)
-    view.get_data_base()[data_id] = pipeline
-    return pipeline
+    pipeline = VtkPipeline(reader)
+    view.setup_pipeline(pipeline, image_id)
+    view.get_data_base()[image_id] = pipeline
+    viewer = Viewer.create("viewer_1", vtkWebApplication().GetObjectIdMap())
+    view.get_viewers()["viewer_1"] = viewer
+    view.add_object(viewer, image_id)
+    return viewer.objects[image_id]
 
 
-def test_image_visibility_keeps_scalar_bar_hidden() -> None:
+def test_image_visibility_keeps_scalar_bar_hidden(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkImageView()
-    pipeline = _image_pipeline(view, image_id)
-    view.set_visibility(image_id, visibility=False)
-    view.set_visibility(image_id, visibility=True)
-    assert not pipeline.scalar_bar.GetVisibility()
+    viewer_object = _image_viewer(view, monkeypatch, "image")
+    view.set_visibility("viewer_1", image_id, visibility=False)
+    view.set_visibility("viewer_1", image_id, visibility=True)
+    assert not viewer_object.scalar_bar.GetVisibility()
 
 
-def test_mesh_visibility_shows_its_scalar_bar() -> None:
+def test_mesh_visibility_shows_its_scalar_bar(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkMeshView()
-    pipeline = _image_pipeline(view, image_id)
-    view.set_visibility(image_id, visibility=False)
-    view.set_visibility(image_id, visibility=True)
-    assert pipeline.scalar_bar.GetVisibility()
+    viewer_object = _image_viewer(view, monkeypatch, "mesh")
+    view.set_visibility("viewer_1", image_id, visibility=False)
+    view.set_visibility("viewer_1", image_id, visibility=True)
+    assert viewer_object.scalar_bar.GetVisibility()
 
 
-def test_image_actor_shows_unlit_unpickable_colors() -> None:
+def test_image_actor_shows_unlit_unpickable_colors(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkImageView()
-    pipeline = _image_pipeline(view, image_id)
-    assert pipeline.mapper.GetScalarVisibility()
-    assert pipeline.mapper.GetColorMode() == VTK_COLOR_MODE_DIRECT_SCALARS
-    assert not pipeline.actor.GetProperty().GetLighting()
-    assert not pipeline.actor.GetPickable()
+    viewer_object = _image_viewer(view, monkeypatch, "image")
+    assert viewer_object.mapper.GetScalarVisibility()
+    assert viewer_object.mapper.GetColorMode() == VTK_COLOR_MODE_DIRECT_SCALARS
+    assert not viewer_object.actor.GetProperty().GetLighting()
+    assert not viewer_object.actor.GetPickable()
 
 
 @pytest.mark.parametrize("view_class", [VtkImageView, VtkMeshView])

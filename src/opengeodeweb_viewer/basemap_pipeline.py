@@ -8,21 +8,25 @@ from vtkmodules.vtkCommonDataModel import vtkPolyData
 from vtkmodules.vtkRenderingCore import vtkCompositePolyDataMapper
 
 # Local application imports
-from opengeodeweb_viewer.basemap_compose import basemap_texture, textures
+from opengeodeweb_viewer.basemap_compose import basemap_texture, textures, viewer_texture
 from opengeodeweb_viewer.basemap_drape import (
+    BASEMAP_POLYGON_OFFSET_UNITS,
     DETAIL_DRAPE_POLYGON_OFFSET_UNITS,
+    DETAIL_POLYGON_OFFSET_UNITS,
     clipped_to_bounds,
     drape_actor,
     drape_polydata,
     shown_top_surfaces,
+    style_basemap,
 )
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
-    from vtkmodules.vtkRenderingCore import vtkProp, vtkRenderer
+    from vtkmodules.vtkRenderingCore import vtkProp
 
     from opengeodeweb_viewer.rpc.viewer.schemas.clipping_planes import Plane
+    from opengeodeweb_viewer.viewer import Viewer, ViewerObject
     from opengeodeweb_viewer.vtk_pipeline import BasemapState, VtkPipeline
 
 
@@ -37,6 +41,15 @@ def compose(basemap: BasemapState, shape: tuple[int, ...]) -> None:
     )
 
 
+def style_basemap_object(basemap: BasemapState, viewer_object: ViewerObject) -> None:
+    """A basemap is drawn the same in every viewer: its actor gets the basemap style."""
+    style_basemap(
+        viewer_object.actor,
+        viewer_object.mapper,
+        BASEMAP_POLYGON_OFFSET_UNITS if basemap.detail_of is None else DETAIL_POLYGON_OFFSET_UNITS,
+    )
+
+
 def basemaps(
     database: Mapping[str, VtkPipeline],
 ) -> list[tuple[VtkPipeline, BasemapState]]:
@@ -47,29 +60,32 @@ def basemaps(
     ]
 
 
-def pipeline_surfaces(pipeline: VtkPipeline) -> list[vtkPolyData]:
-    """Visible surfaces of a data, after clipping, threshold, shrink and explosion."""
-    return [shown for shown, _ in pipeline_surface_pairs(pipeline)]
+def pipeline_surfaces(pipeline: VtkPipeline, viewer_object: ViewerObject) -> list[vtkPolyData]:
+    """Visible surfaces of a data in a viewer, after clipping, threshold, shrink and explosion."""
+    return [shown for shown, _ in pipeline_surface_pairs(pipeline, viewer_object)]
 
 
-def pipeline_surface_pairs(pipeline: VtkPipeline) -> list[tuple[vtkPolyData, vtkPolyData]]:
+def pipeline_surface_pairs(
+    pipeline: VtkPipeline, viewer_object: ViewerObject
+) -> list[tuple[vtkPolyData, vtkPolyData]]:
     """Visible surfaces of a data as shown, each with its geometry before explosion."""
-    if not pipeline.actor.GetVisibility():
+    if not viewer_object.actor.GetVisibility():
         return []
-    mapper = pipeline.mapper
+    mapper = viewer_object.mapper
+    filters = viewer_object.filters
     if isinstance(mapper, vtkCompositePolyDataMapper):
         attributes = mapper.GetCompositeDataDisplayAttributes()
         types = pipeline.block_component_types()
         # The filter output is the data before explosion, with the same flat indices
         originals = (
-            pipeline.extract_blocks(pipeline.filter.GetOutputDataObject(0))
-            if pipeline.explode_factor > 0
-            else pipeline.block_data_sets
+            pipeline.extract_blocks(filters.filter.GetOutputDataObject(0))
+            if filters.explode_factor > 0
+            else filters.block_data_sets
         )
         return [
             (block, original)
             for index, (block, original) in enumerate(
-                zip(pipeline.block_data_sets, originals, strict=False)
+                zip(filters.block_data_sets, originals, strict=False)
             )
             if types.get(index) == "surfaces"
             and isinstance(block, vtkPolyData)
@@ -79,134 +95,165 @@ def pipeline_surface_pairs(pipeline: VtkPipeline) -> list[tuple[vtkPolyData, vtk
     # Solids are unstructured grids: only polydata readers hold surfaces
     if not isinstance(pipeline.reader.GetOutputDataObject(0), vtkPolyData):
         return []
-    output = pipeline.filter.GetOutput()
+    output = filters.filter.GetOutput()
     return [(output, output)] if output.GetNumberOfPolys() > 0 else []
 
 
-def drape_planes(database: Mapping[str, VtkPipeline], basemap: BasemapState) -> list[Plane]:
-    """The clipping planes of the georeferenced data the basemap lies under."""
+def drape_planes(viewer: Viewer, basemap: BasemapState) -> list[Plane]:
+    """The clipping planes, in the viewer, of the georeferenced data the basemap lies under."""
     return next(
         (
-            database[data_id].clipping_planes
+            viewer.objects[data_id].filters.clipping_planes
             for data_id in basemap.drape_ids
-            if data_id in database and database[data_id].clipping_planes
+            if data_id in viewer.objects and viewer.objects[data_id].filters.clipping_planes
         ),
         [],
     )
 
 
-def basemaps_follow(database: Mapping[str, VtkPipeline], data_ids: Iterable[str]) -> bool:
+def basemaps_follow(
+    database: Mapping[str, VtkPipeline], viewers: Iterable[Viewer], data_ids: Iterable[str]
+) -> bool:
     draped = {data_id for _, basemap in basemaps(database) for data_id in basemap.drape_ids}
+    viewers = list(viewers)
     # Exploded data lift the flat map, and an unknown id may be anything
     return any(
         data_id in draped
         or (pipeline := database.get(data_id)) is None
         or pipeline.basemap is not None
-        or pipeline.explode_factor > 0
+        or any(
+            data_id in viewer.objects and viewer.objects[data_id].filters.explode_factor > 0
+            for viewer in viewers
+        )
         for data_id in data_ids
     )
 
 
-def basemap_actors(database: Mapping[str, VtkPipeline]) -> set[vtkProp]:
+def basemap_actors(database: Mapping[str, VtkPipeline], viewer: Viewer) -> set[vtkProp]:
     """The basemap spans a margin around the data: the grid measures the data."""
     return {
         actor
-        for pipeline, basemap in basemaps(database)
-        for actor in (pipeline.actor, basemap.drape_actor)
+        for data_id, _ in viewer_basemaps(database, viewer)
+        for actor in (viewer.objects[data_id].actor, viewer.objects[data_id].drape_actor)
         if actor is not None
     }
 
 
-def update_basemaps(database: Mapping[str, VtkPipeline], renderer: vtkRenderer) -> None:
+def viewer_basemaps(
+    database: Mapping[str, VtkPipeline], viewer: Viewer
+) -> list[tuple[str, BasemapState]]:
+    """The basemaps shown by a viewer."""
+    return [
+        (data_id, pipeline.basemap)
+        for data_id, pipeline in database.items()
+        if pipeline.basemap is not None and data_id in viewer.objects
+    ]
+
+
+def update_basemaps(database: Mapping[str, VtkPipeline], viewer: Viewer) -> None:
     exploded_tops = [
-        pipeline.actor.GetBounds()[5]
-        for pipeline in database.values()
-        if pipeline.basemap is None
-        and pipeline.explode_factor > 0
-        and pipeline.actor.GetVisibility()
+        viewer_object.actor.GetBounds()[5]
+        for data_id, viewer_object in viewer.objects.items()
+        if database[data_id].basemap is None
+        and viewer_object.filters.explode_factor > 0
+        and viewer_object.actor.GetVisibility()
     ]
     # A detail reads what its base just drew
-    for pipeline, basemap in sorted(basemaps(database), key=lambda p: p[1].detail_of is not None):
-        if basemap.drape_actor is not None:
-            renderer.RemoveActor(basemap.drape_actor)
-            basemap.drape_actor = None
+    for data_id, basemap in sorted(
+        viewer_basemaps(database, viewer), key=lambda item: item[1].detail_of is not None
+    ):
+        viewer_object = viewer.objects[data_id]
+        if viewer_object.drape_actor is not None:
+            viewer.renderer.RemoveActor(viewer_object.drape_actor)
+            viewer_object.drape_actor = None
         if basemap.detail_of is None:
-            _update_base(database, renderer, pipeline, exploded_tops)
+            _update_base(database, viewer, data_id, exploded_tops)
         else:
-            _update_detail(database, renderer, pipeline)
+            _update_detail(database, viewer, data_id)
 
 
 def _update_base(
     database: Mapping[str, VtkPipeline],
-    renderer: vtkRenderer,
-    pipeline: VtkPipeline,
+    viewer: Viewer,
+    data_id: str,
     exploded_tops: list[float],
 ) -> None:
+    pipeline = database[data_id]
+    viewer_object = viewer.objects[data_id]
     basemap = cast("BasemapState", pipeline.basemap)
     if basemap.full_texture is None:
         return
     # Only georeferenced data: the front sends their ids
     data = [
-        database[data_id]
-        for data_id in basemap.drape_ids
-        if data_id in database and database[data_id].actor.GetVisibility()
+        (database[drape_id], viewer.objects[drape_id])
+        for drape_id in basemap.drape_ids
+        if drape_id in database
+        and drape_id in viewer.objects
+        and viewer.objects[drape_id].actor.GetVisibility()
     ]
     draped: list[vtkPolyData] = []
     if data:
         # Chosen before explosion, which may lift a horizon above the topography
         surfaces = [
-            pair for data_pipeline in data for pair in pipeline_surface_pairs(data_pipeline)
+            pair
+            for data_pipeline, data_object in data
+            for pair in pipeline_surface_pairs(data_pipeline, data_object)
         ]
         draped = shown_top_surfaces(surfaces)
     dataset = cast("vtkPolyData", pipeline.reader.GetOutputAsDataSet())
     basemap_top = dataset.GetBounds()[5]
     if draped:
-        basemap.drape_actor = drape_actor(drape_polydata(draped, dataset), basemap.full_texture)
-        renderer.AddActor(basemap.drape_actor)
+        viewer_object.drape_actor = drape_actor(
+            drape_polydata(draped, dataset), viewer_texture(basemap.full_texture)
+        )
+        viewer.renderer.AddActor(viewer_object.drape_actor)
         # The flat map goes under the draped relief
         lift = min(surface.GetBounds()[4] for surface in draped) - basemap_top
     else:
         # Exploded blocks only move up: the flat map rises above the highest one
         lift = max([0.0, *(top - basemap_top for top in exploded_tops)])
-    pipeline.actor.SetPosition(0.0, 0.0, lift)
-    basemap.draped_surfaces = draped
-    retexture(database, pipeline)
+    viewer_object.actor.SetPosition(0.0, 0.0, lift)
+    viewer_object.draped_surfaces = draped
+    retexture(pipeline, viewer_object, viewer)
 
 
-def _update_detail(
-    database: Mapping[str, VtkPipeline], renderer: vtkRenderer, pipeline: VtkPipeline
-) -> None:
+def _update_detail(database: Mapping[str, VtkPipeline], viewer: Viewer, data_id: str) -> None:
+    pipeline = database[data_id]
+    viewer_object = viewer.objects[data_id]
     detail = cast("BasemapState", pipeline.basemap)
     base = database.get(detail.detail_of or "")
-    if base is None or base.basemap is None or detail.full_texture is None:
-        pipeline.actor.SetVisibility(False)  # noqa: FBT003 VTK API
+    base_object = viewer.objects.get(detail.detail_of or "")
+    if base is None or base.basemap is None or base_object is None or detail.full_texture is None:
+        viewer_object.actor.SetVisibility(False)  # noqa: FBT003 VTK API
         return
     dataset = cast("vtkPolyData", pipeline.reader.GetOutputAsDataSet())
-    draped = clipped_to_bounds(base.basemap.draped_surfaces, dataset.GetBounds())
+    draped = clipped_to_bounds(base_object.draped_surfaces, dataset.GetBounds())
     if draped:
-        detail.drape_actor = drape_actor(
+        viewer_object.drape_actor = drape_actor(
             drape_polydata(draped, dataset),
-            detail.full_texture,
+            viewer_texture(detail.full_texture),
             DETAIL_DRAPE_POLYGON_OFFSET_UNITS,
         )
-        renderer.AddActor(detail.drape_actor)
+        viewer.renderer.AddActor(viewer_object.drape_actor)
     # Coplanar with its base: the same height, the same crop rule
-    pipeline.actor.SetPosition(0.0, 0.0, base.actor.GetPosition()[2])
-    retexture(database, pipeline)
+    viewer_object.actor.SetPosition(0.0, 0.0, base_object.actor.GetPosition()[2])
+    retexture(pipeline, viewer_object, viewer)
 
 
-def retexture(database: Mapping[str, VtkPipeline], pipeline: VtkPipeline) -> None:
+def retexture(pipeline: VtkPipeline, viewer_object: ViewerObject, viewer: Viewer) -> None:
     basemap = pipeline.basemap
     if basemap is None or basemap.full_texture is None:
         return
-    base = database.get(basemap.detail_of or "", pipeline).basemap
+    base_object = viewer.objects.get(basemap.detail_of or "", viewer_object)
     # Without draped surface, cropping would hide the whole map: the flat map shows every map
     around = basemap.around_texture
-    draped = base is not None and bool(base.draped_surfaces)
-    pipeline.actor.SetTexture(around if draped and around is not None else basemap.full_texture)
+    draped = bool(base_object.draped_surfaces)
+    viewer_object.actor.SetTexture(
+        viewer_texture(around if draped and around is not None else basemap.full_texture)
+    )
     # Hiding the flat map with nothing draped would hide the whole map
     flat_visible = around is not None or not draped
-    pipeline.actor.SetVisibility(pipeline.visibility and flat_visible)
-    if basemap.drape_actor is not None:
-        basemap.drape_actor.SetTexture(basemap.full_texture)
-        basemap.drape_actor.SetVisibility(pipeline.visibility)
+    viewer_object.actor.SetVisibility(viewer_object.visibility and flat_visible)
+    if viewer_object.drape_actor is not None:
+        viewer_object.drape_actor.SetTexture(viewer_texture(basemap.full_texture))
+        viewer_object.drape_actor.SetVisibility(viewer_object.visibility)

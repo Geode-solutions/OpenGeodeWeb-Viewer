@@ -2,12 +2,16 @@
   "rpc": "set_z_scaling",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "z_scale": {
       "type": "number",
       "minimum": 1
     }
   },
   "required": [
+    "viewer_id",
     "z_scale"
   ],
   "additionalProperties": false,

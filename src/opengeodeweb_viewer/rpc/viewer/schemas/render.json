@@ -1,8 +1,14 @@
 {
   "rpc": "render",
   "type": "object",
-  "properties": {},
-  "required": [],
+  "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    }
+  },
+  "required": [
+    "viewer_id"
+  ],
   "additionalProperties": false,
   "response": {
     "type": "object",

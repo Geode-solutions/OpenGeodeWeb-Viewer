@@ -17,18 +17,14 @@ from vtkmodules.vtkCommonDataModel import (
     vtkSelection,
     vtkSelectionNode,
     vtkStaticPointLocator,
-    vtkVector2d,
 )
 from vtkmodules.vtkCommonTransforms import vtkTransform
 from vtkmodules.vtkFiltersCore import vtkAppendPolyData, vtkCleanPolyData, vtkCutter
 from vtkmodules.vtkFiltersExtraction import (
-    vtkExtractGeometry,
     vtkExtractSelection,
 )
 from vtkmodules.vtkFiltersGeneral import (
     vtkContourTriangulator,
-    vtkShrinkFilter,
-    vtkTableBasedClipDataSet,
     vtkTransformFilter,
 )
 from vtkmodules.vtkFiltersGeometry import vtkGeometryFilter
@@ -39,27 +35,16 @@ from vtkmodules.vtkRenderingAnnotation import (
 
 # Third party imports
 from vtkmodules.vtkRenderingCore import (
-    VTK_GET_ARRAY_BY_NAME,
-    VTK_SCALAR_MODE_USE_CELL_DATA,
-    VTK_SCALAR_MODE_USE_POINT_DATA,
-    VTK_SCALAR_MODE_USE_POINT_FIELD_DATA,
     vtkActor,
-    vtkColorTransferFunction,
     vtkCompositeDataDisplayAttributes,
     vtkCompositePolyDataMapper,
     vtkDataSetMapper,
     vtkFollower,
-    vtkMapper,
     vtkPolyDataMapper,
     vtkRenderer,
     vtkTexture,
 )
 from vtkmodules.vtkRenderingFreeType import vtkVectorText
-
-from opengeodeweb_viewer.utils_functions import (
-    ColorClassProtocol,
-    create_color_transfer_function,
-)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -70,11 +55,12 @@ if TYPE_CHECKING:
         ViewerObjectType,
     )
     from vtkmodules.vtkCommonExecutionModel import vtkAlgorithm
-    from vtkmodules.vtkFiltersCore import vtkAppendFilter, vtkThreshold
     from vtkmodules.vtkIOXML import vtkXMLReader
 
     from opengeodeweb_viewer.basemap_compose import LayerState
-    from opengeodeweb_viewer.rpc.viewer.schemas.clipping_planes import Plane
+    from opengeodeweb_viewer.utils_functions import (
+        ColorClassProtocol,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -344,11 +330,8 @@ class BasemapState:
     layers: Mapping[str, LayerState]
     # Detail only: the base basemap it lies on
     detail_of: str | None = None
-    # Its drape and the georeferenced data it drapes
+    # The georeferenced data it drapes, its drape actor is per viewer
     drape_ids: list[str] = field(default_factory=list)
-    drape_actor: vtkActor | None = None
-    # Base only: the top surfaces it drapes, for its detail
-    draped_surfaces: list[vtkPolyData] = field(default_factory=list)
     # Every visible map (drape), and the visible maps not cropped (flat map around)
     full_texture: vtkTexture | None = None
     around_texture: vtkTexture | None = None
@@ -356,59 +339,16 @@ class BasemapState:
 
 @dataclass
 class VtkPipeline:
+    """The data side of a data, shared by every viewer showing it."""
+
     reader: vtkXMLReader
-    mapper: vtkMapper
     filter: vtkGeometryFilter = field(default_factory=vtkGeometryFilter)
-    actor: vtkActor = field(default_factory=vtkActor)
-    slice_filter: vtkAppendFilter | None = None
-    clipping_filter: vtkExtractGeometry | vtkTableBasedClipDataSet | None = None
-    # The planes of clipping_filter, followed by the basemaps lying over this data
-    clipping_planes: list[Plane] = field(default_factory=list)
-    threshold_filters: list[vtkThreshold] = field(default_factory=list)
-    shrink_filter: vtkShrinkFilter | None = None
-    explode_factor: float = 0.0
     # The z shifts of each source component at full explosion,
     # with the source time they were computed at
     explode_shifts: tuple[int, dict[int, list[float]]] | None = None
-    # Set by set_visibility: the basemap actors also hide on their own, without forgetting it
-    visibility: bool = True
     # Set by apply_basemap: the data is a map under the other data
     basemap: BasemapState | None = None
-    highlight: HighlightPipeline = field(default_factory=HighlightPipeline)
-    block_data_sets: list[vtkDataObject | None] = field(default_factory=list)
     block_geode_ids: list[str] = field(default_factory=list)
-    scalar_bar: vtkScalarBarActor = field(default_factory=vtkScalarBarActor)
-    scalar_bars: dict[str, ModelScalarBar] = field(default_factory=dict)
-    block_styles: dict[int, BlockStyle] = field(default_factory=dict)
-    # One lookup table per block, refilled in place: the composite mapper keys its
-    # per-block state on the table address, which a freed table could hand to a new one
-    block_lookup_tables: dict[int, vtkColorTransferFunction] = field(default_factory=dict)
-    pick_mapper: vtkMapper | None = None
-    points_mapper: vtkDataSetMapper | None = None
-    points_actor: vtkActor | None = None
-    points_scalar_bar: vtkScalarBarActor | None = None
-    points_visibility: bool = False
-    color_map_points: list[float] = field(default_factory=list)
-    # One points actor per distinct size, since point size is an actor property
-    points_size_actors: dict[float, PointsSizeActor] = field(default_factory=dict)
-    points_block_styles: dict[int, ModelPointsStyle] = field(default_factory=dict)
-    edges_mapper: vtkDataSetMapper | None = None
-    edges_actor: vtkActor | None = None
-    edges_scalar_bar: vtkScalarBarActor | None = None
-    edges_visibility: bool = False
-    # Attribute shown by the points and edges dedicated scalar bars, None when they have none
-    points_color_map_key: ColorMapKey | None = None
-    edges_color_map_key: ColorMapKey | None = None
-    # One edges actor per distinct width, since line width is an actor property
-    edges_width_actors: dict[float, EdgesWidthActor] = field(default_factory=dict)
-    edges_block_styles: dict[int, ModelEdgesStyle] = field(default_factory=dict)
-
-    def connect_mappers(self) -> None:
-        self.mapper.SetInputConnection(self.filter.GetOutputPort())
-        if self.points_mapper is not None:
-            self.points_mapper.SetInputConnection(self.filter.GetOutputPort())
-        if self.edges_mapper is not None:
-            self.edges_mapper.SetInputConnection(self.filter.GetOutputPort())
 
     def extract_blocks(self, multiblock: vtkDataObject | None) -> list[vtkDataObject | None]:
         if not isinstance(multiblock, vtkMultiBlockDataSet):
@@ -607,18 +547,20 @@ class VtkPipeline:
         self.explode_shifts = (source_time, shifts)
         return shifts
 
-    def explode_blocks(self, dataset: vtkMultiBlockDataSet) -> vtkMultiBlockDataSet:
-        return self.translate_blocks(dataset, self.component_shifts())
+    def explode_blocks(
+        self, dataset: vtkMultiBlockDataSet, explode_factor: float
+    ) -> vtkMultiBlockDataSet:
+        return self.translate_blocks(dataset, self.component_shifts(), explode_factor)
 
-    def exploded_bounds(self) -> list[float] | None:
-        """The bounds of the whole data, unfiltered, at the current explode factor."""
-        shifts = self.component_shifts() if self.explode_factor > 0 else {}
+    def exploded_bounds(self, explode_factor: float) -> list[float] | None:
+        """The bounds of the whole data, unfiltered, at an explode factor."""
+        shifts = self.component_shifts() if explode_factor > 0 else {}
         exploded_bbox = vtkBoundingBox()
         for flat_index, component in self.source_components().items():
             for z_shift in shifts.get(flat_index, [0.0]):
                 bounds = [component.bbox.GetBound(index) for index in range(6)]
-                bounds[4] += z_shift * self.explode_factor
-                bounds[5] += z_shift * self.explode_factor
+                bounds[4] += z_shift * explode_factor
+                bounds[5] += z_shift * explode_factor
                 exploded_bbox.AddBounds(bounds)
         if not exploded_bbox.IsValid():
             return None
@@ -636,18 +578,23 @@ class VtkPipeline:
         transform_filter.Update()
         return cast("vtkDataSet", transform_filter.GetOutput())
 
-    def translated_copies(self, block: vtkDataSet, z_shifts: list[float]) -> vtkDataSet:
+    def translated_copies(
+        self, block: vtkDataSet, z_shifts: list[float], explode_factor: float
+    ) -> vtkDataSet:
         """The block translated by each shift, all in one dataset to keep its styles."""
         if len(z_shifts) == 1 or not isinstance(block, vtkPolyData):
-            return self.translated(block, z_shifts[0] * self.explode_factor)
+            return self.translated(block, z_shifts[0] * explode_factor)
         copies = vtkAppendPolyData()
         for z_shift in z_shifts:
-            copies.AddInputData(self.translated(block, z_shift * self.explode_factor))
+            copies.AddInputData(self.translated(block, z_shift * explode_factor))
         copies.Update()
         return cast("vtkPolyData", copies.GetOutput())
 
     def translate_blocks(
-        self, dataset: vtkMultiBlockDataSet, z_shifts: dict[int, list[float]]
+        self,
+        dataset: vtkMultiBlockDataSet,
+        z_shifts: dict[int, list[float]],
+        explode_factor: float,
     ) -> vtkMultiBlockDataSet:
         translated_dataset = vtkMultiBlockDataSet()
         translated_dataset.CopyStructure(dataset)
@@ -657,99 +604,14 @@ class VtkPipeline:
             block = iterator.GetCurrentDataObject()
             if isinstance(block, vtkDataSet):
                 block_shifts = z_shifts.get(iterator.GetCurrentFlatIndex(), [0.0])
-                translated_dataset.SetDataSet(iterator, self.translated_copies(block, block_shifts))
+                translated_dataset.SetDataSet(
+                    iterator, self.translated_copies(block, block_shifts, explode_factor)
+                )
             elif block is not None:
                 translated_dataset.SetDataSet(iterator, block)
             iterator.GoToNextItem()
         translated_dataset.SetObjectName(dataset.GetObjectName())
         return translated_dataset
-
-    def get_block_style(self, block_id: int) -> BlockStyle:
-        if block_id not in self.block_styles:
-            style = BlockStyle(
-                name="",
-                attribute_location="point",
-                points=[],
-                minimum=0.0,
-                maximum=1.0,
-                item=0,
-                no_data_color=None,
-            )
-            self.block_styles[block_id] = style
-        return self.block_styles[block_id]
-
-    def clear_block_scalars(self, block_id: int) -> None:
-        if block_id in self.block_styles:
-            self.block_styles[block_id]["name"] = ""
-        if block_id >= len(self.block_data_sets):
-            return
-        block = self.block_data_sets[block_id]
-        if not isinstance(block, vtkDataSet):
-            return
-        block.GetPointData().SetActiveScalars("")
-        block.GetCellData().SetActiveScalars("")
-        if isinstance(self.mapper, vtkCompositePolyDataMapper):
-            attributes = self.mapper.GetCompositeDataDisplayAttributes()
-            attributes.SetBlockScalarVisibility(block, False)  # noqa: FBT003 VTK API
-            attributes.RemoveBlockLookupTable(block)
-            attributes.RemoveBlockArrayName(block)
-            attributes.RemoveBlockArrayComponent(block)
-            attributes.RemoveBlockScalarRange(block)
-            attributes.RemoveBlockScalarMode(block)
-            attributes.RemoveBlockInterpolateScalarsBeforeMapping(block)
-
-    def clear_blocks_scalars(self) -> None:
-        self.block_styles.clear()
-        for block_id in range(len(self.block_data_sets)):
-            self.clear_block_scalars(block_id)
-
-    def update_block_colors(self, block_id: int) -> None:
-        if block_id >= len(self.block_data_sets):
-            return
-        block = self.block_data_sets[block_id]
-        if not isinstance(block, vtkDataSet):
-            return
-        style = self.get_block_style(block_id)
-        if not style["name"]:
-            self.clear_block_scalars(block_id)
-            return
-        is_point = style["attribute_location"] == "point"
-        field_data = block.GetPointData() if is_point else block.GetCellData()
-        other_field_data = block.GetCellData() if is_point else block.GetPointData()
-        scalar_array = field_data.GetArray(style["name"])
-        if not scalar_array:
-            return
-        item = style.get("item", 0)
-        no_data_color = style.get("no_data_color")
-        if block_id not in self.block_lookup_tables:
-            self.block_lookup_tables[block_id] = vtkColorTransferFunction()
-        lut = self.block_lookup_tables[block_id]
-        source_lut = create_color_transfer_function(
-            style["points"], style["minimum"], style["maximum"], item, no_data_color
-        )
-        lut.DeepCopy(source_lut)
-        # DeepCopy leaves the no data color behind
-        lut.SetNanColor(source_lut.GetNanColor())
-        lut.SetNanOpacity(source_lut.GetNanOpacity())
-        field_data.SetActiveScalars(style["name"])
-        other_field_data.SetActiveScalars("")
-        if isinstance(self.mapper, vtkCompositePolyDataMapper):
-            attributes = self.mapper.GetCompositeDataDisplayAttributes()
-            attributes.RemoveBlockColor(block)
-            attributes.SetBlockLookupTable(block, lut)
-            attributes.SetBlockArrayName(block, style["name"])
-            attributes.SetBlockArrayComponent(block, item)
-            attributes.SetBlockScalarRange(block, vtkVector2d(style["minimum"], style["maximum"]))
-            attributes.SetBlockScalarMode(
-                block,
-                (VTK_SCALAR_MODE_USE_POINT_DATA if is_point else VTK_SCALAR_MODE_USE_CELL_DATA),
-            )
-            attributes.SetBlockInterpolateScalarsBeforeMapping(block, is_point)
-            attributes.SetBlockScalarVisibility(block, True)  # noqa: FBT003 VTK API
-        self.mapper.ScalarVisibilityOn()
-        self.mapper.SetColorModeToMapScalars()
-        self.mapper.InterpolateScalarsBeforeMappingOn()
-        self.mapper.Modified()
 
     def block_component_types(self) -> dict[int, str]:
         component_types: dict[int, str] = {}
@@ -766,124 +628,9 @@ class VtkPipeline:
             iterator.GoToNextItem()
         return component_types
 
-    def update_style_actor_attributes(
-        self,
-        mapper: vtkCompositePolyDataMapper,
-        styles: Mapping[int, ModelPointsStyle | ModelEdgesStyle],
-        actor_key: float,
-    ) -> None:
-        # A block shows in a style actor only when it is visible and its style matches the actor
-        main_mapper = cast("vtkCompositePolyDataMapper", self.mapper)
-        attributes = main_mapper.GetCompositeDataDisplayAttributes()
-        actor_attributes = vtkCompositeDataDisplayAttributes()
-        for block_id, block in enumerate(self.block_data_sets):
-            if not isinstance(block, vtkDataSet):
-                continue
-            style = styles.get(block_id)
-            block_visibility = not attributes.HasBlockVisibility(
-                block
-            ) or attributes.GetBlockVisibility(block)
-            visible = (
-                style is not None
-                and style_actor_key(style) == actor_key
-                and style.visibility
-                and block_visibility
-            )
-            actor_attributes.SetBlockVisibility(block, visible)
-            if not visible or style is None:
-                continue
-            if style.color is not None:
-                actor_attributes.SetBlockColor(block, list(style.color))
-            actor_attributes.SetBlockOpacity(block, style.opacity)
-            self.set_block_point_attribute(actor_attributes, block, style.attribute)
-        mapper.SetCompositeDataDisplayAttributes(actor_attributes)
-        mapper.Modified()
-
-    def update_points_size_actors(self) -> None:
-        for size, size_actor in self.points_size_actors.items():
-            self.update_style_actor_attributes(size_actor.mapper, self.points_block_styles, size)
-
-    def update_edges_width_actors(self) -> None:
-        for width, width_actor in self.edges_width_actors.items():
-            self.update_style_actor_attributes(width_actor.mapper, self.edges_block_styles, width)
-
-    @staticmethod
-    def set_block_point_attribute(
-        attributes: vtkCompositeDataDisplayAttributes,
-        block: vtkDataSet,
-        attribute: BlockStyle | None,
-    ) -> None:
-        if attribute is None or not block.GetPointData().GetArray(attribute["name"]):
-            attributes.SetBlockScalarVisibility(block, False)  # noqa: FBT003 VTK API
-            return
-        lut = create_color_transfer_function(
-            attribute["points"],
-            attribute["minimum"],
-            attribute["maximum"],
-            attribute["item"],
-            attribute["no_data_color"],
-        )
-        # Field data mode keeps the active scalars shared with the polygons untouched
-        attributes.SetBlockScalarMode(block, VTK_SCALAR_MODE_USE_POINT_FIELD_DATA)
-        attributes.SetBlockArrayAccessMode(block, VTK_GET_ARRAY_BY_NAME)
-        attributes.SetBlockArrayName(block, attribute["name"])
-        attributes.SetBlockArrayComponent(block, attribute["item"])
-        attributes.SetBlockLookupTable(block, lut)
-        attributes.SetBlockScalarRange(
-            block, vtkVector2d(attribute["minimum"], attribute["maximum"])
-        )
-        attributes.SetBlockInterpolateScalarsBeforeMapping(block, True)  # noqa: FBT003 VTK API
-        attributes.SetBlockScalarVisibility(block, True)  # noqa: FBT003 VTK API
-
-    @staticmethod
-    def sync_mapper_display_attributes(
-        mapper: vtkCompositePolyDataMapper,
-        source_blocks: list[vtkDataObject | None],
-        new_blocks: list[vtkDataObject | None],
-    ) -> None:
-        attributes = mapper.GetCompositeDataDisplayAttributes()
-        synced_attributes = vtkCompositeDataDisplayAttributes()
-        color_rgb = [0.0, 0.0, 0.0]
-        for source_block, destination_block in zip(source_blocks, new_blocks, strict=False):
-            if source_block and destination_block:
-                if attributes.HasBlockColor(source_block):
-                    attributes.GetBlockColor(source_block, color_rgb)
-                    synced_attributes.SetBlockColor(destination_block, color_rgb)
-                if attributes.HasBlockVisibility(source_block):
-                    synced_attributes.SetBlockVisibility(
-                        destination_block, attributes.GetBlockVisibility(source_block)
-                    )
-                if attributes.HasBlockOpacity(source_block):
-                    synced_attributes.SetBlockOpacity(
-                        destination_block, attributes.GetBlockOpacity(source_block)
-                    )
-        mapper.SetCompositeDataDisplayAttributes(synced_attributes)
-
-    def sync_block_display_attributes(self, new_blocks: list[vtkDataObject | None]) -> None:
-        mapper = cast("vtkCompositePolyDataMapper", self.mapper)
-        self.sync_mapper_display_attributes(mapper, self.block_data_sets, new_blocks)
-        self.block_data_sets = new_blocks
-        self.update_points_size_actors()
-        self.update_edges_width_actors()
-        for block_id in self.block_styles:
-            self.update_block_colors(block_id)
-
     def restore_active_scalars(self, target: vtkDataSet) -> None:
         source = self.reader.GetOutputAsDataSet()
         if active_points := source.GetPointData().GetScalars():
             target.GetPointData().SetActiveScalars(active_points.GetName())
         if active_cells := source.GetCellData().GetScalars():
             target.GetCellData().SetActiveScalars(active_cells.GetName())
-
-    def sync_composite_pipeline(self, dataset: vtkDataObject) -> None:
-        new_blocks = self.extract_blocks(dataset)
-        self.sync_block_display_attributes(new_blocks)
-        self.mapper.SetInputDataObject(dataset)
-        for size_actor in self.points_size_actors.values():
-            size_actor.mapper.SetInputDataObject(dataset)
-        for width_actor in self.edges_width_actors.values():
-            width_actor.mapper.SetInputDataObject(dataset)
-        if self.pick_mapper and isinstance(dataset, vtkMultiBlockDataSet):
-            mapper = cast("vtkCompositePolyDataMapper", self.mapper)
-            attributes = mapper.GetCompositeDataDisplayAttributes()
-            self.pick_mapper.SetInputDataObject(self.prune_hidden_blocks(dataset, attributes))

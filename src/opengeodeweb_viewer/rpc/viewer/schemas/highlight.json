@@ -2,6 +2,9 @@
   "rpc": "highlight",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "x": {
       "type": "number"
     },
@@ -22,6 +25,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "x",
     "y",
     "field_type",

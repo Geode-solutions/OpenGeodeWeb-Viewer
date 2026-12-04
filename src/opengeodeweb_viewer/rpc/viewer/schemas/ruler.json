@@ -2,6 +2,9 @@
   "rpc": "ruler",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "points": {
       "type": "array",
       "items": {
@@ -17,6 +20,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "points"
   ],
   "additionalProperties": false,

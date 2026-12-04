@@ -26,5 +26,7 @@ class VtkModelLinesPointsAttributeVertexView(VtkModelView):
     def set_model_lines_points_vertex_attribute(
         self, params: schemas.Attribute
     ) -> schemas.AttributeResponse:
-        self.set_component_points_attribute(params.id, "lines", params.block_ids, params)
+        self.set_component_points_attribute(
+            params.viewer_id, params.id, "lines", params.block_ids, params
+        )
         return schemas.AttributeResponse()

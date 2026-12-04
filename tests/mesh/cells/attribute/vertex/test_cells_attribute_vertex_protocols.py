@@ -28,10 +28,12 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
         viewer_elements_type="cells",
     )
 
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "regular_grid_2d.vti"}],
     )
+    server.add_to_viewer(mesh_id)
 
 
 def test_cells_vertex_color_map(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -46,6 +48,7 @@ def test_cells_vertex_color_map(server: ServerMonitor, dataset_factory: Callable
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 0,
@@ -83,6 +86,7 @@ def test_cells_vertex_color_map_range_update(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 0,
@@ -113,6 +117,7 @@ def test_cells_vertex_color_map_range_update(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 0,
@@ -150,6 +155,7 @@ def test_cells_vertex_color_map_red_shift(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 0,
@@ -180,6 +186,7 @@ def test_cells_vertex_color_map_red_shift(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 0,
@@ -217,6 +224,7 @@ def test_cells_vertex_color_map_rainbow(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 0,
@@ -271,6 +279,7 @@ def test_cells_vertex_color_map_rainbow(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 0,
@@ -331,6 +340,7 @@ def test_cells_vertex_attribute_item(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 1,

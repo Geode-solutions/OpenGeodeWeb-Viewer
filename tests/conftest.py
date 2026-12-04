@@ -42,8 +42,8 @@ class ServerMonitor:
         self.images_dir_path = Path(__file__).parent.resolve() / "data" / "images"
         self.test_output_dir = Path(__file__).parent.resolve() / "tests_output"
         self.test_output_dir.mkdir(exist_ok=True)
+        self.view_ids: dict[str, str] = {}
         self._init_ws()
-        self._drain_initial_messages()
 
     def send(self, message: dict[str, Any]) -> None:
         # wslink 2 messages are msgpack-encoded and sent as (here, a single) binary chunk
@@ -114,13 +114,52 @@ class ServerMonitor:
         logger.info("thresholded error=%s", images_diff.GetThresholdedError())
         return images_diff.GetThresholdedError()
 
-    def compare_image(self, filename: str) -> bool:
-        self.call(VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["render"]["rpc"])
+    def create_viewer(self, viewer_id: str = "viewer_1") -> str:
+        self.call("opengeodeweb_viewer.viewer.create_viewer", [{"viewer_id": viewer_id}])
+        view_id = str(self.get_result("opengeodeweb_viewer.viewer.create_viewer")["view_id"])
+        self.view_ids[viewer_id] = view_id
+        self.call("viewport.image.push.observer.add", [view_id])
+        self._drain_initial_messages(view_id)
+        return view_id
+
+    def create_data_viewer(self, viewer_id: str = "viewer_1") -> str:
+        """A viewer drawn like the data references: black background, no orientation widget.
+        Kept as it is when the test already created it."""
+        if viewer_id in self.view_ids:
+            return self.view_ids[viewer_id]
+        view_id = self.create_viewer(viewer_id)
+        for name, params in (
+            ("set_background_color", {"color": {"red": 0, "green": 0, "blue": 0}}),
+            ("set_orientation_widget", {"marker": "none"}),
+        ):
+            rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict[name]["rpc"]
+            self.call(rpc, [{"viewer_id": viewer_id, **params}])
+            self.get_result(rpc)
+        return view_id
+
+    def add_to_viewer(self, data_id: str, viewer_id: str = "viewer_1") -> None:
+        rpc = (
+            VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["add_to_viewer"]["rpc"]
+        )
+        self.call(rpc, [{"viewer_id": viewer_id, "id": data_id}])
+        self.get_result(rpc)
+
+    def compare_image(self, filename: str, viewer_id: str = "viewer_1") -> bool:
+        view_id = self.view_ids[viewer_id]
+        render_rpc = (
+            VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["render"]["rpc"]
+        )
+        self.call(render_rpc, [{"viewer_id": viewer_id}])
         while True:
             response = self.get_response()
+            if response.get("id") == "rpc:" + render_rpc and "error" in response:
+                msg = f"{render_rpc} failed: {response['error']}"
+                raise RuntimeError(msg)
             result = response.get("result")
             if not isinstance(result, dict) or "image" not in result:
                 logger.info("response = %s", response)
+                continue
+            if str(result.get("id")) != view_id:
                 continue
             logger.info("response=%s", {**result, "image": f"<{len(result['image'])} bytes>"})
             if result["stale"]:
@@ -138,17 +177,20 @@ class ServerMonitor:
                 "args": [{"secret": "wslink-secret"}],
             }
         )
-        self.call("viewport.image.push.observer.add", [-1])
 
-    def _drain_initial_messages(self, timeout: float = 10.0) -> None:
+    def _drain_initial_messages(self, view_id: str, timeout: float = 10.0) -> None:
         self.ws.settimeout(timeout)
         self.get_result("viewport.image.push.observer.add")
-        # A fresh viewer then publishes its initial image, a reused one may not
+        # A fresh view then publishes its initial image, a reused one may not
         self.ws.settimeout(INITIAL_IMAGE_TIMEOUT)
         try:
             while True:
                 result = self.get_response().get("result")
-                if isinstance(result, dict) and "image" in result:
+                if (
+                    isinstance(result, dict)
+                    and "image" in result
+                    and str(result.get("id")) == view_id
+                ):
                     return
         except WebSocketTimeoutException:
             logger.info("No initial image received")

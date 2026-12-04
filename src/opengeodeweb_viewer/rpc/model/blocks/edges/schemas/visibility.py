@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import BlockIds, Visibility as VisibilityType
+from opengeodeweb_viewer.schema_types import BlockIds, ViewerId, Visibility as VisibilityType
 from opengeodeweb_microservice.schema_types import DataId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
@@ -14,6 +14,7 @@ class Visibility(DataClassJsonMixin):
 
     block_ids: BlockIds
     id: DataId
+    viewer_id: ViewerId
     visibility: VisibilityType
 
 

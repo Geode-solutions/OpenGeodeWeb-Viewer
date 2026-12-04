@@ -1,4 +1,5 @@
 from opengeodeweb_microservice.schema_types import DataId
+from opengeodeweb_viewer.schema_types import ViewerId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -14,6 +15,7 @@ class Explode(DataClassJsonMixin):
 
     explode_factor: float
     ids: List[DataId]
+    viewer_id: ViewerId
 
 
 @dataclass

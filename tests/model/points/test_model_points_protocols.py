@@ -45,7 +45,7 @@ def test_points_visibility(server: ServerMonitor, dataset_factory: Callable[...,
     server.call(
         VtkModelPointsView.model_points_prefix
         + VtkModelPointsView.model_points_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": model_id, "visibility": True}],
     )
     assert server.compare_image("model/points/visibility.jpeg")
 
@@ -57,7 +57,7 @@ def test_points_size(server: ServerMonitor, dataset_factory: Callable[..., str])
     server.call(
         VtkModelPointsView.model_points_prefix
         + VtkModelPointsView.model_points_schemas_dict["size"]["rpc"],
-        [{"id": model_id, "size": 20}],
+        [{"viewer_id": "viewer_1", "id": model_id, "size": 20}],
     )
     assert server.compare_image("model/points/size.jpeg")
 
@@ -69,18 +69,19 @@ def test_surfaces_points_color(server: ServerMonitor, dataset_factory: Callable[
     server.call(
         VtkModelSurfacesPointsView.model_surfaces_points_prefix
         + VtkModelSurfacesPointsView.model_surfaces_points_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": surfaces_ids, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": model_id, "block_ids": surfaces_ids, "visibility": True}],
     )
     server.call(
         VtkModelSurfacesPointsView.model_surfaces_points_prefix
         + VtkModelSurfacesPointsView.model_surfaces_points_schemas_dict["size"]["rpc"],
-        [{"id": model_id, "block_ids": surfaces_ids, "size": 8}],
+        [{"viewer_id": "viewer_1", "id": model_id, "block_ids": surfaces_ids, "size": 8}],
     )
     server.call(
         VtkModelSurfacesPointsView.model_surfaces_points_prefix
         + VtkModelSurfacesPointsView.model_surfaces_points_schemas_dict["color"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": surfaces_ids,
                 "color": {"red": 255, "green": 0, "blue": 0, "alpha": 1.0},
@@ -97,18 +98,19 @@ def test_lines_points_size(server: ServerMonitor, dataset_factory: Callable[...,
     server.call(
         VtkModelLinesPointsView.model_lines_points_prefix
         + VtkModelLinesPointsView.model_lines_points_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": lines_ids, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": model_id, "block_ids": lines_ids, "visibility": True}],
     )
     server.call(
         VtkModelLinesPointsView.model_lines_points_prefix
         + VtkModelLinesPointsView.model_lines_points_schemas_dict["size"]["rpc"],
-        [{"id": model_id, "block_ids": lines_ids, "size": 14}],
+        [{"viewer_id": "viewer_1", "id": model_id, "block_ids": lines_ids, "size": 14}],
     )
     server.call(
         VtkModelLinesPointsView.model_lines_points_prefix
         + VtkModelLinesPointsView.model_lines_points_schemas_dict["color"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": lines_ids,
                 "color": {"red": 0, "green": 0, "blue": 255, "alpha": 1.0},
@@ -127,7 +129,7 @@ def test_surfaces_points_hidden_blocks(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": surfaces_ids, "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": model_id, "block_ids": surfaces_ids, "visibility": False}],
     )
     assert server.compare_image("model/points/surfaces_points_hidden_blocks.jpeg")
 
@@ -140,7 +142,7 @@ def test_surfaces_points_explode(
 
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["explode"]["rpc"],
-        [{"ids": [model_id], "explode_factor": 1.0}],
+        [{"viewer_id": "viewer_1", "ids": [model_id], "explode_factor": 1.0}],
     )
     assert server.compare_image("model/points/surfaces_points_explode.jpeg")
 
@@ -152,13 +154,14 @@ def test_surface_points_size(server: ServerMonitor, dataset_factory: Callable[..
     server.call(
         VtkModelSurfacesPointsView.model_surfaces_points_prefix
         + VtkModelSurfacesPointsView.model_surfaces_points_schemas_dict["size"]["rpc"],
-        [{"id": model_id, "block_ids": [45], "size": 20}],
+        [{"viewer_id": "viewer_1", "id": model_id, "block_ids": [45], "size": 20}],
     )
     server.call(
         VtkModelSurfacesPointsView.model_surfaces_points_prefix
         + VtkModelSurfacesPointsView.model_surfaces_points_schemas_dict["color"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": [45],
                 "color": {"red": 0, "green": 255, "blue": 0, "alpha": 1.0},
@@ -180,6 +183,7 @@ def test_surfaces_points_attribute(
         + attribute_view.model_surfaces_points_attribute_vertex_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": surfaces_ids,
                 "name": "unique vertices",
@@ -204,6 +208,7 @@ def test_surfaces_points_opacity(
         + VtkModelSurfacesPointsView.model_surfaces_points_schemas_dict["color"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": surfaces_ids,
                 "color": {"red": 255, "green": 0, "blue": 0, "alpha": 0.2},

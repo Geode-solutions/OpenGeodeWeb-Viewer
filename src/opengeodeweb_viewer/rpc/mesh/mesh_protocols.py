@@ -16,12 +16,7 @@ from vtkmodules.vtkRenderingCore import (
 
 # Local application imports
 from opengeodeweb_viewer.basemap_compose import mosaic, read_tiles
-from opengeodeweb_viewer.basemap_drape import (
-    BASEMAP_POLYGON_OFFSET_UNITS,
-    DETAIL_POLYGON_OFFSET_UNITS,
-    style_basemap,
-)
-from opengeodeweb_viewer.basemap_pipeline import compose, retexture
+from opengeodeweb_viewer.basemap_pipeline import compose, retexture, style_basemap_object
 from opengeodeweb_viewer.object.object_methods import VtkObjectView
 from opengeodeweb_viewer.typed_rpc import typed_rpc
 from opengeodeweb_viewer.utils_functions import (
@@ -38,6 +33,7 @@ if TYPE_CHECKING:
     from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
 
     from opengeodeweb_viewer.basemap_compose import LayerState
+    from opengeodeweb_viewer.viewer import Viewer, ViewerObject
 
 logger = logging.getLogger(__name__)
 
@@ -74,23 +70,24 @@ class VtkMeshView(VtkObjectView):
 
     @typed_rpc(mesh_prefix, schemas.deregister_route)
     def deregister_mesh(self, params: schemas.Deregister) -> schemas.DeregisterResponse:
-        self.remove_object(params.id)
+        self.deregister_dataset(params.id)
         return schemas.DeregisterResponse()
 
     @typed_rpc(mesh_prefix, schemas.visibility_route)
     def set_mesh_visibility(self, params: schemas.Visibility) -> schemas.VisibilityResponse:
-        self.set_visibility(params.id, visibility=params.visibility)
+        self.set_visibility(params.viewer_id, params.id, visibility=params.visibility)
         return schemas.VisibilityResponse()
 
     @typed_rpc(mesh_prefix, schemas.color_route)
     def set_mesh_color(self, params: schemas.Color) -> schemas.ColorResponse:
         color = params.color
-        self.set_color(params.id, color)
+        self.set_color(params.viewer_id, params.id, color)
         return schemas.ColorResponse()
 
     @typed_rpc(mesh_prefix, schemas.apply_textures_route)
     def mesh_apply_textures(self, params: schemas.ApplyTextures) -> schemas.ApplyTexturesResponse:
         mesh_id = params.id
+        viewer_object = self.get_viewer_object(params.viewer_id, mesh_id)
         for tex_info in params.textures:
             texture_id = tex_info.id
             texture_data = Data.get(texture_id)
@@ -106,14 +103,9 @@ class VtkMeshView(VtkObjectView):
             texture = vtkTexture()
             texture.SetInputConnection(texture_reader.GetOutputPort())
             texture.InterpolateOn()
-            pipeline = self.get_vtk_pipeline(mesh_id)
-            output = pipeline.reader.GetOutputAsDataSet()
-            array = output.GetPointData().GetArray(tex_info.texture_name)
-            if array:
-                output.GetPointData().SetTCoords(array)
-            pipeline.filter.Modified()
-            pipeline.filter.Update()
-            pipeline.actor.SetTexture(texture)
+            # The texture coordinates are the viewer's own: another viewer may map another texture
+            viewer_object.set_texture_coordinates(tex_info.texture_name)
+            viewer_object.actor.SetTexture(texture)
         return schemas.ApplyTexturesResponse()
 
     @typed_rpc(mesh_prefix, schemas.apply_basemap_route)
@@ -146,23 +138,20 @@ class VtkMeshView(VtkObjectView):
         compose(basemap, (params.rows * tile_shape[0], params.columns * tile_shape[1]))
         output = pipeline.reader.GetOutputAsDataSet()
         output.GetPointData().SetTCoords(output.GetPointData().GetArray("basemap_uv"))
-        pipeline.filter.Modified()
-        pipeline.filter.Update()
-        style_basemap(
-            pipeline.actor,
-            pipeline.mapper,
-            (
-                BASEMAP_POLYGON_OFFSET_UNITS
-                if params.detail_of is None
-                else DETAIL_POLYGON_OFFSET_UNITS
-            ),
-        )
+        self.refresh_filters(pipeline)
+        # A basemap is a global setting: every viewer showing the data draws it
+        for viewer_object in self.viewer_objects_of(pipeline):
+            style_basemap_object(basemap, viewer_object)
         if pipeline.basemap is not None:
             basemap.drape_ids = pipeline.basemap.drape_ids
-            basemap.drape_actor = pipeline.basemap.drape_actor
         pipeline.basemap = basemap
+        # The base map lies under the data of every viewer; a detail follows the camera of the
+        # viewer that asked for it, which adds it
+        if basemap.detail_of is None:
+            for viewer in self.get_viewers().values():
+                self.add_object(viewer, params.id)
         # A basemap rebuilt while the data is clipped or exploded follows it at once
-        self.clip_basemap(pipeline)
+        self.clip_basemaps(params.id)
         self.mark_basemaps_dirty()
         return schemas.ApplyBasemapResponse()
 
@@ -180,8 +169,10 @@ class VtkMeshView(VtkObjectView):
         basemap.layers = layers
         if basemap.images:
             compose(basemap, next(iter(basemap.images.values())).shape[:2])
-            # Same geometry: the existing actors only get the new textures
-            retexture(self.get_data_base(), pipeline)
+            # Same geometry: the existing actors of every viewer only get the new textures
+            for viewer in self.get_viewers().values():
+                if (viewer_object := viewer.objects.get(params.id)) is not None:
+                    retexture(pipeline, viewer_object, viewer)
         return schemas.BasemapLayersResponse()
 
     @typed_rpc(mesh_prefix, schemas.basemap_drape_route)
@@ -192,43 +183,42 @@ class VtkMeshView(VtkObjectView):
             raise ValueError(msg)
         pipeline.basemap.drape_ids = list(params.data_ids)
         # Cut like the data it now lies under
-        self.clip_basemap(pipeline)
+        self.clip_basemaps(params.id)
         self.mark_basemaps_dirty()
         return schemas.BasemapDrapeResponse()
 
-    def display_attribute_on_vertices(self, data_id: str, attribute: AttributeProtocol) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
-        name = attribute.name
-        pipeline.reader.GetOutputAsDataSet().GetPointData().SetActiveScalars(name)
-        pipeline.filter.Update()
-        if active_ds := pipeline.mapper.GetInputDataObject(0, 0):
-            active_ds.GetPointData().SetActiveScalars(name)
-        pipeline.mapper.ScalarVisibilityOn()
-        pipeline.mapper.SetScalarModeToUsePointData()
-        pipeline.mapper.ColorByArrayComponent(name, attribute.item)
-        self.setup_color_map(data_id, attribute)
+    def display_attribute_on_vertices(
+        self, viewer_id: str, data_id: str, attribute: AttributeProtocol
+    ) -> None:
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        viewer_object.color_by_array(attribute.name, attribute.item, is_point=True)
+        self.setup_color_map(viewer, viewer_object, attribute)
 
-    def display_attribute_on_points(self, data_id: str, attribute: AttributeProtocol) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
-        self.ensure_points_actor(pipeline)
-        if pipeline.points_mapper is None:
+    def display_attribute_on_points(
+        self, viewer_id: str, data_id: str, attribute: AttributeProtocol
+    ) -> None:
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        self.ensure_points_actor(viewer, viewer_object)
+        if viewer_object.points_mapper is None:
             return
-        pipeline.points_color_map_key = self.display_attribute_on_style_mapper(
-            pipeline.points_mapper, pipeline.points_scalar_bar, attribute
+        viewer_object.points_color_map_key = self.display_attribute_on_style_mapper(
+            viewer_object.points_mapper, viewer_object.points_scalar_bar, attribute
         )
-        self.update_style_scalar_bars_visibility(pipeline)
-        self.update_scalar_bars_layout()
+        self.update_style_scalar_bars_visibility(viewer_object)
+        self.update_scalar_bars_layout(viewer)
 
-    def display_attribute_on_edges(self, data_id: str, attribute: AttributeProtocol) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
-        self.ensure_edges_actor(pipeline)
-        if pipeline.edges_mapper is None:
+    def display_attribute_on_edges(
+        self, viewer_id: str, data_id: str, attribute: AttributeProtocol
+    ) -> None:
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        self.ensure_edges_actor(viewer, viewer_object)
+        if viewer_object.edges_mapper is None:
             return
-        pipeline.edges_color_map_key = self.display_attribute_on_style_mapper(
-            pipeline.edges_mapper, pipeline.edges_scalar_bar, attribute
+        viewer_object.edges_color_map_key = self.display_attribute_on_style_mapper(
+            viewer_object.edges_mapper, viewer_object.edges_scalar_bar, attribute
         )
-        self.update_style_scalar_bars_visibility(pipeline)
-        self.update_scalar_bars_layout()
+        self.update_style_scalar_bars_visibility(viewer_object)
+        self.update_scalar_bars_layout(viewer)
 
     def display_attribute_on_style_mapper(
         self,
@@ -263,57 +253,44 @@ class VtkMeshView(VtkObjectView):
             tuple(attribute.points),
         )
 
-    def display_attribute_on_cells(self, data_id: str, attribute: AttributeProtocol) -> None:
-        pipeline = self.get_vtk_pipeline(data_id)
-        name = attribute.name
-        pipeline.reader.GetOutputAsDataSet().GetCellData().SetActiveScalars(name)
-        pipeline.filter.Update()
-        if active_ds := pipeline.mapper.GetInputDataObject(0, 0):
-            active_ds.GetCellData().SetActiveScalars(name)
-        pipeline.mapper.ScalarVisibilityOn()
-        pipeline.mapper.SetScalarModeToUseCellData()
-        pipeline.mapper.ColorByArrayComponent(name, attribute.item)
-        self.setup_color_map(data_id, attribute)
+    def display_attribute_on_cells(
+        self, viewer_id: str, data_id: str, attribute: AttributeProtocol
+    ) -> None:
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        viewer_object.color_by_array(attribute.name, attribute.item, is_point=False)
+        self.setup_color_map(viewer, viewer_object, attribute)
 
-    def display_scalar_range(self, data_id: str, minimum: float, maximum: float) -> None:
-        logger.debug("Setting scalar range for %s to (%s, %s)", data_id, minimum, maximum)
-        data = self.get_vtk_pipeline(data_id)
-        data.mapper.SetScalarRange(minimum, maximum)
-        data.mapper.GetLookupTable().SetRange(minimum, maximum)
-        data.mapper.UseLookupTableScalarRangeOff()
-        self.update_style_scalar_bars_visibility(data)
-        self.update_scalar_bars_layout()
-
-    def setup_color_map(self, data_id: str, attribute: AttributeProtocol) -> None:
-        data = self.get_vtk_pipeline(data_id)
+    def setup_color_map(
+        self, viewer: Viewer, viewer_object: ViewerObject, attribute: AttributeProtocol
+    ) -> None:
+        mapper = viewer_object.mapper
         minimum = attribute.minimum
         maximum = attribute.maximum
         lut = create_color_transfer_function(
             attribute.points, minimum, maximum, attribute.item, attribute.no_data_color
         )
-        data.mapper.SetLookupTable(lut)
-        data.color_map_points = list(attribute.points)
+        mapper.SetLookupTable(lut)
+        viewer_object.color_map_points = list(attribute.points)
 
-        data.mapper.SetScalarRange(minimum, maximum)
+        mapper.SetScalarRange(minimum, maximum)
         lut.SetRange(minimum, maximum)
-        data.mapper.UseLookupTableScalarRangeOff()
-        data.mapper.InterpolateScalarsBeforeMappingOn()
+        mapper.UseLookupTableScalarRangeOff()
+        mapper.InterpolateScalarsBeforeMappingOn()
 
-        data.scalar_bar.SetLookupTable(lut)
-        data.scalar_bar.VisibilityOn()
-        self.update_style_scalar_bars_visibility(data)
-        self.update_scalar_bars_layout()
+        viewer_object.scalar_bar.SetLookupTable(lut)
+        viewer_object.scalar_bar.VisibilityOn()
+        self.update_style_scalar_bars_visibility(viewer_object)
+        self.update_scalar_bars_layout(viewer)
 
     @typed_rpc(mesh_prefix, schemas.highlight_route)
     def set_mesh_highlight(self, params: schemas.Highlight) -> schemas.HighlightResponse:
         pipeline = self.get_vtk_pipeline(params.id)
+        highlight = self.get_viewer_object(params.viewer_id, params.id).highlight
         if params.visibility:
             dataset = pipeline.reader.GetOutputDataObject(0)
-            pipeline.highlight.mapper.SetInputDataObject(dataset)
+            highlight.mapper.SetInputDataObject(dataset)
         else:
-            pipeline.highlight.mapper.SetInputConnection(
-                pipeline.highlight.extract_selection.GetOutputPort()
-            )
-        pipeline.highlight.actor.SetVisibility(params.visibility)
-        self.render(-1)
+            highlight.mapper.SetInputConnection(highlight.extract_selection.GetOutputPort())
+        highlight.actor.SetVisibility(params.visibility)
+        self.render(params.viewer_id)
         return schemas.HighlightResponse()

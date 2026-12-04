@@ -28,10 +28,12 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
         viewer_elements_type="edges",
     )
 
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "edged_curve3D.vtp"}],
     )
+    server.add_to_viewer(mesh_id)
 
 
 def test_edges_edge_color_map(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -44,6 +46,7 @@ def test_edges_edge_color_map(server: ServerMonitor, dataset_factory: Callable[.
         + VtkMeshEdgesAttributeEdgeView.mesh_edges_attribute_edge_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "cycle_id",
                 "item": 0,
@@ -79,6 +82,7 @@ def test_edges_edge_color_map_range_update(
         + VtkMeshEdgesAttributeEdgeView.mesh_edges_attribute_edge_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "cycle_id",
                 "item": 0,
@@ -107,6 +111,7 @@ def test_edges_edge_color_map_range_update(
         + VtkMeshEdgesAttributeEdgeView.mesh_edges_attribute_edge_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "cycle_id",
                 "item": 0,
@@ -142,6 +147,7 @@ def test_edges_edge_color_map_rainbow(
         + VtkMeshEdgesAttributeEdgeView.mesh_edges_attribute_edge_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "cycle_id",
                 "item": 0,
@@ -194,6 +200,7 @@ def test_edges_edge_color_map_rainbow(
         + VtkMeshEdgesAttributeEdgeView.mesh_edges_attribute_edge_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "cycle_id",
                 "item": 0,
@@ -252,6 +259,7 @@ def test_edges_edge_attribute_item(
         + VtkMeshEdgesAttributeEdgeView.mesh_edges_attribute_edge_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "cycle_id",
                 "item": 1,

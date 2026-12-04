@@ -24,5 +24,5 @@ class VtkMeshPolygonsAttributePolygonView(VtkMeshView):
     def set_mesh_polygons_polygon_attribute(
         self, params: schemas.Attribute
     ) -> schemas.AttributeResponse:
-        self.display_attribute_on_cells(params.id, params)
+        self.display_attribute_on_cells(params.viewer_id, params.id, params)
         return schemas.AttributeResponse()

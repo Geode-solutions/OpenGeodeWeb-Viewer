@@ -2,6 +2,9 @@
   "rpc": "clipping_planes",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "ids": {
       "type": "array",
       "items": {
@@ -42,6 +45,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "ids",
     "planes"
   ],

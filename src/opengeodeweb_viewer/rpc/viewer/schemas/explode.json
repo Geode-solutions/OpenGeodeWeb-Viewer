@@ -2,6 +2,9 @@
   "rpc": "explode",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "ids": {
       "type": "array",
       "items": {
@@ -15,6 +18,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "ids",
     "explode_factor"
   ],

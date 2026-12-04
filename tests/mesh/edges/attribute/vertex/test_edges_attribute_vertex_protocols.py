@@ -41,10 +41,12 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
         viewer_elements_type="edges",
     )
 
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "attributed_edged_curve.vtp"}],
     )
+    server.add_to_viewer(mesh_id)
 
 
 def test_edges_vertex_color_map(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -59,6 +61,7 @@ def test_edges_vertex_color_map(server: ServerMonitor, dataset_factory: Callable
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "vertex_attribute",
                 "item": 0,
@@ -96,6 +99,7 @@ def test_edges_vertex_color_map_range_update(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "vertex_attribute",
                 "item": 0,
@@ -126,6 +130,7 @@ def test_edges_vertex_color_map_range_update(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "vertex_attribute",
                 "item": 0,
@@ -163,6 +168,7 @@ def test_edges_vertex_color_map_red_shift(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "vertex_attribute",
                 "item": 0,
@@ -193,6 +199,7 @@ def test_edges_vertex_color_map_red_shift(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "vertex_attribute",
                 "item": 0,
@@ -230,6 +237,7 @@ def test_edges_vertex_color_map_rainbow(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "vertex_attribute",
                 "item": 0,
@@ -284,6 +292,7 @@ def test_edges_vertex_color_map_rainbow(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "vertex_attribute",
                 "item": 0,
@@ -344,6 +353,7 @@ def test_edges_vertex_attribute_item(
         ],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 1,
@@ -378,19 +388,21 @@ HAT_ATTRIBUTE = {
 
 def register_hat_with_edges(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     dataset_factory(data_id=mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "hat.vtp"}],
     )
+    server.add_to_viewer(mesh_id)
     server.call(
         VtkMeshEdgesView.mesh_edges_prefix
         + VtkMeshEdgesView.mesh_edges_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": True}],
     )
     server.call(
         VtkMeshEdgesView.mesh_edges_prefix
         + VtkMeshEdgesView.mesh_edges_schemas_dict["width"]["rpc"],
-        [{"id": mesh_id, "width": 4}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "width": 4}],
     )
 
 
@@ -400,7 +412,7 @@ def set_edges_vertex_attribute(server: ServerMonitor, attribute: dict[str, objec
         + VtkMeshEdgesAttributeVertexView.mesh_edges_attribute_vertex_schemas_dict["attribute"][
             "rpc"
         ],
-        [{"id": mesh_id, **attribute}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, **attribute}],
     )
 
 
@@ -424,7 +436,7 @@ def test_polygons_edges_shared_scalar_bar(
         + VtkMeshPolygonsAttributeVertexView.mesh_polygons_attribute_vertex_schemas_dict[
             "attribute"
         ]["rpc"],
-        [{"id": mesh_id, **HAT_ATTRIBUTE}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, **HAT_ATTRIBUTE}],
     )
     set_edges_vertex_attribute(server, HAT_ATTRIBUTE)
     # Same attribute and color map: one scalar bar only
@@ -440,7 +452,13 @@ def test_polygons_edges_attribute_then_color(
     server.call(
         VtkMeshEdgesView.mesh_edges_prefix
         + VtkMeshEdgesView.mesh_edges_schemas_dict["color"]["rpc"],
-        [{"id": mesh_id, "color": {"red": 255, "green": 0, "blue": 0, "alpha": 1.0}}],
+        [
+            {
+                "viewer_id": "viewer_1",
+                "id": mesh_id,
+                "color": {"red": 255, "green": 0, "blue": 0, "alpha": 1.0},
+            }
+        ],
     )
     # Red edges, no edges scalar bar
     assert server.compare_image("mesh/edges/polygons_edges_attribute_then_color.jpeg")
@@ -455,7 +473,7 @@ def test_polygons_edges_attribute_then_opacity(
     server.call(
         VtkMeshEdgesView.mesh_edges_prefix
         + VtkMeshEdgesView.mesh_edges_schemas_dict["opacity"]["rpc"],
-        [{"id": mesh_id, "opacity": 0.5}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "opacity": 0.5}],
     )
     # Edges keep their color map, only more transparent
     assert server.compare_image("mesh/edges/polygons_edges_attribute_then_opacity.jpeg")
@@ -469,7 +487,7 @@ def test_polygons_edges_hidden_with_object(
     set_edges_vertex_attribute(server, HAT_ATTRIBUTE)
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": False}],
     )
     # Empty scene: no edges, no scalar bar
     assert server.compare_image("mesh/edges/polygons_edges_hidden_with_object.jpeg")
@@ -483,14 +501,14 @@ def test_polygons_points_and_edges_shared_scalar_bar(
     server.call(
         VtkMeshPointsView.mesh_points_prefix
         + VtkMeshPointsView.mesh_points_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": True}],
     )
     server.call(
         VtkMeshPointsAttributeVertexView.mesh_points_attribute_vertex_prefix
         + VtkMeshPointsAttributeVertexView.mesh_points_attribute_vertex_schemas_dict["attribute"][
             "rpc"
         ],
-        [{"id": mesh_id, **HAT_ATTRIBUTE}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, **HAT_ATTRIBUTE}],
     )
     set_edges_vertex_attribute(server, HAT_ATTRIBUTE)
     # Same attribute and color map on points and edges: one scalar bar only
@@ -503,7 +521,7 @@ def set_polygons_vertex_attribute(server: ServerMonitor) -> None:
         + VtkMeshPolygonsAttributeVertexView.mesh_polygons_attribute_vertex_schemas_dict[
             "attribute"
         ]["rpc"],
-        [{"id": mesh_id, **HAT_ATTRIBUTE}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, **HAT_ATTRIBUTE}],
     )
 
 
@@ -526,7 +544,13 @@ def test_polygons_color_after_shared_scalar_bar(
     server.call(
         VtkMeshPolygonsView.mesh_polygons_prefix
         + VtkMeshPolygonsView.mesh_polygons_schemas_dict["color"]["rpc"],
-        [{"id": mesh_id, "color": {"red": 255, "green": 255, "blue": 255, "alpha": 1.0}}],
+        [
+            {
+                "viewer_id": "viewer_1",
+                "id": mesh_id,
+                "color": {"red": 255, "green": 255, "blue": 255, "alpha": 1.0},
+            }
+        ],
     )
     # Polygons back to a constant color: the edges keep their attribute and get their own bar
     assert server.compare_image("mesh/edges/polygons_color_after_shared_scalar_bar.jpeg")

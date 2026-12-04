@@ -22,5 +22,5 @@ class VtkModelLinesAttributeVertexView(VtkModelView):
     def set_model_lines_vertex_attribute(
         self, params: schemas.Attribute
     ) -> schemas.AttributeResponse:
-        self.display_attribute_on_vertices(params.id, params.block_ids, params)
+        self.display_attribute_on_vertices(params.viewer_id, params.id, params.block_ids, params)
         return schemas.AttributeResponse()

@@ -2,6 +2,9 @@
   "rpc": "set_orientation_widget",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "marker": {
       "type": "string",
       "enum": [
@@ -12,6 +15,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "marker"
   ],
   "additionalProperties": false,

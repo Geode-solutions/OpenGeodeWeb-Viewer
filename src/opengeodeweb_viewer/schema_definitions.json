@@ -13,10 +13,13 @@
   "AttributeRangeMinimum": {
     "type": "number"
   },
+  "BlockId": {
+    "type": "integer"
+  },
   "BlockIds": {
     "type": "array",
     "items": {
-      "title": "ViewerId",
+      "title": "BlockId",
       "type": "integer"
     },
     "minItems": 1
@@ -250,7 +253,8 @@
     ]
   },
   "ViewerId": {
-    "type": "integer"
+    "type": "string",
+    "minLength": 1
   },
   "ViewerObjectType": {
     "type": "string",
