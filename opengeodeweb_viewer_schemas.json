@@ -5534,11 +5534,6 @@
         "rpc": "update_data",
         "type": "object",
         "properties": {
-          "viewer_id": {
-            "title": "ViewerId",
-            "type": "string",
-            "minLength": 1
-          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -5547,7 +5542,6 @@
           }
         },
         "required": [
-          "viewer_id",
           "id"
         ],
         "additionalProperties": false,

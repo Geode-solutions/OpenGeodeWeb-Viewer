@@ -1006,8 +1006,7 @@ export interface ImportProjectResponse {
 }
 
 export interface ViewerUpdateDataParams {
-    id:        DataId;
-    viewer_id: ViewerId;
+    id: DataId;
 }
 
 export interface ViewerUpdateDataResponse {

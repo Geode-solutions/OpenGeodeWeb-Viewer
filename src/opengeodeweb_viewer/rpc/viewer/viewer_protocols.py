@@ -208,8 +208,8 @@ class VtkViewerView(VtkObjectView):
     @typed_rpc(viewer_prefix, schemas.update_data_route)
     def update_data(self, params: schemas.UpdateData) -> schemas.UpdateDataResponse:
         data = self.get_vtk_pipeline(params.id)
-        # Validates the viewer: the new data reaches every viewer showing it
-        self.get_viewer_object(params.viewer_id, params.id)
+        # The reader is shared by every viewer showing the data: its new output reaches all of
+        # them, so the RPC has no viewer
         reader = data.reader
         reader.Update()
         output = reader.GetOutputDataObject(0)
