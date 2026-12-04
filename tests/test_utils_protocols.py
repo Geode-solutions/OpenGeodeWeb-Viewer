@@ -54,7 +54,7 @@ def test_reset_project_after_import(
     assert server.compare_image("viewer/import_project.jpeg") is True
 
 
-def test_scene_style_after_import(server: ServerMonitor) -> None:
+def test_viewer_style_after_import(server: ServerMonitor) -> None:
     server.create_viewer()
     server.call(
         VtkUtilsView.utils_prefix + VtkUtilsView.utils_schemas_dict["import_project"]["rpc"]

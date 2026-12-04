@@ -122,7 +122,7 @@ class VtkViewerView(VtkObjectView):
             font_family=params.font_family.value,
             opacity=params.opacity,
         )
-        self.apply_scene_text_style(params.viewer_id)
+        self.apply_viewer_text_style(params.viewer_id)
         return schemas.SetTextStyleResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_orientation_widget_route)

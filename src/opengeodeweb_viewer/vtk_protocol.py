@@ -159,7 +159,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
     def get_viewer_object(self, viewer_id: str, data_id: str) -> ViewerObject:
         return viewer_object_of(self.get_viewer(viewer_id), data_id)
 
-    def apply_scene_text_style(self, viewer_id: str) -> None:
+    def apply_viewer_text_style(self, viewer_id: str) -> None:
         viewer = self.get_viewer(viewer_id)
         viewer.apply_text_style()
         self.update_scalar_bars_layout(viewer)
