@@ -149,3 +149,15 @@ def test_a_filter_change_refits_the_grid_scale_of_its_viewer_once() -> None:
     view.set_shrink(viewer, ["a", "b"], 0.5)
     assert view.update_viewer_filter.call_count == 2
     view.fit_grid_scale.assert_called_once_with(viewer)
+
+
+def test_reset_keeps_the_renderers_of_the_render_window() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    viewer = Viewer.create("viewer_1", object_id_map)
+    renderers = viewer.render_window.GetRenderers().GetNumberOfItems()
+    widget = viewer.widget
+    for _ in range(3):
+        viewer.reset()
+    assert viewer.render_window.GetRenderers().GetNumberOfItems() == renderers
+    assert viewer.widget is widget
+    viewer.dispose()

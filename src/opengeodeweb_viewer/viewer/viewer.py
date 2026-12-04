@@ -51,6 +51,7 @@ class Viewer:
     object_id_map: vtkObjectIdMap
     grid_scale: vtkCubeAxesActor = field(init=False)
     axes: vtkAxesActor = field(init=False)
+    interactor: vtkGenericRenderWindowInteractor = field(init=False)
     widget: vtkOrientationMarkerWidget = field(init=False)
     ruler: RulerPipeline = field(init=False)
     text_style: TextStyle = field(init=False)
@@ -60,6 +61,21 @@ class Viewer:
     objects: dict[str, ViewerObject] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        # The interactor and the axes widget own a renderer in the render window: they are built
+        # once, a reset building them again would leave the previous ones in it
+        render_window_interactor = vtkGenericRenderWindowInteractor()
+        render_window_interactor.SetRenderWindow(self.render_window)
+        render_window_interactor.SetInteractorStyle(vtkInteractorStyleTrackball())
+        render_window_interactor.EnableRenderOff()
+        self.interactor = render_window_interactor
+        widget = vtkOrientationMarkerWidget()
+        widget.SetInteractor(render_window_interactor)
+        widget.SetViewport(0.8, 0.0, 1, 0.2)
+        self.axes = vtkAxesActor()
+        widget.SetOrientationMarker(self.axes)
+        widget.EnabledOn()
+        widget.InteractiveOff()
+        self.widget = widget
         self.reset()
 
     @classmethod
@@ -105,21 +121,6 @@ class Viewer:
         grid_scale.VisibilityOff()
         self.grid_scale = grid_scale
         renderer.AddActor(grid_scale)
-
-        render_window_interactor = vtkGenericRenderWindowInteractor()
-        render_window_interactor.SetRenderWindow(self.render_window)
-        style = vtkInteractorStyleTrackball()
-        render_window_interactor.SetInteractorStyle(style)
-        render_window_interactor.EnableRenderOff()
-        widget = vtkOrientationMarkerWidget()
-        widget.SetInteractor(render_window_interactor)
-        widget.SetViewport(0.8, 0.0, 1, 0.2)
-        axes = vtkAxesActor()
-        widget.SetOrientationMarker(axes)
-        widget.EnabledOn()
-        widget.InteractiveOff()
-        self.axes = axes
-        self.widget = widget
 
         ruler = RulerPipeline()
         ruler.add_to_renderer(renderer)
