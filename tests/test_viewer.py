@@ -137,3 +137,15 @@ def test_disposing_every_viewer_empties_the_viewers_and_the_publisher() -> None:
     view.dispose_viewers()
     assert viewers == {}
     assert publisher.trackingViews == {}
+
+
+def test_a_filter_change_refits_the_grid_scale_of_its_viewer_once() -> None:
+    view = VtkView()
+    viewer = Mock(objects={"a": Mock(), "b": Mock()})
+    view.get_vtk_pipeline = Mock()  # type: ignore[method-assign]
+    view.update_viewer_filter = Mock()  # type: ignore[method-assign]
+    view.mark_basemaps_dirty = Mock()  # type: ignore[method-assign]
+    view.fit_grid_scale = Mock()  # type: ignore[method-assign]
+    view.set_shrink(viewer, ["a", "b"], 0.5)
+    assert view.update_viewer_filter.call_count == 2
+    view.fit_grid_scale.assert_called_once_with(viewer)

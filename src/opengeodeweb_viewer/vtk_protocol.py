@@ -259,7 +259,11 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             viewer_object.filters.filter.Update()
 
     def update_viewer_filter(self, viewer_object: ViewerObject, pipeline: VtkPipeline) -> None:
-        """Run the filter chain of a data in one viewer: other viewers keep their own."""
+        """Run the filter chain of a data in one viewer: other viewers keep their own.
+
+        A shown grid scale keeps its bounds on render: the caller refits it once, with
+        fit_grid_scale, after it changed the filters of all its data.
+        """
         filters = viewer_object.filters
         current_input_port = (
             filters.slice_filter.GetOutputPort()
@@ -296,8 +300,6 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                 else pipeline.reader.GetOutputAsDataSet()
             )
             pipeline.restore_active_scalars(target_dataset)
-        # A shown grid scale keeps its bounds on render, so refit it on geometry changes
-        self.fit_grid_scale()
 
     def set_clipping_planes(
         self, viewer: Viewer, data_ids: list[str], planes_data: list[Plane]
@@ -321,6 +323,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         for data_id, basemap in viewer_basemaps(database, viewer):
             if not set(basemap.drape_ids).isdisjoint(data_ids):
                 self.clip_basemap(viewer, data_id)
+        self.fit_grid_scale(viewer)
         self.mark_basemaps_dirty(data_ids, viewer)
 
     def clip_basemap(self, viewer: Viewer, data_id: str) -> None:
@@ -374,6 +377,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                 threshold_filter.SetUpperThreshold(attribute.maximum)
                 viewer_object.filters.threshold_filters.append(threshold_filter)
             self.update_viewer_filter(viewer_object, pipeline)
+        self.fit_grid_scale(viewer)
         self.mark_basemaps_dirty(data_ids, viewer)
 
     def set_shrink(self, viewer: Viewer, data_ids: list[str], shrink_factor: float) -> None:
@@ -387,6 +391,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             else:
                 viewer_object.filters.shrink_filter = None
             self.update_viewer_filter(viewer_object, pipeline)
+        self.fit_grid_scale(viewer)
         self.mark_basemaps_dirty(data_ids, viewer)
 
     def set_explode(
@@ -404,6 +409,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             bounds = pipeline.exploded_bounds(explode_factor)
             if bounds is not None:
                 exploded_bounds[data_id] = bounds
+        self.fit_grid_scale(viewer)
         # Even back to 0: the flat map was lifted over the exploded blocks
         self.mark_basemaps_dirty(viewer=viewer)
         return exploded_bounds
@@ -439,6 +445,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                     slice_filter.AddInputConnection(extract_voi.GetOutputPort())
                 viewer_object.filters.slice_filter = slice_filter
             self.update_viewer_filter(viewer_object, pipeline)
+        self.fit_grid_scale(viewer)
         return max_indices
 
     def swap_pick_mappers(
@@ -558,11 +565,10 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                 self._update_grid_scale_axis_labels(grid_scale, final_bounds, axis, dist)
         self.reset_camera_clipping_range(viewer)
 
-    def fit_grid_scale(self) -> None:
-        for viewer in self.get_viewers().values():
-            self.fit_grid_scale_to_visible_props(
-                viewer.grid_scale, viewer.renderer, basemap_actors(self.get_data_base(), viewer)
-            )
+    def fit_grid_scale(self, viewer: Viewer) -> None:
+        self.fit_grid_scale_to_visible_props(
+            viewer.grid_scale, viewer.renderer, basemap_actors(self.get_data_base(), viewer)
+        )
 
     @staticmethod
     def fit_grid_scale_to_visible_props(
