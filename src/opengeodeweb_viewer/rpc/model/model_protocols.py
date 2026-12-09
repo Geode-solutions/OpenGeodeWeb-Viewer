@@ -20,12 +20,12 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
-from opengeodeweb_viewer.object.object_methods import (
-    VtkObjectView,
+from opengeodeweb_viewer.highlight import (
     highlight_whole_components,
     highlight_whole_model,
     is_whole_model,
 )
+from opengeodeweb_viewer.object.object_methods import VtkObjectView
 from opengeodeweb_viewer.typed_rpc import typed_rpc
 from opengeodeweb_viewer.utils_functions import (
     AttributeProtocol,
@@ -549,7 +549,7 @@ class VtkModelView(VtkObjectView):
                 and isinstance(block := pipeline.block_data_sets[i], vtkDataSet)
             ]
             if is_whole_model(params.block_ids, component_types):
-                highlight_whole_model(pipeline.highlight, blocks)
+                highlight_whole_model(pipeline.highlight, blocks, self.get_highlight_colors())
             else:
                 highlight_whole_components(pipeline.highlight, [block for block, _ in blocks])
         else:
