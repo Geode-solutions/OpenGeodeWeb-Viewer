@@ -18,10 +18,7 @@ NVIDIA = EglDevice(drm_file="/dev/dri/card0", driver="nvidia")
 SOFTWARE = EglDevice(drm_file=None, driver=None, is_software=True)
 
 
-@pytest.fixture(autouse=True)
-def _on_linux(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The selection only runs on Linux, the CI also runs these tests on Windows
-    monkeypatch.setattr(egl_device.sys, "platform", "linux")
+pytestmark = pytest.mark.usefixtures("on_linux")
 
 
 def test_skips_nouveau_for_another_gpu() -> None:
