@@ -116,7 +116,6 @@ def apply_highlight_style(actor: vtkActor, mapper: vtkDataSetMapper) -> None:
     prop = actor.GetProperty()
     prop.SetLineWidth(4)
     prop.SetPointSize(15)
-    prop.RenderPointsAsSpheresOn()
     prop.LightingOff()
     prop.EdgeVisibilityOn()
     apply_highlight_colors(actor)
