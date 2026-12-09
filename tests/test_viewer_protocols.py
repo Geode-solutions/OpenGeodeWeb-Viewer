@@ -18,7 +18,7 @@ from tests.mesh.points.attribute.vertex.test_points_attribute_vertex_protocols i
     test_register as test_register_points,
 )
 from tests.mesh.test_mesh_protocols import test_register_mesh
-from tests.viewer_protocols_helpers import png_size
+from tests.viewer_protocols_helpers import png_size, take_sized_screenshot
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -197,33 +197,18 @@ def test_take_screenshot_custom_size(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     test_register_mesh(server, dataset_factory)
-    rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["take_screenshot"]["rpc"]
 
-    def screenshot(**size: int) -> bytes:
-        server.call(
-            rpc,
-            [
-                {
-                    "filename": "take_screenshot_size",
-                    "output_extension": "png",
-                    "include_background": True,
-                    **size,
-                }
-            ],
-        )
-        blob = server.get_result(rpc)["blob"]
-        assert type(blob) is bytes
-        return blob
+    original_width, original_height = png_size(take_sized_screenshot(server))
 
-    original_width, original_height = png_size(screenshot())
-
-    assert png_size(screenshot(width=original_width * 2, height=original_height * 2)) == (
+    assert png_size(
+        take_sized_screenshot(server, width=original_width * 2, height=original_height * 2)
+    ) == (
         original_width * 2,
         original_height * 2,
     )
 
     # The window size is restored: a screenshot without size has the original dimensions again
-    assert png_size(screenshot()) == (original_width, original_height)
+    assert png_size(take_sized_screenshot(server)) == (original_width, original_height)
 
 
 def test_picked_ids(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:

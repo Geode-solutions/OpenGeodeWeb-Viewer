@@ -16,6 +16,7 @@ from tests.image.image_helpers import (
     image_id,
     image_pipeline,
     image_rpc,
+    missing_data,
     register_image_2d,
     register_image_3d,
     screenshot_center,
@@ -120,11 +121,6 @@ def test_register_error_names_the_view(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     view = view_class()
-
-    def missing_data(data_id: str) -> None:
-        msg = f"Data with id {data_id} not found in database"
-        raise LookupError(msg)
-
     monkeypatch.setattr(view, "get_viewer_data", missing_data)
     with (
         caplog.at_level(logging.ERROR, logger="opengeodeweb_viewer.object.object_methods"),

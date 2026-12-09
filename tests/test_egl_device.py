@@ -11,6 +11,7 @@ from opengeodeweb_viewer.egl_device import (
     choose_egl_device_index,
     select_egl_device,
 )
+from tests.egl_device_helpers import failing_enumeration
 
 NOUVEAU = EglDevice(drm_file="/dev/dri/card2", driver="nouveau")
 INTEL = EglDevice(drm_file="/dev/dri/card1", driver="i915")
@@ -53,12 +54,7 @@ def test_select_sets_index(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_select_ignores_enumeration_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(EGL_DEVICE_INDEX_ENV, raising=False)
-
-    def failing() -> list[EglDevice]:
-        msg = "libEGL.so.1: cannot open shared object file"
-        raise OSError(msg)
-
-    select_egl_device(failing)
+    select_egl_device(failing_enumeration)
     assert EGL_DEVICE_INDEX_ENV not in os.environ
 
 

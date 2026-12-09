@@ -132,3 +132,8 @@ def image_pipeline(view: VtkImageView | VtkMeshView, data_id: str) -> VtkPipelin
     view.configure_actor(pipeline)
     view.get_data_base()[data_id] = pipeline
     return pipeline
+
+
+def missing_data(data_id: str) -> None:
+    msg = f"Data with id {data_id} not found in database"
+    raise LookupError(msg)
