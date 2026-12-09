@@ -32,4 +32,4 @@ set_highlight_colors_route = Route(
     response=SetHighlightColorsResponse,
 )
 
-__all__ = ["ColorRGB", "ColorRGB", "ColorRGB", "ColorRGB", "ColorRGB", "SetHighlightColors", "SetHighlightColorsResponse", "set_highlight_colors_route"]
+__all__ = ["ColorRGB", "SetHighlightColors", "SetHighlightColorsResponse", "set_highlight_colors_route"]

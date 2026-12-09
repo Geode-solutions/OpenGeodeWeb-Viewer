@@ -5,7 +5,7 @@ from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import List
 
 
 @dataclass
@@ -15,7 +15,7 @@ class Plane(DataClassJsonMixin):
 
     normal: List[float]
     origin: List[float]
-    color: Optional[ColorRGBA] = None
+    color: ColorRGBA | None = None
 
 
 @dataclass

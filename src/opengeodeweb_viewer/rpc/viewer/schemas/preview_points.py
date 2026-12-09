@@ -5,7 +5,7 @@ from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from dataclasses import dataclass
 from enum import Enum
-from typing import List, Optional
+from typing import List
 
 
 class Style(Enum):
@@ -21,7 +21,7 @@ class PreviewPoints(DataClassJsonMixin):
 
     points: List[Point3D]
     style: Style
-    closed: Optional[bool] = None
+    closed: bool | None = None
 
 
 @dataclass

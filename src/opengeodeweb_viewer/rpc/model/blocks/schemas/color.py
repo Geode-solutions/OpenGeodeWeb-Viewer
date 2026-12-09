@@ -23,8 +23,8 @@ class Color(DataClassJsonMixin):
     block_ids: BlockIds
     color_mode: ColorMode
     id: DataId
-    collection_id: Optional[GeodeId] = None
-    color: Optional[ColorRGBA] = None
+    collection_id: GeodeId | None = None
+    color: ColorRGBA | None = None
 
 
 @dataclass

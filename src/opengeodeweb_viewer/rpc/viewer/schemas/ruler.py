@@ -1,6 +1,6 @@
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
-from typing import List, Optional
+from typing import List
 from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from dataclasses import dataclass
@@ -22,7 +22,7 @@ class RulerResponse(DataClassJsonMixin):
 
     distance: float
     point1: List[float]
-    point2: Optional[List[float]] = None
+    point2: List[float] | None = None
 
 
 ruler_route = Route(

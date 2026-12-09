@@ -22,8 +22,8 @@ class TakeScreenshot(DataClassJsonMixin):
     filename: Filename
     include_background: bool
     output_extension: OutputExtension
-    height: Optional[int] = None
-    width: Optional[int] = None
+    height: int | None = None
+    width: int | None = None
 
 
 @dataclass
