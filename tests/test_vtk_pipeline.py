@@ -24,6 +24,7 @@ from tests.vtk_pipeline_helpers import (
     hexahedra,
     hexahedron,
     model_of,
+    quads,
     solid,
     stacked_model,
     z_ranges,
@@ -56,11 +57,18 @@ def test_sync_block_display_attributes_drops_replaced_blocks() -> None:
 def test_block_centroid_weights_cells_by_volume() -> None:
     # Cell centers x 0.5 and 2.5, volumes 1 and 3
     block = hexahedra([box_corners([0, 1, 0, 1, 0, 1]), box_corners([1, 4, 0, 1, 0, 1])])
-    assert VtkPipeline.block_centroid(block) == pytest.approx([2.0, 0.5, 0.5])
+    centroid, weight = VtkPipeline.block_centroid(block)
+    assert centroid == pytest.approx([2.0, 0.5, 0.5])
+    assert weight == pytest.approx(4.0)
 
 
 def test_block_centroid_weights_cells_by_area_without_volume() -> None:
-    assert VtkPipeline.block_centroid(box([0, 2, 0, 4, 0, 6])) == pytest.approx([1, 2, 3])
+    # Quad centers (2, 2, 0) and (11, 1, 0), areas 16 and 4: x (32 + 44) / 20, y (32 + 4) / 20,
+    # away from the bounding box center (6, 2, 0)
+    surface = quads([[0, 4, 0, 4], [10, 12, 0, 2]])
+    centroid, weight = VtkPipeline.block_centroid(surface)
+    assert centroid == pytest.approx([3.8, 1.8, 0.0])
+    assert weight == pytest.approx(20.0)
 
 
 def test_block_centroid_falls_back_to_bounding_box_center() -> None:
@@ -68,15 +76,19 @@ def test_block_centroid_falls_back_to_bounding_box_center() -> None:
     line.SetPoint1(0, 0, 0)
     line.SetPoint2(4, 0, 0)
     line.Update()
-    assert VtkPipeline.block_centroid(line.GetOutput()) == pytest.approx([2, 0, 0])
+    centroid, weight = VtkPipeline.block_centroid(line.GetOutput())
+    assert centroid == pytest.approx([2, 0, 0])
+    assert weight == 0.0
 
 
 UPPER_BLOCK_ID = 7
 # Displacements of the stacked model blocks at full explosion: their centroids,
-# (5, 5, 3.5), (5, 5, 6.5) and (25, 5, 5), minus the center of all blocks, (15, 5, 5)
-LOWER_DISPLACEMENT = (-10.0, 0.0, -1.5)
-UPPER_DISPLACEMENT = (-10.0, 0.0, 1.5)
-SIDE_DISPLACEMENT = (10.0, 0.0, 0.0)
+# (5, 5, 3.5), (5, 5, 6.5) and (25, 5, 5), minus their mass center. Their volumes are
+# 700, 700 and 1000, so the mass center is at x (3500 + 3500 + 25000) / 2400 = 40 / 3,
+# z (2450 + 4550 + 5000) / 2400 = 5, i.e. (40 / 3, 5, 5)
+LOWER_DISPLACEMENT = (5 - 40 / 3, 0.0, -1.5)
+UPPER_DISPLACEMENT = (5 - 40 / 3, 0.0, 1.5)
+SIDE_DISPLACEMENT = (25 - 40 / 3, 0.0, 0.0)
 
 
 def displaced(
@@ -105,6 +117,34 @@ def test_explode_blocks_moves_blocks_radially_from_their_centroids() -> None:
 def test_explode_blocks_interpolates_with_factor() -> None:
     upper_block = bounds_of(explode(stacked_model(), 0.5)[1])[4]
     assert upper_block == pytest.approx(displaced([0, 10, 0, 10, 3, 10], UPPER_DISPLACEMENT, 0.5))
+
+
+WEDGE_CORNERS = [
+    (0.0, 0.0, 0.0),
+    (5.0, 0.0, 0.0),
+    (5.0, 10.0, 0.0),
+    (0.0, 10.0, 0.0),
+    (0.0, 0.0, 10.0),
+    (10.0, 0.0, 10.0),
+    (10.0, 10.0, 10.0),
+    (0.0, 10.0, 10.0),
+]
+
+
+@pytest.mark.parametrize("explode_factor", [0.5, 1.0, 2.0])
+def test_explode_blocks_keeps_a_lone_asymmetric_block_in_place(explode_factor: float) -> None:
+    # The wedge centroid x 3.75 is away from its bounding box center x 5
+    (wedge,) = explode(
+        model_of(component_group("blocks", [hexahedron(WEDGE_CORNERS)])), explode_factor
+    )[1]
+    assert wedge.GetBounds() == pytest.approx((0, 10, 0, 10, 0, 10))
+
+
+def test_explode_blocks_keeps_a_model_without_blocks_in_place() -> None:
+    surfaces = component_group("surfaces", [box([0, 10, 0, 10, 5, 5]), box([0, 0, 0, 10, 3, 10])])
+    horizontal_surface, vertical_surface = bounds_of(explode(model_of(surfaces), 1.0)[1])
+    assert horizontal_surface == pytest.approx((0, 10, 0, 10, 5, 5))
+    assert vertical_surface == pytest.approx((0, 0, 0, 10, 3, 10))
 
 
 FAULT_DIP = 0.5
@@ -147,7 +187,8 @@ def test_explode_blocks_separates_blocks_along_a_dipping_fault() -> None:
         ],
     )
     footwall, hanging_wall = explode(model_of(blocks), 0.2)[1]
-    # Centroids x 3.75 and 13.75 around the center x 10: moved by -1.25 and 0.75 at 0.2
+    # Centroids x 3.75 and 13.75, volumes 750 and 1250, around their mass center
+    # x (2812.5 + 17187.5) / 2000 = 10: moved by -1.25 and 0.75 at 0.2
     assert max(
         fault_side(footwall.GetPoint(point_id)) for point_id in range(footwall.GetNumberOfPoints())
     ) == pytest.approx(-1.25)
@@ -167,7 +208,8 @@ def test_explode_blocks_separates_stacked_layers() -> None:
         ],
     )
     lower_layer, middle_layer, upper_layer = z_ranges(explode(model_of(blocks), 0.2)[1])
-    # Centroids z 1.5, 4 and 7.5 around the center z 5: moved by -0.7, -0.2 and 0.5 at 0.2
+    # Centroids z 1.5, 4 and 7.5, volumes 300, 200 and 500, around their mass center
+    # z (450 + 800 + 3750) / 1000 = 5: moved by -0.7, -0.2 and 0.5 at 0.2
     assert middle_layer[0] - lower_layer[1] == pytest.approx(0.5)
     assert upper_layer[0] - middle_layer[1] == pytest.approx(0.7)
 
@@ -235,6 +277,6 @@ def test_exploded_bounds_follow_explode_factor() -> None:
     pipeline = VtkPipeline(model_source, vtkCompositePolyDataMapper())  # type: ignore[arg-type]
     assert pipeline.exploded_bounds() == pytest.approx([0, 30, 0, 10, 0, 10])
     pipeline.explode_factor = 0.5
-    # The lower and upper blocks go to x -5, the side one to x 35,
-    # the lower one down by 0.75 and the upper one up by 0.75
-    assert pipeline.exploded_bounds() == pytest.approx([-5, 35, 0, 10, -0.75, 10.75])
+    # The lower and upper blocks go to x 0 + 0.5 * (5 - 40 / 3) = -25 / 6, the side one to
+    # x 30 + 0.5 * (25 - 40 / 3) = 215 / 6, the lower one down by 0.75 and the upper one up by 0.75
+    assert pipeline.exploded_bounds() == pytest.approx([-25 / 6, 215 / 6, 0, 10, -0.75, 10.75])

@@ -1,6 +1,7 @@
 from vtkmodules.vtkCommonCore import vtkPoints
 from vtkmodules.vtkCommonDataModel import (
     VTK_HEXAHEDRON,
+    vtkCellArray,
     vtkCompositeDataSet,
     vtkDataSet,
     vtkImageData,
@@ -24,6 +25,20 @@ def box(bounds: list[float]) -> vtkPolyData:
     cube.SetBounds(bounds)
     cube.Update()
     return cube.GetOutput()
+
+
+def quads(rectangles: list[list[float]]) -> vtkPolyData:
+    """One surface made of horizontal quads at z 0, each given by its x and y bounds."""
+    points = vtkPoints()
+    polys = vtkCellArray()
+    for x_min, x_max, y_min, y_max in rectangles:
+        polys.InsertNextCell(4)
+        for x, y in ((x_min, y_min), (x_max, y_min), (x_max, y_max), (x_min, y_max)):
+            polys.InsertCellPoint(points.InsertNextPoint(x, y, 0.0))
+    surface = vtkPolyData()
+    surface.SetPoints(points)
+    surface.SetPolys(polys)
+    return surface
 
 
 def solid(bounds: list[float]) -> vtkImageData:

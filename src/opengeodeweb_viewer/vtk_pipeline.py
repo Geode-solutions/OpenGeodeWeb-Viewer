@@ -474,10 +474,16 @@ class VtkPipeline:
         return components
 
     @staticmethod
-    def block_centroid(dataset: vtkDataSet) -> list[float]:
-        """The cell centers weighted by cell volume, or by cell area without 3D cells."""
+    def block_centroid(dataset: vtkDataSet) -> tuple[list[float], float]:
+        """The cell centers weighted by cell volume, or by area without 3D cells, and that weight.
+
+        Without cell volume nor area, it is the bounding box center, of weight 0.
+        """
         cell_sizes = vtkCellSizeFilter()
         cell_sizes.SetInputData(dataset)
+        cell_sizes.ComputeVertexCountOff()
+        cell_sizes.ComputeLengthOff()
+        cell_sizes.ComputeSumOff()
         # The cell sizes become the data of the cell centers, which skip empty cells
         cell_centers = vtkCellCenters()
         cell_centers.SetInputConnection(cell_sizes.GetOutputPort())
@@ -490,35 +496,44 @@ class VtkPipeline:
                 if sizes is None:
                     continue
                 weights = np.abs(np.asarray(sizes))
-                total_weight = weights.sum()
+                total_weight = float(weights.sum())
                 if total_weight > 0:
                     return [
                         float(coordinate)
                         for coordinate in weights @ center_coordinates / total_weight
-                    ]
+                    ], total_weight
         center = [0.0, 0.0, 0.0]
         vtkBoundingBox(dataset.GetBounds()).GetCenter(center)
-        return center
+        return center, 0.0
 
     @staticmethod
-    def radial_displacements(
-        block_datasets: dict[int, vtkDataSet], blocks_bbox: vtkBoundingBox
-    ) -> dict[int, list[float]]:
-        """The displacement of each block at full explosion: from the blocks center to its centroid.
+    def radial_displacements(block_datasets: dict[int, vtkDataSet]) -> dict[int, list[float]]:
+        """The displacement of each block at full explosion: from the mass center to its centroid.
 
+        The mass center is the mean of the block centroids weighted by their volume, or area,
+        so a lone block, or a model whose blocks balance around it, stays in place.
         Exploded at any factor, convex blocks never intersect: two blocks separated by a plane
         move apart along its normal, by the factor times the gap between their centroids.
         """
-        center = [0.0, 0.0, 0.0]
-        blocks_bbox.GetCenter(center)
+        centroids = {
+            flat_index: VtkPipeline.block_centroid(dataset)
+            for flat_index, dataset in block_datasets.items()
+        }
+        if not centroids:
+            return {}
+        weights = np.array([weight for _, weight in centroids.values()])
+        # Blocks without volume nor area have no mass: they weigh nothing next to the others,
+        # and all weigh the same when no block has any
+        if weights.sum() <= 0:
+            weights = np.ones(len(weights))
+        mass_center = weights @ np.array([centroid for centroid, _ in centroids.values()])
+        mass_center /= weights.sum()
         return {
             flat_index: [
-                coordinate - center_coordinate
-                for coordinate, center_coordinate in zip(
-                    VtkPipeline.block_centroid(dataset), center, strict=True
-                )
+                coordinate - float(center_coordinate)
+                for coordinate, center_coordinate in zip(centroid, mass_center, strict=True)
             ]
-            for flat_index, dataset in block_datasets.items()
+            for flat_index, (centroid, _) in centroids.items()
         }
 
     @staticmethod
@@ -603,8 +618,7 @@ class VtkPipeline:
         for bbox in block_bboxes.values():
             blocks_bbox.AddBox(bbox)
         block_displacements = self.radial_displacements(
-            {flat_index: components[flat_index].dataset for flat_index in block_bboxes},
-            blocks_bbox,
+            {flat_index: components[flat_index].dataset for flat_index in block_bboxes}
         )
         tolerance = BLOCK_POINT_TOLERANCE_RATIO * blocks_bbox.GetDiagonalLength()
         block_locators: dict[int, vtkStaticPointLocator] = {}
