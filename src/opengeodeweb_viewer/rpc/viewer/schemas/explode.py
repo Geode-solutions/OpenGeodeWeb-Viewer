@@ -4,7 +4,6 @@ from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from dataclasses import dataclass
-from typing import List
 
 
 @dataclass
@@ -13,7 +12,7 @@ class Explode(DataClassJsonMixin):
         print_dataclass(self)
 
     explode_factor: float
-    ids: List[DataId]
+    ids: list[DataId]
 
 
 @dataclass
@@ -21,7 +20,7 @@ class ExplodedBound(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
-    bounds: List[float]
+    bounds: list[float]
     id: DataId
 
 
@@ -30,7 +29,7 @@ class ExplodeResponse(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
-    exploded_bounds: List[ExplodedBound]
+    exploded_bounds: list[ExplodedBound]
 
 
 explode_route = Route(

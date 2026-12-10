@@ -6,7 +6,6 @@ from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from enum import Enum
 from dataclasses import dataclass
-from typing import Optional
 
 
 class OutputExtension(Enum):
