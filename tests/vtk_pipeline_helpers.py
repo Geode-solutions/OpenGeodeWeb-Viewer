@@ -34,15 +34,30 @@ def solid(bounds: list[float]) -> vtkImageData:
     return image
 
 
+def hexahedra(cells: list[list[tuple[float, float, float]]]) -> vtkUnstructuredGrid:
+    """A block of hexahedra, each given by its bottom corners, then its top corners."""
+    points = vtkPoints()
+    grid = vtkUnstructuredGrid()
+    for corners in cells:
+        point_ids = [points.InsertNextPoint(corner) for corner in corners]
+        grid.InsertNextCell(VTK_HEXAHEDRON, len(point_ids), point_ids)
+    grid.SetPoints(points)
+    return grid
+
+
 def hexahedron(corners: list[tuple[float, float, float]]) -> vtkUnstructuredGrid:
     """A one-cell block: its bottom corners, then its top corners."""
-    points = vtkPoints()
-    for corner in corners:
-        points.InsertNextPoint(corner)
-    grid = vtkUnstructuredGrid()
-    grid.SetPoints(points)
-    grid.InsertNextCell(VTK_HEXAHEDRON, len(corners), list(range(len(corners))))
-    return grid
+    return hexahedra([corners])
+
+
+def box_corners(bounds: list[float]) -> list[tuple[float, float, float]]:
+    """The corners of an axis-aligned hexahedron, bottom then top."""
+    x_min, x_max, y_min, y_max, z_min, z_max = bounds
+    return [
+        (x, y, z)
+        for z in (z_min, z_max)
+        for x, y in ((x_min, y_min), (x_max, y_min), (x_max, y_max), (x_min, y_max))
+    ]
 
 
 def component_group(

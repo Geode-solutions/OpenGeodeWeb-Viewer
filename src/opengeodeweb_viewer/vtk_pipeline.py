@@ -486,7 +486,10 @@ class VtkPipeline:
         if centers.GetNumberOfPoints() > 0:
             center_coordinates = np.asarray(centers.GetPoints().GetData())
             for size_name in ("Volume", "Area"):
-                weights = np.abs(np.asarray(centers.GetPointData().GetArray(size_name)))
+                sizes = centers.GetPointData().GetArray(size_name)
+                if sizes is None:
+                    continue
+                weights = np.abs(np.asarray(sizes))
                 total_weight = weights.sum()
                 if total_weight > 0:
                     return [
@@ -535,7 +538,7 @@ class VtkPipeline:
             containing_ids,
             key=lambda flat_index: block_bboxes[flat_index].GetBound(4),
         )
-        return block_displacements[lowest_id]
+        return list(block_displacements[lowest_id])
 
     @staticmethod
     def sampled_points(dataset: vtkDataSet) -> list[tuple[float, float, float]]:

@@ -17,8 +17,11 @@ from vtkmodules.vtkRenderingCore import (
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from tests.vtk_pipeline_helpers import (
     bounds_of,
+    box,
+    box_corners,
     component_group,
     explode,
+    hexahedra,
     hexahedron,
     model_of,
     solid,
@@ -48,6 +51,24 @@ def test_sync_block_display_attributes_drops_replaced_blocks() -> None:
     assert not attributes.HasBlockVisibility(source_block)
     assert not attributes.HasBlockOpacity(source_block)
     assert not attributes.HasBlockColor(source_block)
+
+
+def test_block_centroid_weights_cells_by_volume() -> None:
+    # Cell centers x 0.5 and 2.5, volumes 1 and 3
+    block = hexahedra([box_corners([0, 1, 0, 1, 0, 1]), box_corners([1, 4, 0, 1, 0, 1])])
+    assert VtkPipeline.block_centroid(block) == pytest.approx([2.0, 0.5, 0.5])
+
+
+def test_block_centroid_weights_cells_by_area_without_volume() -> None:
+    assert VtkPipeline.block_centroid(box([0, 2, 0, 4, 0, 6])) == pytest.approx([1, 2, 3])
+
+
+def test_block_centroid_falls_back_to_bounding_box_center() -> None:
+    line = vtkLineSource()
+    line.SetPoint1(0, 0, 0)
+    line.SetPoint2(4, 0, 0)
+    line.Update()
+    assert VtkPipeline.block_centroid(line.GetOutput()) == pytest.approx([2, 0, 0])
 
 
 UPPER_BLOCK_ID = 7
