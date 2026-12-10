@@ -13,23 +13,13 @@ from opengeodeweb_viewer.basemap_compose import (
     rgba,
     textures,
 )
-from opengeodeweb_viewer.rpc.mesh.schemas import MapState
+from tests.basemap_compose_helpers import SHAPE, color_image, map_state
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-SHAPE = (2, 2)
 
-
-def _image(color: tuple[int, int, int, int]) -> np.ndarray:
-    return np.full((*SHAPE, 4), color, np.uint8)
-
-
-def _state(name: str, *, visible: bool = True, crop: bool = False) -> MapState:
-    return MapState(crop=crop, map=name, opacity=1.0, visible=visible)
-
-
-SATELLITE = _image((0, 100, 0, 255))
+SATELLITE = color_image((0, 100, 0, 255))
 ROADS = np.zeros((*SHAPE, 4), np.uint8)
 ROADS[0, 0] = (255, 0, 0, 255)
 
@@ -69,7 +59,7 @@ def test_invisible_layer_changes_nothing() -> None:
 
 
 def test_ign_covers_the_world_source_where_it_has_tiles() -> None:
-    world = _image((0, 0, 200, 255))
+    world = color_image((0, 0, 200, 255))
     ign = np.zeros((*SHAPE, 4), np.uint8)
     ign[0] = (50, 50, 50, 255)
     result = compose([([world, ign], 1.0)], SHAPE)
@@ -87,7 +77,7 @@ def test_map_around_is_the_drape_when_nothing_is_cropped() -> None:
     full, around = textures(
         maps,
         images,
-        {"satellite": _state("satellite"), "routes": _state("routes")},
+        {"satellite": map_state("satellite"), "routes": map_state("routes")},
         SHAPE,
     )
     # Nothing cropped: one composition for both textures
@@ -104,8 +94,8 @@ def test_no_map_around_when_no_map_is_visible() -> None:
     maps = [("satellite", ["s"]), ("routes", ["r"])]
     images = {"s": SATELLITE, "r": ROADS}
     states = {
-        "satellite": _state("satellite", visible=False),
-        "routes": _state("routes", visible=False),
+        "satellite": map_state("satellite", visible=False),
+        "routes": map_state("routes", visible=False),
     }
     _, around = textures(maps, images, states, SHAPE)
     assert around is None
@@ -114,14 +104,14 @@ def test_no_map_around_when_no_map_is_visible() -> None:
 def test_cropped_maps_stay_out_of_the_map_around() -> None:
     maps = [("satellite", ["s"]), ("routes", ["r"])]
     images = {"s": SATELLITE, "r": ROADS}
-    states = {"satellite": _state("satellite"), "routes": _state("routes", crop=True)}
+    states = {"satellite": map_state("satellite"), "routes": map_state("routes", crop=True)}
     full, around = textures(maps, images, states, SHAPE)
     assert full[0, 0].tolist() == [255, 0, 0, 255]
     assert around is not None
     assert around[0, 0].tolist() == [0, 100, 0, 255]
     states = {
-        "satellite": _state("satellite", crop=True),
-        "routes": _state("routes", visible=False),
+        "satellite": map_state("satellite", crop=True),
+        "routes": map_state("routes", visible=False),
     }
     _, around = textures(maps, images, states, SHAPE)
     assert around is None

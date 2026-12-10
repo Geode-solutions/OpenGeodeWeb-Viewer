@@ -1,14 +1,7 @@
 # Standard library imports
-import os
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-from vtkmodules.vtkCommonCore import vtkDoubleArray
-
 # Third party imports
-from vtkmodules.vtkIOXML import vtkXMLPolyDataReader, vtkXMLPolyDataWriter
-
-from opengeodeweb_viewer.rpc.model.model_protocols import VtkModelView
 from opengeodeweb_viewer.rpc.model.surfaces.attribute.polygon import (
     surfaces_attribute_polygon_protocols,
 )
@@ -17,6 +10,10 @@ from opengeodeweb_viewer.rpc.model.surfaces.model_surfaces_protocols import (
 )
 
 # Local application imports
+from tests.model.surfaces.attribute.polygon.surfaces_attribute_polygon_helpers import (
+    model_id,
+    register_model_cube_with_polygon_attribute,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -26,45 +23,6 @@ if TYPE_CHECKING:
 VtkModelSurfacesAttributePolygonView = (
     surfaces_attribute_polygon_protocols.VtkModelSurfacesAttributePolygonView
 )
-
-# Local constants
-model_id = "12345678901234567890123456789012"
-
-
-def add_polygon_attribute_to_cube(model_id: str) -> None:
-    data_folder = Path(os.environ["DATA_FOLDER_PATH"]) / model_id
-    for path in data_folder.rglob("Surface_*.vtp"):
-        filepath = str(path)
-        reader = vtkXMLPolyDataReader()
-        reader.SetFileName(filepath)
-        reader.Update()
-        polydata = reader.GetOutput()
-
-        num_cells = polydata.GetNumberOfCells()
-        cell_array = vtkDoubleArray()
-        cell_array.SetName("triangle_vertices")
-        cell_array.SetNumberOfComponents(1)
-        for i in range(num_cells):
-            cell_array.InsertNextValue(float(i))
-
-        polydata.GetCellData().AddArray(cell_array)
-
-        writer = vtkXMLPolyDataWriter()
-        writer.SetFileName(filepath)
-        writer.SetInputData(polydata)
-        writer.Write()
-
-
-def register_model_cube_with_polygon_attribute(
-    server: ServerMonitor, dataset_factory: Callable[..., str]
-) -> None:
-    dataset_factory(data_id=model_id, viewable_file="cube.vtm")
-    add_polygon_attribute_to_cube(model_id)
-    server.call(
-        VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
-        [{"id": model_id, "name": "cube.vtm"}],
-    )
-    assert server.compare_image("model/cube_register.jpeg")
 
 
 def test_surfaces_polygon_attribute(

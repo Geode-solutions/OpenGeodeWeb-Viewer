@@ -13,6 +13,10 @@ from opengeodeweb_viewer.rpc.mesh.polygons.attribute.vertex import (
 )
 
 # Local application imports
+from tests.mesh.points.attribute.vertex.points_attribute_vertex_helpers import (
+    display_points_attribute,
+    mesh_id,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -22,9 +26,6 @@ if TYPE_CHECKING:
 VtkMeshPolygonsAttributeVertexView = (
     polygons_attribute_vertex_protocols.VtkMeshPolygonsAttributeVertexView
 )
-
-# Local constants
-mesh_id = "12345678901234567890123456789012"
 
 
 def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -349,41 +350,6 @@ def test_points_vertex_attribute_item(
         ],
     )
     assert server.compare_image("mesh/points/vertex_attribute_item.jpeg")
-
-
-def display_points_attribute(
-    server: ServerMonitor,
-    dataset_factory: Callable[..., str],
-    viewable_file: str,
-    viewer_elements_type: str,
-    attribute: dict[str, object],
-) -> None:
-    dataset_factory(
-        data_id=mesh_id,
-        viewable_file=viewable_file,
-        viewer_elements_type=viewer_elements_type,
-    )
-    server.call(
-        VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
-        [{"id": mesh_id, "name": viewable_file}],
-    )
-    server.call(
-        VtkMeshPointsView.mesh_points_prefix
-        + VtkMeshPointsView.mesh_points_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": True}],
-    )
-    server.call(
-        VtkMeshPointsView.mesh_points_prefix
-        + VtkMeshPointsView.mesh_points_schemas_dict["size"]["rpc"],
-        [{"id": mesh_id, "size": 15}],
-    )
-    server.call(
-        VtkMeshPointsAttributeVertexView.mesh_points_attribute_vertex_prefix
-        + VtkMeshPointsAttributeVertexView.mesh_points_attribute_vertex_schemas_dict["attribute"][
-            "rpc"
-        ],
-        [{"id": mesh_id, **attribute}],
-    )
 
 
 def test_polygons_points_vertex_attribute(

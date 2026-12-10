@@ -13,24 +13,22 @@ from opengeodeweb_viewer.rpc.mesh.points.attribute.vertex.points_attribute_verte
     VtkMeshPointsAttributeVertexView,
 )
 from opengeodeweb_viewer.rpc.mesh.points.points_protocols import VtkMeshPointsView
-from opengeodeweb_viewer.rpc.mesh.polygons.attribute.vertex import (
-    polygons_attribute_vertex_protocols,
-)
 from opengeodeweb_viewer.rpc.mesh.polygons.polygons_protocols import VtkMeshPolygonsView
 
 # Local application imports
+from tests.mesh.edges.attribute.vertex.edges_attribute_vertex_helpers import (
+    HAT_ATTRIBUTE,
+    VtkMeshPolygonsAttributeVertexView,
+    mesh_id,
+    register_hat_with_edges,
+    set_edges_vertex_attribute,
+    set_polygons_vertex_attribute,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from tests.conftest import ServerMonitor
-
-VtkMeshPolygonsAttributeVertexView = (
-    polygons_attribute_vertex_protocols.VtkMeshPolygonsAttributeVertexView
-)
-
-# Local constants
-mesh_id = "12345678901234567890123456789012"
 
 
 def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -367,43 +365,6 @@ def test_edges_vertex_attribute_item(
     assert server.compare_image("mesh/edges/vertex_attribute_item.jpeg")
 
 
-HAT_ATTRIBUTE = {
-    "name": "lambert2SG",
-    "item": 0,
-    "points": [0.0, 0, 0, 1.0, 1.0, 1.0, 0, 0],
-    "minimum": 0.0,
-    "maximum": 1.0,
-}
-
-
-def register_hat_with_edges(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
-    dataset_factory(data_id=mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
-    server.call(
-        VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
-        [{"id": mesh_id, "name": "hat.vtp"}],
-    )
-    server.call(
-        VtkMeshEdgesView.mesh_edges_prefix
-        + VtkMeshEdgesView.mesh_edges_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": True}],
-    )
-    server.call(
-        VtkMeshEdgesView.mesh_edges_prefix
-        + VtkMeshEdgesView.mesh_edges_schemas_dict["width"]["rpc"],
-        [{"id": mesh_id, "width": 4}],
-    )
-
-
-def set_edges_vertex_attribute(server: ServerMonitor, attribute: dict[str, object]) -> None:
-    server.call(
-        VtkMeshEdgesAttributeVertexView.mesh_edges_attribute_vertex_prefix
-        + VtkMeshEdgesAttributeVertexView.mesh_edges_attribute_vertex_schemas_dict["attribute"][
-            "rpc"
-        ],
-        [{"id": mesh_id, **attribute}],
-    )
-
-
 def test_polygons_edges_vertex_attribute(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
@@ -495,16 +456,6 @@ def test_polygons_points_and_edges_shared_scalar_bar(
     set_edges_vertex_attribute(server, HAT_ATTRIBUTE)
     # Same attribute and color map on points and edges: one scalar bar only
     assert server.compare_image("mesh/edges/polygons_points_and_edges_shared_scalar_bar.jpeg")
-
-
-def set_polygons_vertex_attribute(server: ServerMonitor) -> None:
-    server.call(
-        VtkMeshPolygonsAttributeVertexView.mesh_polygons_attribute_vertex_prefix
-        + VtkMeshPolygonsAttributeVertexView.mesh_polygons_attribute_vertex_schemas_dict[
-            "attribute"
-        ]["rpc"],
-        [{"id": mesh_id, **HAT_ATTRIBUTE}],
-    )
 
 
 def test_polygons_edges_shared_scalar_bar_edges_first(

@@ -17,6 +17,7 @@ from websocket import WebSocketTimeoutException, create_connection
 from wslink.chunking import UnChunker, generate_chunks  # type: ignore[import-untyped]
 from xprocess import ProcessStarter, XProcess  # type: ignore[import-untyped]
 
+from opengeodeweb_viewer import egl_device
 from opengeodeweb_viewer.config import TestConfig
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
 
@@ -268,3 +269,9 @@ def dataset_factory() -> Callable[..., str]:
         return data_id
 
     return create_dataset
+
+
+@pytest.fixture
+def on_linux(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The selection only runs on Linux, the CI also runs these tests on Windows
+    monkeypatch.setattr(egl_device.sys, "platform", "linux")
