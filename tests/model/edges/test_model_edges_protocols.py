@@ -13,13 +13,11 @@ from opengeodeweb_viewer.rpc.model.model_protocols import VtkModelView
 from opengeodeweb_viewer.rpc.model.surfaces.edges.attribute.vertex import (
     surfaces_edges_attribute_vertex_protocols,
 )
-from opengeodeweb_viewer.rpc.model.surfaces.edges.model_surfaces_edges_protocols import (
-    VtkModelSurfacesEdgesView,
-)
 from opengeodeweb_viewer.rpc.model.surfaces.model_surfaces_protocols import (
     VtkModelSurfacesView,
 )
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
+from tests.model.edges.model_edges_helpers import call_surfaces_edges, model_id
 
 # Local application imports
 from tests.model.test_model_protocols import (
@@ -37,8 +35,6 @@ VtkModelSurfacesEdgesAttributeVertexView = (
     surfaces_edges_attribute_vertex_protocols.VtkModelSurfacesEdgesAttributeVertexView
 )
 
-# Local constants
-model_id = "12345678901234567890123456789012"
 surfaces_ids = list(range(36, 47))
 blocks_ids = list(range(48, 50))
 
@@ -65,14 +61,6 @@ def test_edges_width(server: ServerMonitor, dataset_factory: Callable[..., str])
         [{"id": model_id, "width": 6}],
     )
     assert server.compare_image("model/edges/width.jpeg")
-
-
-def call_surfaces_edges(server: ServerMonitor, route: str, params: dict[str, object]) -> None:
-    view = VtkModelSurfacesEdgesView
-    server.call(
-        view.model_surfaces_edges_prefix + view.model_surfaces_edges_schemas_dict[route]["rpc"],
-        [{"id": model_id, **params}],
-    )
 
 
 def test_surfaces_edges_color(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
