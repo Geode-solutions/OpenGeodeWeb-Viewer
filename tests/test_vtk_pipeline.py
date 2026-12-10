@@ -14,10 +14,12 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
-from opengeodeweb_viewer.vtk_pipeline import STACKING_GAP_RATIO, VtkPipeline
+from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from tests.vtk_pipeline_helpers import (
+    bounds_of,
     component_group,
     explode,
+    hexahedron,
     model_of,
     solid,
     stacked_model,
@@ -49,11 +51,20 @@ def test_sync_block_display_attributes_drops_replaced_blocks() -> None:
 
 
 UPPER_BLOCK_ID = 7
-STACKED_HEIGHT = 10
-GAP = STACKING_GAP_RATIO * STACKED_HEIGHT
+# Displacements of the stacked model blocks at full explosion: their centroids,
+# (5, 5, 3.5), (5, 5, 6.5) and (25, 5, 5), minus the center of all blocks, (15, 5, 5)
+LOWER_DISPLACEMENT = (-10.0, 0.0, -1.5)
+UPPER_DISPLACEMENT = (-10.0, 0.0, 1.5)
+SIDE_DISPLACEMENT = (10.0, 0.0, 0.0)
 
 
-def test_explode_blocks_stacks_overlapping_blocks_along_z() -> None:
+def displaced(
+    bounds: list[float], displacement: tuple[float, float, float], explode_factor: float = 1.0
+) -> list[float]:
+    return [bound + explode_factor * displacement[index // 2] for index, bound in enumerate(bounds)]
+
+
+def test_explode_blocks_moves_blocks_radially_from_their_centroids() -> None:
     (
         interface,
         upper_surface,
@@ -61,53 +72,116 @@ def test_explode_blocks_stacks_overlapping_blocks_along_z() -> None:
         lower_block,
         upper_block,
         side_block,
-    ) = z_ranges(explode(stacked_model(), 1.0)[1])
-    assert lower_block == pytest.approx((0, 7))
-    assert upper_block == pytest.approx((7 + GAP, 14 + GAP))
-    assert side_block == pytest.approx((0, 10))
-    assert interface == pytest.approx((5, 5))
-    assert upper_surface == pytest.approx((13 + GAP, 13 + GAP))
-    assert upper_side_surface == pytest.approx((7 + GAP, 14 + GAP))
+    ) = bounds_of(explode(stacked_model(), 1.0)[1])
+    assert lower_block == pytest.approx(displaced([0, 10, 0, 10, 0, 7], LOWER_DISPLACEMENT))
+    assert upper_block == pytest.approx(displaced([0, 10, 0, 10, 3, 10], UPPER_DISPLACEMENT))
+    assert side_block == pytest.approx(displaced([20, 30, 0, 10, 0, 10], SIDE_DISPLACEMENT))
+    assert interface == pytest.approx(displaced([0, 10, 0, 10, 5, 5], LOWER_DISPLACEMENT))
+    assert upper_surface == pytest.approx(displaced([0, 10, 0, 10, 9, 9], UPPER_DISPLACEMENT))
+    assert upper_side_surface == pytest.approx(displaced([0, 0, 0, 10, 3, 10], UPPER_DISPLACEMENT))
 
 
 def test_explode_blocks_interpolates_with_factor() -> None:
-    upper_block = z_ranges(explode(stacked_model(), 0.5)[1])[4]
-    assert upper_block == pytest.approx((3 + (4 + GAP) / 2, 10 + (4 + GAP) / 2))
+    upper_block = bounds_of(explode(stacked_model(), 0.5)[1])[4]
+    assert upper_block == pytest.approx(displaced([0, 10, 0, 10, 3, 10], UPPER_DISPLACEMENT, 0.5))
+
+
+FAULT_DIP = 0.5
+FAULT_OFFSET = 5.0
+
+
+def fault_side(point: tuple[float, float, float]) -> float:
+    """Signed offset of the point from the fault plane x = FAULT_OFFSET + FAULT_DIP * z."""
+    return point[0] - FAULT_OFFSET - FAULT_DIP * point[2]
+
+
+def test_explode_blocks_separates_blocks_along_a_dipping_fault() -> None:
+    blocks = component_group(
+        "blocks",
+        [
+            hexahedron(
+                [
+                    (0, 0, 0),
+                    (5, 0, 0),
+                    (5, 10, 0),
+                    (0, 10, 0),
+                    (0, 0, 10),
+                    (10, 0, 10),
+                    (10, 10, 10),
+                    (0, 10, 10),
+                ]
+            ),
+            hexahedron(
+                [
+                    (5, 0, 0),
+                    (20, 0, 0),
+                    (20, 10, 0),
+                    (5, 10, 0),
+                    (10, 0, 10),
+                    (20, 0, 10),
+                    (20, 10, 10),
+                    (10, 10, 10),
+                ]
+            ),
+        ],
+    )
+    footwall, hanging_wall = explode(model_of(blocks), 0.2)[1]
+    # Centroids x 3.75 and 13.75 around the center x 10: moved by -1.25 and 0.75 at 0.2
+    assert max(
+        fault_side(footwall.GetPoint(point_id)) for point_id in range(footwall.GetNumberOfPoints())
+    ) == pytest.approx(-1.25)
+    assert min(
+        fault_side(hanging_wall.GetPoint(point_id))
+        for point_id in range(hanging_wall.GetNumberOfPoints())
+    ) == pytest.approx(0.75)
+
+
+def test_explode_blocks_separates_stacked_layers() -> None:
+    blocks = component_group(
+        "blocks",
+        [
+            solid([0, 10, 0, 10, 0, 3]),
+            solid([0, 10, 0, 10, 3, 5]),
+            solid([0, 10, 0, 10, 5, 10]),
+        ],
+    )
+    lower_layer, middle_layer, upper_layer = z_ranges(explode(model_of(blocks), 0.2)[1])
+    # Centroids z 1.5, 4 and 7.5 around the center z 5: moved by -0.7, -0.2 and 0.5 at 0.2
+    assert middle_layer[0] - lower_layer[1] == pytest.approx(0.5)
+    assert upper_layer[0] - middle_layer[1] == pytest.approx(0.7)
 
 
 def test_explode_blocks_keeps_components_on_their_block_after_shrink() -> None:
     filtered_blocks, exploded_blocks = explode(stacked_model(), 1.0, shrink_factor=0.8)
-    shifts = [
-        exploded[0] - filtered[0]
+    displacements = [
+        tuple(exploded[axis] - filtered[axis] for axis in (0, 2, 4))
         for filtered, exploded in zip(
-            z_ranges(filtered_blocks), z_ranges(exploded_blocks), strict=True
+            bounds_of(filtered_blocks), bounds_of(exploded_blocks), strict=True
         )
     ]
-    upper_side_surface, upper_block = shifts[2], shifts[4]
-    assert upper_block == pytest.approx(4 + GAP)
-    assert upper_side_surface == pytest.approx(4 + GAP)
+    upper_side_surface, upper_block = displacements[2], displacements[4]
+    assert upper_block == pytest.approx(UPPER_DISPLACEMENT)
+    assert upper_side_surface == pytest.approx(UPPER_DISPLACEMENT)
 
 
-def test_explode_blocks_stacks_hidden_blocks() -> None:
-    upper_block = z_ranges(explode(stacked_model(), 1.0, hidden_block_ids=(UPPER_BLOCK_ID,))[1])[4]
-    assert upper_block == pytest.approx((7 + GAP, 14 + GAP))
+def test_explode_blocks_displaces_hidden_blocks() -> None:
+    upper_block = bounds_of(explode(stacked_model(), 1.0, hidden_block_ids=(UPPER_BLOCK_ID,))[1])[4]
+    assert upper_block == pytest.approx(displaced([0, 10, 0, 10, 3, 10], UPPER_DISPLACEMENT))
 
 
-def test_explode_blocks_reuses_unshifted_blocks() -> None:
-    filtered_blocks, exploded_blocks = explode(stacked_model(), 1.0)
-    lower_block, upper_block = 3, 4
-    assert exploded_blocks[lower_block] is filtered_blocks[lower_block]
-    assert exploded_blocks[upper_block] is not filtered_blocks[upper_block]
-
-
-def test_explode_blocks_stacks_block_nested_in_another() -> None:
+def test_explode_blocks_reuses_undisplaced_blocks() -> None:
     blocks = component_group(
         "blocks",
-        [solid([0, 10, 0, 10, 0, 10]), solid([0, 10, 0, 10, 0, 4])],
+        [
+            solid([0, 10, 0, 10, 0, 10]),
+            solid([10, 20, 0, 10, 0, 10]),
+            solid([20, 30, 0, 10, 0, 10]),
+        ],
     )
-    outer_block, inner_block = z_ranges(explode(model_of(blocks), 1.0)[1])
-    assert outer_block[0] == pytest.approx(0)
-    assert inner_block[0] == pytest.approx(10 + GAP)
+    filtered_blocks, exploded_blocks = explode(model_of(blocks), 1.0)
+    left_block, central_block = 0, 1
+    assert exploded_blocks[central_block] is filtered_blocks[central_block]
+    assert exploded_blocks[left_block] is not filtered_blocks[left_block]
 
 
 def test_explode_blocks_shows_shared_lines_along_each_block() -> None:
@@ -125,10 +199,11 @@ def test_explode_blocks_shows_shared_lines_along_each_block() -> None:
     )
     filtered_blocks, exploded_blocks = explode(model_of(lines, blocks), 1.0)
     interface_line, upper_line, inner_line = exploded_blocks[:3]
+    # Centroids z 2.5 and 7.5 around the center z 5: moved by -2.5 and 2.5
     interface_range, upper_range, inner_range = z_ranges([interface_line, upper_line, inner_line])
-    assert interface_range == pytest.approx((5, 5 + GAP))
-    assert upper_range == pytest.approx((10 + GAP, 10 + GAP))
-    assert inner_range == pytest.approx((2, 2))
+    assert interface_range == pytest.approx((2.5, 7.5))
+    assert upper_range == pytest.approx((12.5, 12.5))
+    assert inner_range == pytest.approx((-0.5, -0.5))
     assert interface_line.GetNumberOfCells() == 2 * filtered_blocks[0].GetNumberOfCells()
     assert upper_line.GetNumberOfCells() == filtered_blocks[1].GetNumberOfCells()
 
@@ -139,4 +214,6 @@ def test_exploded_bounds_follow_explode_factor() -> None:
     pipeline = VtkPipeline(model_source, vtkCompositePolyDataMapper())  # type: ignore[arg-type]
     assert pipeline.exploded_bounds() == pytest.approx([0, 30, 0, 10, 0, 10])
     pipeline.explode_factor = 0.5
-    assert pipeline.exploded_bounds() == pytest.approx([0, 30, 0, 10, 0, 10 + (4 + GAP) / 2])
+    # The lower and upper blocks go to x -5, the side one to x 35,
+    # the lower one down by 0.75 and the upper one up by 0.75
+    assert pipeline.exploded_bounds() == pytest.approx([-5, 35, 0, 10, -0.75, 10.75])

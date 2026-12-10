@@ -166,7 +166,8 @@ def _update_base(
         # The flat map goes under the draped relief
         lift = min(surface.GetBounds()[4] for surface in draped) - basemap_top
     else:
-        # Exploded blocks only move up: the flat map rises above the highest one
+        # Exploded blocks move away from their center, up or down:
+        # the flat map rises above the highest one, never below its place
         lift = max([0.0, *(top - basemap_top for top in exploded_tops)])
     pipeline.actor.SetPosition(0.0, 0.0, lift)
     basemap.draped_surfaces = draped

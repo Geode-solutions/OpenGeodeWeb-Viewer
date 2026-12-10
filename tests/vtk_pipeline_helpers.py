@@ -1,9 +1,12 @@
+from vtkmodules.vtkCommonCore import vtkPoints
 from vtkmodules.vtkCommonDataModel import (
+    VTK_HEXAHEDRON,
     vtkCompositeDataSet,
     vtkDataSet,
     vtkImageData,
     vtkMultiBlockDataSet,
     vtkPolyData,
+    vtkUnstructuredGrid,
 )
 from vtkmodules.vtkCommonExecutionModel import vtkTrivialProducer
 from vtkmodules.vtkFiltersGeneral import vtkShrinkFilter
@@ -31,8 +34,19 @@ def solid(bounds: list[float]) -> vtkImageData:
     return image
 
 
+def hexahedron(corners: list[tuple[float, float, float]]) -> vtkUnstructuredGrid:
+    """A one-cell block: its bottom corners, then its top corners."""
+    points = vtkPoints()
+    for corner in corners:
+        points.InsertNextPoint(corner)
+    grid = vtkUnstructuredGrid()
+    grid.SetPoints(points)
+    grid.InsertNextCell(VTK_HEXAHEDRON, len(corners), list(range(len(corners))))
+    return grid
+
+
 def component_group(
-    name: str, blocks: list[vtkPolyData] | list[vtkImageData]
+    name: str, blocks: list[vtkPolyData] | list[vtkImageData] | list[vtkUnstructuredGrid]
 ) -> vtkMultiBlockDataSet:
     group = vtkMultiBlockDataSet()
     for index, block in enumerate(blocks):
@@ -106,6 +120,10 @@ def explode(
             if isinstance(block, vtkDataSet)
         ],
     )
+
+
+def bounds_of(blocks: list[vtkDataSet]) -> list[tuple[float, ...]]:
+    return [tuple(block.GetBounds()) for block in blocks]
 
 
 def z_ranges(blocks: list[vtkDataSet]) -> list[tuple[float, float]]:
