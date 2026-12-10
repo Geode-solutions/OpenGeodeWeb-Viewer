@@ -21,8 +21,9 @@ from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView
 from tests.helpers.colors import rgb
 
-TEAL = rgb(60, 153, 131)
-DARK_TEAL = rgb(31, 89, 77)
+ORANGE = rgb(244, 136, 48)
+AUBURN = rgb(71, 37, 10)
+ANTHRACITE = rgb(30, 30, 30)
 ORANGE = rgb(0xF4, 0x88, 0x30)
 AUBURN = rgb(0x47, 0x25, 0x0A)
 ANTHRACITE = rgb(0x1E, 0x1E, 0x1E)
@@ -40,8 +41,8 @@ def test_highlight_has_neutral_colors_by_default() -> None:
 
     apply_highlight_style(actor, vtkDataSetMapper(), DEFAULT_HIGHLIGHT_COLORS)
 
-    assert actor.GetProperty().GetColor() == pytest.approx(TEAL)
-    assert actor.GetProperty().GetEdgeColor() == pytest.approx(DARK_TEAL)
+    assert actor.GetProperty().GetColor() == pytest.approx(ORANGE)
+    assert actor.GetProperty().GetEdgeColor() == pytest.approx(AUBURN)
 
 
 def test_highlight_takes_the_colors_set_by_the_app() -> None:
@@ -149,8 +150,8 @@ def test_the_whole_model_has_neutral_colors_by_default() -> None:
     assert [
         tuple(component / RGB_MAX for component in colors.GetTuple3(cell)) for cell in (0, 6)
     ] == [
-        pytest.approx(TEAL, abs=0.5 / RGB_MAX),
-        pytest.approx(DARK_TEAL, abs=0.5 / RGB_MAX),
+        pytest.approx(ORANGE, abs=0.5 / RGB_MAX),
+        pytest.approx(ANTHRACITE, abs=0.5 / RGB_MAX),
     ]
 
 
@@ -168,7 +169,7 @@ def test_some_components_take_the_highlight_color_after_the_whole_model() -> Non
     highlight_whole_components(pipeline.highlight, [cube.GetOutput()])
 
     assert not pipeline.highlight.mapper.GetScalarVisibility()
-    assert pipeline.highlight.actor.GetProperty().GetColor() == pytest.approx(TEAL)
+    assert pipeline.highlight.actor.GetProperty().GetColor() == pytest.approx(ORANGE)
 
 
 def test_a_picked_cell_takes_the_highlight_color_after_the_whole_model() -> None:

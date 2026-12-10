@@ -36,15 +36,16 @@ class HighlightColors:
     corners_color: Rgb
 
 
-_TEAL = (60 / RGB_MAX, 153 / RGB_MAX, 131 / RGB_MAX)
-_DARK_TEAL = (31 / RGB_MAX, 89 / RGB_MAX, 77 / RGB_MAX)
-# Without colors set by the app, the viewer stays brand-neutral
+# Geode-solutions brand colors (the Vease ones), so the viewer carries the branding by default
+_ORANGE = (244 / RGB_MAX, 136 / RGB_MAX, 48 / RGB_MAX)
+_AUBURN = (71 / RGB_MAX, 37 / RGB_MAX, 10 / RGB_MAX)
+_ANTHRACITE = (30 / RGB_MAX, 30 / RGB_MAX, 30 / RGB_MAX)
 DEFAULT_HIGHLIGHT_COLORS = HighlightColors(
-    color=_TEAL,
-    outline_color=_DARK_TEAL,
-    surfaces_color=_TEAL,
-    lines_color=_DARK_TEAL,
-    corners_color=_DARK_TEAL,
+    color=_ORANGE,
+    outline_color=_AUBURN,
+    surfaces_color=_ORANGE,
+    lines_color=_ANTHRACITE,
+    corners_color=_AUBURN,
 )
 
 HIGHLIGHT_COLOR_ARRAY = "highlight_color"
