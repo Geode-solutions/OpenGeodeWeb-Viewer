@@ -5,7 +5,6 @@ from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from dataclasses import dataclass
-from typing import List, Optional
 
 
 @dataclass
@@ -25,7 +24,7 @@ class Map(DataClassJsonMixin):
         print_dataclass(self)
 
     map: str
-    sources: List[str]
+    sources: list[str]
 
 
 @dataclass
@@ -35,10 +34,10 @@ class ApplyBasemap(DataClassJsonMixin):
 
     columns: int
     id: DataId
-    layers: List[MapState]
-    maps: List[Map]
+    layers: list[MapState]
+    maps: list[Map]
     rows: int
-    detail_of: Optional[str] = None
+    detail_of: str | None = None
 
 
 @dataclass

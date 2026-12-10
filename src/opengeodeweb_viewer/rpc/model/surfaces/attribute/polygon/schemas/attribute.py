@@ -5,7 +5,6 @@ from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from dataclasses import dataclass
-from typing import Optional
 
 
 @dataclass
@@ -22,7 +21,7 @@ class Attribute(DataClassJsonMixin):
     points: ColorMapPoints
     """Flat array of [value, r, g, b, ...]"""
 
-    no_data_color: Optional[ColorRGBA] = None
+    no_data_color: ColorRGBA | None = None
 
 
 @dataclass

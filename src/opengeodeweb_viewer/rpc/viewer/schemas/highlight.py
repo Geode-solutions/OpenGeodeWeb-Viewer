@@ -1,12 +1,10 @@
 from opengeodeweb_microservice.schema_types import DataId, GeodeId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
-from typing import Dict, List, Union, Optional
 from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from enum import Enum
 from dataclasses import dataclass
-from typing import List
 
 
 class FieldType(Enum):
@@ -20,7 +18,7 @@ class Highlight(DataClassJsonMixin):
         print_dataclass(self)
 
     field_type: FieldType
-    ids: List[DataId]
+    ids: list[DataId]
     x: float
     y: float
 
@@ -35,11 +33,11 @@ class HighlightResponse(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
-    attributes: Optional[Dict[str, Union[float, List[float]]]] = None
-    field_type: Optional[PickedFieldType] = None
-    geode_id: Optional[GeodeId] = None
-    id: Optional[DataId] = None
-    picked_id: Optional[int] = None
+    attributes: dict[str, float | list[float]] | None = None
+    field_type: PickedFieldType | None = None
+    geode_id: GeodeId | None = None
+    id: DataId | None = None
+    picked_id: int | None = None
 
 
 highlight_route = Route(

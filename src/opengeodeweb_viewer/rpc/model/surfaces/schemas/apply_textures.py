@@ -4,7 +4,6 @@ from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from dataclasses import dataclass
-from typing import List
 
 
 @dataclass
@@ -22,7 +21,7 @@ class ApplyTextures(DataClassJsonMixin):
         print_dataclass(self)
 
     id: DataId
-    textures: List[Texture]
+    textures: list[Texture]
 
 
 @dataclass

@@ -1036,6 +1036,17 @@ export type Marker = "axes" | "compass" | "none";
 export interface ViewerSetOrientationWidgetResponse {
 }
 
+export interface ViewerSetHighlightColorsParams {
+    color:          ColorRGB;
+    corners_color:  ColorRGB;
+    lines_color:    ColorRGB;
+    outline_color:  ColorRGB;
+    surfaces_color: ColorRGB;
+}
+
+export interface ViewerSetHighlightColorsResponse {
+}
+
 export interface ViewerSetBackgroundColorParams {
     color: ColorRGB;
 }
@@ -1401,6 +1412,7 @@ export interface Schemas {
       readonly set_z_scaling: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_z_scaling"] & TypedSchema<ViewerSetZScalingParams, ViewerSetZScalingResponse>;
       readonly set_text_style: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_text_style"] & TypedSchema<ViewerSetTextStyleParams, ViewerSetTextStyleResponse>;
       readonly set_orientation_widget: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_orientation_widget"] & TypedSchema<ViewerSetOrientationWidgetParams, ViewerSetOrientationWidgetResponse>;
+      readonly set_highlight_colors: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_highlight_colors"] & TypedSchema<ViewerSetHighlightColorsParams, ViewerSetHighlightColorsResponse>;
       readonly set_background_color: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_background_color"] & TypedSchema<ViewerSetBackgroundColorParams, ViewerSetBackgroundColorResponse>;
       readonly ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["ruler"] & TypedSchema<ViewerRulerParams, ViewerRulerResponse>;
       readonly reset_visualization: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_visualization"] & TypedSchema<ViewerResetVisualizationParams, ViewerResetVisualizationResponse>;

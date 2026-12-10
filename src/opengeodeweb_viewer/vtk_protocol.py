@@ -45,6 +45,7 @@ from opengeodeweb_viewer.basemap_pipeline import (
     drape_planes,
     update_basemaps,
 )
+from opengeodeweb_viewer.highlight import DEFAULT_HIGHLIGHT_COLORS, HighlightColors
 from opengeodeweb_viewer.orientation_marker import style_marker
 from opengeodeweb_viewer.rpc.viewer.schemas.threshold import Attribute, Location
 from opengeodeweb_viewer.text_style import (
@@ -164,6 +165,13 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             ruler.set_text_color(None if style.is_default else style.rgb, style.opacity)
         self.update_scalar_bars_layout()
 
+    def get_highlight_colors(self) -> HighlightColors:
+        colors = self.getSharedObject("highlight_colors")
+        return colors if isinstance(colors, HighlightColors) else DEFAULT_HIGHLIGHT_COLORS
+
+    def set_highlight_colors(self, colors: HighlightColors) -> None:
+        self.coreServer.setSharedObject("highlight_colors", colors)
+
     def get_viewer_data(self, data_id: str) -> ViewerData:
         if Data is None:
             msg = "Data model not available"
@@ -244,6 +252,10 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         pipeline.highlight.extract_selection.SetInputData(0, target_dataset)
         pipeline.highlight.extract_selection.Modified()
         pipeline.highlight.extract_selection.Update()
+        # The picked cell is outlined in the highlight color, even after a whole model or whole
+        # components were highlighted without edges or in their component type colors
+        pipeline.highlight.mapper.ScalarVisibilityOff()
+        pipeline.highlight.actor.GetProperty().EdgeVisibilityOn()
         pipeline.highlight.actor.VisibilityOn()
 
     def clear_highlights(self, data_ids: list[str]) -> None:

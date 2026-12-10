@@ -4,7 +4,6 @@ from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from dataclasses import dataclass
-from typing import List
 
 
 @dataclass
@@ -21,8 +20,8 @@ class Slice(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
-    ids: List[DataId]
-    slices: List[SliceElement]
+    ids: list[DataId]
+    slices: list[SliceElement]
 
 
 @dataclass
@@ -30,7 +29,7 @@ class SliceResponse(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
-    max_indices: List[int]
+    max_indices: list[int]
 
 
 slice_route = Route(
