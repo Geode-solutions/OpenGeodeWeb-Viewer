@@ -48,6 +48,9 @@ DEFAULT_HIGHLIGHT_COLORS = HighlightColors(
 )
 
 HIGHLIGHT_COLOR_ARRAY = "highlight_color"
+# Pulls the highlight in front of the object it covers (negative = towards the camera).
+# In depth steps and slope units, so it holds whatever the model scale or the camera.
+HIGHLIGHT_POLYGON_OFFSET = -2.0
 
 
 def apply_highlight_colors(actor: vtkActor, colors: HighlightColors) -> None:
@@ -61,7 +64,9 @@ def apply_highlight_style(
 ) -> None:
     mapper.ScalarVisibilityOff()
     mapper.SetResolveCoincidentTopologyToPolygonOffset()
-    mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(-2, -2)
+    mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(
+        HIGHLIGHT_POLYGON_OFFSET, HIGHLIGHT_POLYGON_OFFSET
+    )
     prop = actor.GetProperty()
     prop.SetLineWidth(4)
     prop.SetPointSize(15)
