@@ -56,6 +56,30 @@ def test_set_viewer_background_color(server: ServerMonitor) -> None:
     assert server.compare_image("viewer/set_background_color.jpeg")
 
 
+BRAND_HIGHLIGHT_COLORS = {
+    "color": {"red": 244, "green": 136, "blue": 48},
+    "outline_color": {"red": 71, "green": 37, "blue": 10},
+    "surfaces_color": {"red": 244, "green": 136, "blue": 48},
+    "lines_color": {"red": 30, "green": 30, "blue": 30},
+    "corners_color": {"red": 71, "green": 37, "blue": 10},
+}
+SET_HIGHLIGHT_COLORS = (
+    VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_highlight_colors"]["rpc"]
+)
+MESH_HIGHLIGHT = VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["highlight"]["rpc"]
+
+
+def test_set_highlight_colors_restyles_loaded_data(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    test_register_mesh(server, dataset_factory)
+    server.call(MESH_HIGHLIGHT, [{"id": mesh_id, "visibility": True}])
+
+    server.call(SET_HIGHLIGHT_COLORS, [BRAND_HIGHLIGHT_COLORS])
+
+    assert server.compare_image("viewer/set_highlight_colors.jpeg")
+
+
 def test_set_text_style(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     test_grid_scale(server, dataset_factory)
     server.call(

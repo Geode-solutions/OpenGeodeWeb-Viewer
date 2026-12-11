@@ -3,7 +3,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 # Third party imports
-from vtkmodules.vtkCommonCore import VTK_COLOR_MODE_DIRECT_SCALARS, reference
+from vtkmodules.vtkCommonCore import (
+    VTK_COLOR_MODE_DIRECT_SCALARS,
+    reference,
+)
 from vtkmodules.vtkCommonDataModel import (
     vtkDataSet,
     vtkMultiBlockDataSet,
@@ -17,6 +20,7 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
+from opengeodeweb_viewer.highlight import apply_highlight_style
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView
 
@@ -410,25 +414,9 @@ class VtkObjectView(VtkView):
             scalar_bar.actor.VisibilityOff()
         self.update_scalar_bars_layout()
 
-    def _apply_highlight_style(self, actor: vtkActor, mapper: vtkDataSetMapper) -> None:
-        mapper.ScalarVisibilityOff()
-        mapper.SetResolveCoincidentTopologyToPolygonOffset()
-        mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(-2, -2)
-        prop = actor.GetProperty()
-        prop.SetColor(0.235, 0.6, 0.514)
-        prop.SetLineWidth(4)
-        prop.SetPointSize(15)
-        prop.RenderPointsAsSpheresOn()
-        prop.LightingOff()
-        prop.EdgeVisibilityOn()
-        prop.SetEdgeColor(0.12, 0.35, 0.30)
-        actor.SetMapper(mapper)
-        actor.VisibilityOff()
-        actor.UseBoundsOff()
-
     def highlight(self, pipeline: VtkPipeline) -> None:
         highlight = pipeline.highlight
-        self._apply_highlight_style(highlight.actor, highlight.mapper)
+        apply_highlight_style(highlight.actor, highlight.mapper, self.get_highlight_colors())
         if pipeline.filter.GetNumberOfInputConnections(0) == 0:
             pipeline.filter.SetInputConnection(pipeline.reader.GetOutputPort())
         input_port = pipeline.filter.GetOutputPort()
