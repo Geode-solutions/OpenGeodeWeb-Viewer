@@ -241,6 +241,8 @@ def test_explode_blocks_reuses_undisplaced_blocks() -> None:
             solid([20, 30, 0, 10, 0, 10]),
         ],
     )
+    # Integer bounds make the mass center exactly the central block centroid,
+    # whose displacement is then exactly zero
     filtered_blocks, exploded_blocks = explode(model_of(blocks), 1.0)
     left_block, central_block = 0, 1
     assert exploded_blocks[central_block] is filtered_blocks[central_block]

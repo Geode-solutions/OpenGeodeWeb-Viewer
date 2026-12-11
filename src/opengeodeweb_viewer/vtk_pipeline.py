@@ -5,8 +5,10 @@ import math
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal, TypedDict, cast
 
-# Local application imports
+# Third party imports
 import numpy as np
+
+# Local application imports
 from vtkmodules.vtkCommonDataModel import (
     vtkBoundingBox,
     vtkCompositeDataSet,
@@ -84,6 +86,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+
+# Spatial dimension of the volume cells, as tetrahedra or hexahedra
+VOLUME_DIMENSION = 3
 
 # A component lies on a block when its sampled points are block points,
 # within this ratio of the blocks diagonal
@@ -484,6 +489,9 @@ class VtkPipeline:
         cell_sizes.ComputeVertexCountOff()
         cell_sizes.ComputeLengthOff()
         cell_sizes.ComputeSumOff()
+        # Volumes weigh 3D cells; areas are only needed without them
+        if dataset.GetMaxSpatialDimension() == VOLUME_DIMENSION:
+            cell_sizes.ComputeAreaOff()
         # The cell sizes become the data of the cell centers, which skip empty cells
         cell_centers = vtkCellCenters()
         cell_centers.SetInputConnection(cell_sizes.GetOutputPort())
@@ -549,6 +557,7 @@ class VtkPipeline:
         ] or [flat_index for flat_index, bbox in block_bboxes.items() if bbox.ContainsPoint(center)]
         if not containing_ids:
             return [0.0, 0.0, 0.0]
+        # Any containing block would do: the lowest one only makes the choice stable
         lowest_id = min(
             containing_ids,
             key=lambda flat_index: block_bboxes[flat_index].GetBound(4),
@@ -633,6 +642,8 @@ class VtkPipeline:
                 shifts[flat_index] = [block_displacements[flat_index]]
                 continue
             adjacent_ids = self.adjacent_blocks(component, block_bboxes, block_locators, tolerance)
+            # Adjacent blocks sharing an exact displacement draw the component once;
+            # nearly equal ones draw it twice, overlapping, which shows the same
             shifts[flat_index] = (
                 [
                     list(displacement)

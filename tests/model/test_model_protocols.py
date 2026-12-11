@@ -158,6 +158,6 @@ def test_model_explode_blocks_hidden(
     server.call(
         VtkModelBlocksView.model_blocks_prefix
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": [48, 49], "visibility": False}],
+        [{"id": model_id, "block_ids": list(range(1, 49)), "visibility": False}],
     )
     assert server.compare_image("model/explode_blocks_hidden.jpeg")
