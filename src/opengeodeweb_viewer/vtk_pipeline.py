@@ -701,9 +701,19 @@ class VtkPipeline:
                 changed = True
             iterator.GoToNextItem()
         if changed:
-            # Downstream filters and cached explode shifts follow the source modification time
+            # Cached explode shifts follow the source modification time. Filters do not re-run
+            # on their input data changing in place, and a modified reader would read the file
+            # again, undoing the new points, so each filter after the reader is marked modified.
             source.Modified()
-            self.filter.Modified()
+            for filter_obj in (
+                self.slice_filter,
+                self.clipping_filter,
+                *self.threshold_filters,
+                self.shrink_filter,
+                self.filter,
+            ):
+                if filter_obj is not None:
+                    filter_obj.Modified()
         return changed
 
     @staticmethod

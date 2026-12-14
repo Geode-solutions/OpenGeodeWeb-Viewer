@@ -107,6 +107,28 @@ def test_display_crs(server: ServerMonitor, dataset_factory: Callable[..., str])
     assert wire_bounds() == lambert_bounds
 
 
+def test_display_crs_with_filter(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    dataset_factory(data_id=model_id, viewable_file="wire.vtm", geode_object_type="Wire")
+    server.call(
+        VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
+        [{"id": model_id, "name": "wire.vtm"}],
+    )
+    server.call(
+        VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
+        [{"ids": [model_id], "shrink_factor": 0.8}],
+    )
+    server.call(
+        VtkModelView.model_prefix + "display_crs",
+        [{"id": model_id, "crs_name": "position_3D"}],
+    )
+    bounds_rpc = VtkModelView.model_prefix + "get_blocks_bounds"
+    server.call(bounds_rpc, [{"id": model_id, "block_ids": list(range(10))}])
+    # Corners do not shrink, so they keep the trajectory extremes
+    assert server.get_result(bounds_rpc)["bounds"] == [0.0, 20.0, 0.0, 0.0, -300.0, 0.0]
+
+
 def test_model_cube_side_view(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     test_register_model_cube(server, dataset_factory)
     server.call(
