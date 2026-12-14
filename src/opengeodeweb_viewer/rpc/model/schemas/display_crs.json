@@ -1,0 +1,23 @@
+{
+  "rpc": "display_crs",
+  "type": "object",
+  "properties": {
+    "id": {
+      "title": "DataId"
+    },
+    "crs_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "crs_name"
+  ],
+  "additionalProperties": false,
+  "response": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  }
+}

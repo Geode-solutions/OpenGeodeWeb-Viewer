@@ -749,6 +749,14 @@ export interface ModelGetBlocksBoundsResponse {
     bounds: number[];
 }
 
+export interface ModelDisplayCRSParams {
+    crs_name: string;
+    id:       DataId;
+}
+
+export interface ModelDisplayCRSResponse {
+}
+
 export interface ModelDeregisterParams {
     id: DataId;
 }
@@ -1363,6 +1371,7 @@ export interface Schemas {
       readonly register: (typeof json)["opengeodeweb_viewer"]["model"]["register"] & TypedSchema<ModelRegisterParams, ModelRegisterResponse>;
       readonly highlight: (typeof json)["opengeodeweb_viewer"]["model"]["highlight"] & TypedSchema<ModelHighlightParams, ModelHighlightResponse>;
       readonly get_blocks_bounds: (typeof json)["opengeodeweb_viewer"]["model"]["get_blocks_bounds"] & TypedSchema<ModelGetBlocksBoundsParams, ModelGetBlocksBoundsResponse>;
+      readonly display_crs: (typeof json)["opengeodeweb_viewer"]["model"]["display_crs"] & TypedSchema<ModelDisplayCRSParams, ModelDisplayCRSResponse>;
       readonly deregister: (typeof json)["opengeodeweb_viewer"]["model"]["deregister"] & TypedSchema<ModelDeregisterParams, ModelDeregisterResponse>;
       readonly surfaces: {
         readonly attribute: {

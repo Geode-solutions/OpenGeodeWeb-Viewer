@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, TypedDict, cast
 import numpy as np
 
 # Local application imports
+from vtkmodules.vtkCommonCore import vtkPoints
 from vtkmodules.vtkCommonDataModel import (
     vtkBoundingBox,
     vtkCompositeDataSet,
@@ -16,6 +17,7 @@ from vtkmodules.vtkCommonDataModel import (
     vtkDataSet,
     vtkMultiBlockDataSet,
     vtkPlane,
+    vtkPointSet,
     vtkPolyData,
     vtkSelection,
     vtkSelectionNode,
@@ -676,6 +678,33 @@ class VtkPipeline:
         if not exploded_bbox.IsValid():
             return None
         return [exploded_bbox.GetBound(index) for index in range(6)]
+
+    def use_crs_points(self, array_name: str) -> bool:
+        """Move the source blocks holding the point data array onto its coordinates.
+
+        Blocks without the array keep their points. True when at least one block moved.
+        """
+        source = self.reader.GetOutputDataObject(0)
+        if not isinstance(source, vtkMultiBlockDataSet):
+            return False
+        changed = False
+        iterator = source.NewTreeIterator()
+        iterator.InitTraversal()
+        while not iterator.IsDoneWithTraversal():
+            block = iterator.GetCurrentDataObject()
+            if isinstance(block, vtkPointSet) and (
+                array := block.GetPointData().GetArray(array_name)
+            ):
+                points = vtkPoints()
+                points.SetData(array)
+                block.SetPoints(points)
+                changed = True
+            iterator.GoToNextItem()
+        if changed:
+            # Downstream filters and cached explode shifts follow the source modification time
+            source.Modified()
+            self.filter.Modified()
+        return changed
 
     @staticmethod
     def translated(block: vtkDataSet, displacement: list[float]) -> vtkDataSet:

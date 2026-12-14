@@ -561,6 +561,15 @@ class VtkModelView(VtkObjectView):
         self.render(-1)
         return schemas.HighlightResponse()
 
+    @typed_rpc(model_prefix, schemas.display_crs_route)
+    def display_crs(self, params: schemas.DisplayCRS) -> schemas.DisplayCRSResponse:
+        pipeline = self.get_vtk_pipeline(params.id)
+        # Data without this CRS has nothing to show differently
+        if pipeline.use_crs_points(f"CRS3D_{params.crs_name}"):
+            self.update_pipeline_filter(pipeline)
+            self.render(-1)
+        return schemas.DisplayCRSResponse()
+
     @typed_rpc(model_prefix, schemas.get_blocks_bounds_route)
     def get_blocks_bounds(self, params: schemas.GetBlocksBounds) -> schemas.GetBlocksBoundsResponse:
         pipeline = self.get_vtk_pipeline(params.id)

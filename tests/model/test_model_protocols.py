@@ -79,6 +79,34 @@ def test_get_blocks_bounds(server: ServerMonitor, dataset_factory: Callable[...,
     assert server.get_result(rpc) == {"bounds": [4.9, 4.9, 3.1, 3.1, 0.0, 0.0]}
 
 
+def test_display_crs(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
+    dataset_factory(data_id=model_id, viewable_file="wire.vtm", geode_object_type="Wire")
+    server.call(
+        VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
+        [{"id": model_id, "name": "wire.vtm"}],
+    )
+    bounds_rpc = VtkModelView.model_prefix + "get_blocks_bounds"
+    display_crs_rpc = VtkModelView.model_prefix + "display_crs"
+
+    def wire_bounds() -> list[float]:
+        server.call(bounds_rpc, [{"id": model_id, "block_ids": list(range(10))}])
+        return server.get_result(bounds_rpc)["bounds"]
+
+    native_bounds = wire_bounds()
+    assert native_bounds[4:] == [0.0, 0.0]
+
+    server.call(display_crs_rpc, [{"id": model_id, "crs_name": "position_3D"}])
+    position_bounds = wire_bounds()
+    assert position_bounds == [0.0, 20.0, 0.0, 0.0, -300.0, 0.0]
+
+    server.call(display_crs_rpc, [{"id": model_id, "crs_name": "EPSG:2154"}])
+    lambert_bounds = wire_bounds()
+    assert lambert_bounds == [700000.0, 700020.0, 6600000.0, 6600000.0, -300.0, 0.0]
+
+    server.call(display_crs_rpc, [{"id": model_id, "crs_name": "missing"}])
+    assert wire_bounds() == lambert_bounds
+
+
 def test_model_cube_side_view(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     test_register_model_cube(server, dataset_factory)
     server.call(
