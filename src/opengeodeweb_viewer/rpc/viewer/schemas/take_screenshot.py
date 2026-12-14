@@ -6,7 +6,6 @@ from dataclasses_json import DataClassJsonMixin
 from opengeodeweb_microservice.schemas import print_dataclass
 from enum import Enum
 from dataclasses import dataclass
-from typing import Optional
 
 
 class OutputExtension(Enum):
@@ -23,8 +22,8 @@ class TakeScreenshot(DataClassJsonMixin):
     include_background: bool
     output_extension: OutputExtension
     viewer_id: ViewerId
-    height: Optional[int] = None
-    width: Optional[int] = None
+    height: int | None = None
+    width: int | None = None
 
 
 @dataclass

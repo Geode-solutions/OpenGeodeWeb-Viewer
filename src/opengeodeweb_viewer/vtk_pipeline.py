@@ -5,6 +5,9 @@ import math
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal, TypedDict, cast
 
+# Third party imports
+import numpy as np
+
 # Local application imports
 from vtkmodules.vtkCommonDataModel import (
     vtkBoundingBox,
@@ -19,7 +22,12 @@ from vtkmodules.vtkCommonDataModel import (
     vtkStaticPointLocator,
 )
 from vtkmodules.vtkCommonTransforms import vtkTransform
-from vtkmodules.vtkFiltersCore import vtkAppendPolyData, vtkCleanPolyData, vtkCutter
+from vtkmodules.vtkFiltersCore import (
+    vtkAppendPolyData,
+    vtkCellCenters,
+    vtkCleanPolyData,
+    vtkCutter,
+)
 from vtkmodules.vtkFiltersExtraction import (
     vtkExtractSelection,
 )
@@ -29,6 +37,7 @@ from vtkmodules.vtkFiltersGeneral import (
 )
 from vtkmodules.vtkFiltersGeometry import vtkGeometryFilter
 from vtkmodules.vtkFiltersSources import vtkCubeSource, vtkLineSource, vtkSphereSource
+from vtkmodules.vtkFiltersVerdict import vtkCellSizeFilter
 from vtkmodules.vtkRenderingAnnotation import (
     vtkScalarBarActor,
 )
@@ -49,7 +58,6 @@ from vtkmodules.vtkRenderingFreeType import vtkVectorText
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    import numpy as np
     from opengeodeweb_microservice.database.data_types import (
         ViewerElementsType,
         ViewerObjectType,
@@ -65,7 +73,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-STACKING_GAP_RATIO = 0.05
+# Spatial dimension of the volume cells, as tetrahedra or hexahedra
+VOLUME_DIMENSION = 3
+
 # A component lies on a block when its sampled points are block points,
 # within this ratio of the blocks diagonal
 BLOCK_POINT_TOLERANCE_RATIO = 1e-7
@@ -343,9 +353,9 @@ class VtkPipeline:
 
     reader: vtkXMLReader
     filter: vtkGeometryFilter = field(default_factory=vtkGeometryFilter)
-    # The z shifts of each source component at full explosion,
+    # The displacements of each source component at full explosion,
     # with the source time they were computed at
-    explode_shifts: tuple[int, dict[int, list[float]]] | None = None
+    explode_shifts: tuple[int, dict[int, list[list[float]]]] | None = None
     # Set by apply_basemap: the data is a map under the other data
     basemap: BasemapState | None = None
     block_geode_ids: list[str] = field(default_factory=list)
@@ -409,57 +419,90 @@ class VtkPipeline:
         return components
 
     @staticmethod
-    def overlaps_in_xy(bbox: vtkBoundingBox, other_bbox: vtkBoundingBox) -> bool:
-        return all(
-            bbox.GetBound(2 * axis) < other_bbox.GetBound(2 * axis + 1)
-            and other_bbox.GetBound(2 * axis) < bbox.GetBound(2 * axis + 1)
-            for axis in (0, 1)
-        )
+    def block_centroid(dataset: vtkDataSet) -> tuple[list[float], float]:
+        """The cell centers weighted by cell volume, or by area without 3D cells, and that weight.
+
+        Without cell volume nor area, it is the bounding box center, of weight 0.
+        """
+        cell_sizes = vtkCellSizeFilter()
+        cell_sizes.SetInputData(dataset)
+        cell_sizes.ComputeVertexCountOff()
+        cell_sizes.ComputeLengthOff()
+        cell_sizes.ComputeSumOff()
+        # Volumes weigh 3D cells; areas are only needed without them
+        if dataset.GetMaxSpatialDimension() == VOLUME_DIMENSION:
+            cell_sizes.ComputeAreaOff()
+        # The cell sizes become the data of the cell centers, which skip empty cells
+        cell_centers = vtkCellCenters()
+        cell_centers.SetInputConnection(cell_sizes.GetOutputPort())
+        cell_centers.Update()
+        centers = cell_centers.GetOutput()
+        if centers.GetNumberOfPoints() > 0:
+            center_coordinates = np.asarray(centers.GetPoints().GetData())
+            for size_name in ("Volume", "Area"):
+                sizes = centers.GetPointData().GetArray(size_name)
+                if sizes is None:
+                    continue
+                weights = np.abs(np.asarray(sizes))
+                total_weight = float(weights.sum())
+                if total_weight > 0:
+                    return [
+                        float(coordinate)
+                        for coordinate in weights @ center_coordinates / total_weight
+                    ], total_weight
+        center = [0.0, 0.0, 0.0]
+        vtkBoundingBox(dataset.GetBounds()).GetCenter(center)
+        return center, 0.0
 
     @staticmethod
-    def stacking_shifts(
-        stacked_blocks: dict[int, vtkBoundingBox],
-    ) -> dict[int, float]:
-        stacked_bbox = vtkBoundingBox()
-        for bbox in stacked_blocks.values():
-            stacked_bbox.AddBox(bbox)
-        vertical_gap = STACKING_GAP_RATIO * stacked_bbox.GetLength(2)
-        shifts: dict[int, float] = {}
-        for flat_index, bbox in sorted(
-            stacked_blocks.items(), key=lambda item: item[1].GetBound(4)
-        ):
-            shifts[flat_index] = max(
-                [0.0]
-                + [
-                    placed_bbox.GetBound(5) + shifts[placed_index] + vertical_gap - bbox.GetBound(4)
-                    for placed_index, placed_bbox in stacked_blocks.items()
-                    if placed_index in shifts and VtkPipeline.overlaps_in_xy(bbox, placed_bbox)
-                ]
-            )
-        return shifts
+    def radial_displacements(block_datasets: dict[int, vtkDataSet]) -> dict[int, list[float]]:
+        """The displacement of each block at full explosion: from the mass center to its centroid.
+
+        The mass center is the mean of the block centroids weighted by their volume, or area,
+        so a lone block, or a model whose blocks balance around it, stays in place.
+        Exploded at any factor, convex blocks never intersect: two blocks separated by a plane
+        move apart along its normal, by the factor times the gap between their centroids.
+        """
+        centroids = {
+            flat_index: VtkPipeline.block_centroid(dataset)
+            for flat_index, dataset in block_datasets.items()
+        }
+        if not centroids:
+            return {}
+        weights = np.array([weight for _, weight in centroids.values()])
+        # Blocks without volume nor area have no mass: they weigh nothing next to the others,
+        # and all weigh the same when no block has any
+        if weights.sum() <= 0:
+            weights = np.ones(len(weights))
+        mass_center = weights @ np.array([centroid for centroid, _ in centroids.values()])
+        mass_center /= weights.sum()
+        return {
+            flat_index: [
+                coordinate - float(center_coordinate)
+                for coordinate, center_coordinate in zip(centroid, mass_center, strict=True)
+            ]
+            for flat_index, (centroid, _) in centroids.items()
+        }
 
     @staticmethod
     def followed_shift(
         component_bbox: vtkBoundingBox,
-        stacked_blocks: dict[int, vtkBoundingBox],
-        stacked_shifts: dict[int, float],
-    ) -> float:
+        block_bboxes: dict[int, vtkBoundingBox],
+        block_displacements: dict[int, list[float]],
+    ) -> list[float]:
         center = [0.0, 0.0, 0.0]
         component_bbox.GetCenter(center)
         containing_ids = [
-            flat_index
-            for flat_index, bbox in stacked_blocks.items()
-            if bbox.Contains(component_bbox)
-        ] or [
-            flat_index for flat_index, bbox in stacked_blocks.items() if bbox.ContainsPoint(center)
-        ]
+            flat_index for flat_index, bbox in block_bboxes.items() if bbox.Contains(component_bbox)
+        ] or [flat_index for flat_index, bbox in block_bboxes.items() if bbox.ContainsPoint(center)]
         if not containing_ids:
-            return 0.0
+            return [0.0, 0.0, 0.0]
+        # Any containing block would do: the lowest one only makes the choice stable
         lowest_id = min(
             containing_ids,
-            key=lambda flat_index: stacked_blocks[flat_index].GetBound(4),
+            key=lambda flat_index: block_bboxes[flat_index].GetBound(4),
         )
-        return stacked_shifts[lowest_id]
+        return list(block_displacements[lowest_id])
 
     @staticmethod
     def sampled_points(dataset: vtkDataSet) -> list[tuple[float, float, float]]:
@@ -486,7 +529,7 @@ class VtkPipeline:
     def adjacent_blocks(
         self,
         component: SourceComponent,
-        stacked_blocks: dict[int, vtkBoundingBox],
+        block_bboxes: dict[int, vtkBoundingBox],
         block_locators: dict[int, vtkStaticPointLocator],
         tolerance: float,
     ) -> list[int]:
@@ -495,7 +538,7 @@ class VtkPipeline:
         if not points:
             return []
         adjacent_ids: list[int] = []
-        for flat_index, bbox in stacked_blocks.items():
+        for flat_index, bbox in block_bboxes.items():
             padded_bbox = vtkBoundingBox(bbox)
             padded_bbox.Inflate(tolerance)
             if padded_bbox.Contains(component.bbox) and self.lies_on_block(
@@ -504,10 +547,10 @@ class VtkPipeline:
                 adjacent_ids.append(flat_index)
         return adjacent_ids
 
-    def component_shifts(self) -> dict[int, list[float]]:
-        """The z shifts of each component at full explosion.
+    def component_shifts(self) -> dict[int, list[list[float]]]:
+        """The displacements of each component at full explosion.
 
-        A component bounding blocks moved apart, as a line along two stacked blocks,
+        A component bounding blocks moved apart, as a line along two adjacent blocks,
         is shown along each of them, so that each block keeps all its boundary.
         """
         source = self.reader.GetOutputDataObject(0)
@@ -515,34 +558,41 @@ class VtkPipeline:
         if self.explode_shifts is not None and self.explode_shifts[0] == source_time:
             return self.explode_shifts[1]
         components = self.source_components()
-        stacked_blocks = {
+        block_bboxes = {
             flat_index: component.bbox
             for flat_index, component in components.items()
             if component.component_type == "blocks"
         }
-        stacked_shifts = self.stacking_shifts(stacked_blocks)
-        stacked_bbox = vtkBoundingBox()
-        for bbox in stacked_blocks.values():
-            stacked_bbox.AddBox(bbox)
-        tolerance = BLOCK_POINT_TOLERANCE_RATIO * stacked_bbox.GetDiagonalLength()
+        blocks_bbox = vtkBoundingBox()
+        for bbox in block_bboxes.values():
+            blocks_bbox.AddBox(bbox)
+        block_displacements = self.radial_displacements(
+            {flat_index: components[flat_index].dataset for flat_index in block_bboxes}
+        )
+        tolerance = BLOCK_POINT_TOLERANCE_RATIO * blocks_bbox.GetDiagonalLength()
         block_locators: dict[int, vtkStaticPointLocator] = {}
-        for flat_index in stacked_blocks:
+        for flat_index in block_bboxes:
             locator = vtkStaticPointLocator()
             locator.SetDataSet(components[flat_index].dataset)
             locator.BuildLocator()
             block_locators[flat_index] = locator
-        shifts: dict[int, list[float]] = {}
+        shifts: dict[int, list[list[float]]] = {}
         for flat_index, component in components.items():
-            if flat_index in stacked_shifts:
-                shifts[flat_index] = [stacked_shifts[flat_index]]
+            if flat_index in block_displacements:
+                shifts[flat_index] = [block_displacements[flat_index]]
                 continue
-            adjacent_ids = self.adjacent_blocks(
-                component, stacked_blocks, block_locators, tolerance
-            )
+            adjacent_ids = self.adjacent_blocks(component, block_bboxes, block_locators, tolerance)
+            # Adjacent blocks sharing an exact displacement draw the component once;
+            # nearly equal ones draw it twice, overlapping, which shows the same
             shifts[flat_index] = (
-                sorted({stacked_shifts[block_id] for block_id in adjacent_ids})
+                [
+                    list(displacement)
+                    for displacement in sorted(
+                        {tuple(block_displacements[block_id]) for block_id in adjacent_ids}
+                    )
+                ]
                 if adjacent_ids
-                else [self.followed_shift(component.bbox, stacked_blocks, stacked_shifts)]
+                else [self.followed_shift(component.bbox, block_bboxes, block_displacements)]
             )
         self.explode_shifts = (source_time, shifts)
         return shifts
@@ -557,43 +607,49 @@ class VtkPipeline:
         shifts = self.component_shifts() if explode_factor > 0 else {}
         exploded_bbox = vtkBoundingBox()
         for flat_index, component in self.source_components().items():
-            for z_shift in shifts.get(flat_index, [0.0]):
-                bounds = [component.bbox.GetBound(index) for index in range(6)]
-                bounds[4] += z_shift * explode_factor
-                bounds[5] += z_shift * explode_factor
-                exploded_bbox.AddBounds(bounds)
+            for displacement in shifts.get(flat_index, [[0.0, 0.0, 0.0]]):
+                exploded_bbox.AddBounds(
+                    [
+                        component.bbox.GetBound(index) + displacement[index // 2] * explode_factor
+                        for index in range(6)
+                    ]
+                )
         if not exploded_bbox.IsValid():
             return None
         return [exploded_bbox.GetBound(index) for index in range(6)]
 
     @staticmethod
-    def translated(block: vtkDataSet, z_shift: float) -> vtkDataSet:
-        if z_shift == 0.0:
+    def translated(block: vtkDataSet, displacement: list[float]) -> vtkDataSet:
+        if not any(displacement):
             return block
         translation = vtkTransform()
-        translation.Translate(0.0, 0.0, z_shift)
+        translation.Translate(*displacement)
         transform_filter = vtkTransformFilter()
         transform_filter.SetInputData(block)
         transform_filter.SetTransform(translation)
         transform_filter.Update()
         return cast("vtkDataSet", transform_filter.GetOutput())
 
+    @staticmethod
+    def scaled(displacement: list[float], explode_factor: float) -> list[float]:
+        return [coordinate * explode_factor for coordinate in displacement]
+
     def translated_copies(
-        self, block: vtkDataSet, z_shifts: list[float], explode_factor: float
+        self, block: vtkDataSet, displacements: list[list[float]], explode_factor: float
     ) -> vtkDataSet:
-        """The block translated by each shift, all in one dataset to keep its styles."""
-        if len(z_shifts) == 1 or not isinstance(block, vtkPolyData):
-            return self.translated(block, z_shifts[0] * explode_factor)
+        """The block translated by each displacement, all in one dataset to keep its styles."""
+        if len(displacements) == 1 or not isinstance(block, vtkPolyData):
+            return self.translated(block, self.scaled(displacements[0], explode_factor))
         copies = vtkAppendPolyData()
-        for z_shift in z_shifts:
-            copies.AddInputData(self.translated(block, z_shift * explode_factor))
+        for displacement in displacements:
+            copies.AddInputData(self.translated(block, self.scaled(displacement, explode_factor)))
         copies.Update()
         return cast("vtkPolyData", copies.GetOutput())
 
     def translate_blocks(
         self,
         dataset: vtkMultiBlockDataSet,
-        z_shifts: dict[int, list[float]],
+        displacements: dict[int, list[list[float]]],
         explode_factor: float,
     ) -> vtkMultiBlockDataSet:
         translated_dataset = vtkMultiBlockDataSet()
@@ -603,9 +659,11 @@ class VtkPipeline:
         while not iterator.IsDoneWithTraversal():
             block = iterator.GetCurrentDataObject()
             if isinstance(block, vtkDataSet):
-                block_shifts = z_shifts.get(iterator.GetCurrentFlatIndex(), [0.0])
+                block_displacements = displacements.get(
+                    iterator.GetCurrentFlatIndex(), [[0.0, 0.0, 0.0]]
+                )
                 translated_dataset.SetDataSet(
-                    iterator, self.translated_copies(block, block_shifts, explode_factor)
+                    iterator, self.translated_copies(block, block_displacements, explode_factor)
                 )
             elif block is not None:
                 translated_dataset.SetDataSet(iterator, block)

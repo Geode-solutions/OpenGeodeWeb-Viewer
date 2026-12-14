@@ -1,0 +1,35 @@
+{
+  "rpc": "set_highlight_colors",
+  "type": "object",
+  "properties": {
+    "color": {
+      "title": "ColorRGB"
+    },
+    "outline_color": {
+      "title": "ColorRGB"
+    },
+    "surfaces_color": {
+      "title": "ColorRGB"
+    },
+    "lines_color": {
+      "title": "ColorRGB"
+    },
+    "corners_color": {
+      "title": "ColorRGB"
+    }
+  },
+  "required": [
+    "color",
+    "outline_color",
+    "surfaces_color",
+    "lines_color",
+    "corners_color"
+  ],
+  "additionalProperties": false,
+  "response": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  }
+}

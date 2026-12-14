@@ -11,8 +11,8 @@ from opengeodeweb_viewer.rpc.model.model_protocols import VtkModelView
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
 from opengeodeweb_viewer.viewer import Viewer
 from opengeodeweb_viewer.vtk_pipeline import ViewerData, VtkPipeline
-from tests.mesh.test_mesh_protocols import _SharedObjects
-from tests.test_vtk_pipeline import stacked_model
+from tests.mesh.mesh_helpers import SharedObjects
+from tests.vtk_pipeline_helpers import stacked_model
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -181,14 +181,21 @@ def test_model_explode_blocks_hidden(
     server.call(
         VtkModelBlocksView.model_blocks_prefix
         + VtkModelBlocksView.model_blocks_schemas_dict["visibility"]["rpc"],
-        [{"viewer_id": "viewer_1", "id": model_id, "block_ids": [48, 49], "visibility": False}],
+        [
+            {
+                "viewer_id": "viewer_1",
+                "id": model_id,
+                "block_ids": list(range(1, 49)),
+                "visibility": False,
+            }
+        ],
     )
     assert server.compare_image("model/explode_blocks_hidden.jpeg")
 
 
 def test_explode_stays_in_its_viewer(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkModelView()
-    view.coreServer = _SharedObjects()
+    view.coreServer = SharedObjects()
     monkeypatch.setattr(
         view,
         "get_viewer_data",

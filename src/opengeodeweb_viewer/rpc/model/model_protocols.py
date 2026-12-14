@@ -12,7 +12,6 @@ from vtkmodules.vtkCommonDataModel import (
     vtkDataSet,
     vtkMultiBlockDataSet,
 )
-from vtkmodules.vtkFiltersCore import vtkAppendDataSets
 from vtkmodules.vtkIOXML import vtkXMLMultiBlockDataReader
 from vtkmodules.vtkRenderingCore import (
     vtkActor,
@@ -20,6 +19,11 @@ from vtkmodules.vtkRenderingCore import (
 )
 
 # Local application imports
+from opengeodeweb_viewer.highlight import (
+    highlight_whole_components,
+    highlight_whole_model,
+    is_whole_model,
+)
 from opengeodeweb_viewer.object.object_methods import VtkObjectView
 from opengeodeweb_viewer.typed_rpc import typed_rpc
 from opengeodeweb_viewer.utils_functions import (
@@ -580,15 +584,20 @@ class VtkModelView(VtkObjectView):
         viewer_object = self.get_viewer_object(params.viewer_id, params.id)
         highlight = viewer_object.highlight
         if params.visibility and params.block_ids:
-            append = vtkAppendDataSets()
+            pipeline = self.get_vtk_pipeline(params.id)
+            component_types = pipeline.block_component_types()
             block_data_sets = viewer_object.filters.block_data_sets
-            for i in params.block_ids:
-                block = block_data_sets[i] if i < len(block_data_sets) else None
-                if isinstance(block, vtkDataSet):
-                    append.AddInputData(block)
-            append.Update()
-            highlight.mapper.SetInputDataObject(append.GetOutput())
+            blocks = [
+                (block, component_types.get(i, ""))
+                for i in params.block_ids
+                if i < len(block_data_sets) and isinstance(block := block_data_sets[i], vtkDataSet)
+            ]
+            if is_whole_model(params.block_ids, component_types):
+                highlight_whole_model(highlight, blocks, self.get_highlight_colors())
+            else:
+                highlight_whole_components(highlight, [block for block, _ in blocks])
         else:
+            highlight.mapper.ScalarVisibilityOff()
             highlight.mapper.SetInputConnection(highlight.extract_selection.GetOutputPort())
         highlight.actor.SetVisibility(params.visibility)
         self.render(params.viewer_id)

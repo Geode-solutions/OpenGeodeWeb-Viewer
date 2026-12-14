@@ -45,6 +45,7 @@ from opengeodeweb_viewer.basemap_pipeline import (
     update_basemaps,
     viewer_basemaps,
 )
+from opengeodeweb_viewer.highlight import DEFAULT_HIGHLIGHT_COLORS, HighlightColors
 from opengeodeweb_viewer.rpc.viewer.schemas.threshold import Attribute, Location
 from opengeodeweb_viewer.text_style import (
     apply_text_property,
@@ -164,6 +165,13 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         viewer.apply_text_style()
         self.update_scalar_bars_layout(viewer)
 
+    def get_highlight_colors(self) -> HighlightColors:
+        colors = self.getSharedObject("highlight_colors")
+        return colors if isinstance(colors, HighlightColors) else DEFAULT_HIGHLIGHT_COLORS
+
+    def set_highlight_colors(self, colors: HighlightColors) -> None:
+        self.coreServer.setSharedObject("highlight_colors", colors)
+
     def get_viewer_data(self, data_id: str) -> ViewerData:
         if Data is None:
             msg = "Data model not available"
@@ -234,6 +242,10 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         highlight.extract_selection.SetInputData(0, target_dataset)
         highlight.extract_selection.Modified()
         highlight.extract_selection.Update()
+        # The picked cell is outlined in the highlight color, even after a whole model or whole
+        # components were highlighted without edges or in their component type colors
+        highlight.mapper.ScalarVisibilityOff()
+        highlight.actor.GetProperty().EdgeVisibilityOn()
         highlight.actor.VisibilityOn()
 
     def clear_highlights(self, viewer: Viewer, data_ids: list[str]) -> None:

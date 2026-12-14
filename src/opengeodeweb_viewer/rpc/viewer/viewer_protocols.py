@@ -28,6 +28,12 @@ from vtkmodules.vtkRenderingCore import (
     vtkWorldPointPicker,
 )
 
+from opengeodeweb_viewer.colors import vtk_rgb
+from opengeodeweb_viewer.highlight import (
+    DEFAULT_HIGHLIGHT_COLORS,
+    HighlightColors,
+    apply_highlight_colors,
+)
 from opengeodeweb_viewer.object.object_methods import VtkObjectView
 from opengeodeweb_viewer.orientation_marker import NO_MARKER, build_marker, style_marker
 from opengeodeweb_viewer.rpc.viewer import schemas
@@ -83,6 +89,8 @@ class VtkViewerView(VtkObjectView):
     def reset_viewers(self, _params: schemas.ResetViewers) -> schemas.ResetViewersResponse:
         # A front that connects again starts from no viewer: the data pipelines stay in the db
         self.dispose_viewers()
+        # It draws the default highlight colors, until the app sets its own again
+        self.set_highlight_colors(DEFAULT_HIGHLIGHT_COLORS)
         return schemas.ResetViewersResponse()
 
     @typed_rpc(viewer_prefix, schemas.add_to_viewer_route)
@@ -108,10 +116,28 @@ class VtkViewerView(VtkObjectView):
     def set_background_color(
         self, params: schemas.SetBackgroundColor
     ) -> schemas.SetBackgroundColorResponse:
-        color = params.color
         renderer = self.get_viewer(params.viewer_id).renderer
-        renderer.SetBackground([color.red / 255, color.green / 255, color.blue / 255])
+        renderer.SetBackground(vtk_rgb(params.color))
         return schemas.SetBackgroundColorResponse()
+
+    @typed_rpc(viewer_prefix, schemas.set_highlight_colors_route)
+    def update_highlight_colors(
+        self, params: schemas.SetHighlightColors
+    ) -> schemas.SetHighlightColorsResponse:
+        colors = HighlightColors(
+            color=vtk_rgb(params.color),
+            outline_color=vtk_rgb(params.outline_color),
+            surfaces_color=vtk_rgb(params.surfaces_color),
+            lines_color=vtk_rgb(params.lines_color),
+            corners_color=vtk_rgb(params.corners_color),
+        )
+        self.set_highlight_colors(colors)
+        # Highlights of the data already shown take the new colors too, in every viewer
+        for viewer_id, viewer in self.get_viewers().items():
+            for viewer_object in viewer.objects.values():
+                apply_highlight_colors(viewer_object.highlight.actor, colors)
+            self.render(viewer_id)
+        return schemas.SetHighlightColorsResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_text_style_route)
     def update_text_style(self, params: schemas.SetTextStyle) -> schemas.SetTextStyleResponse:

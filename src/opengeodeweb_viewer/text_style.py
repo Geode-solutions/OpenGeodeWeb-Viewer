@@ -2,12 +2,14 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+# Local application imports
+from opengeodeweb_viewer.colors import RGB_MAX
+
 # Third party imports
 if TYPE_CHECKING:
     from vtkmodules.vtkRenderingAnnotation import vtkCubeAxesActor
     from vtkmodules.vtkRenderingCore import vtkTextProperty
 
-RGB_MAX = 255
 GRID_SCALE_AXES = range(3)
 
 

@@ -3,7 +3,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 # Third party imports
-from vtkmodules.vtkCommonCore import VTK_COLOR_MODE_DIRECT_SCALARS, reference
+from vtkmodules.vtkCommonCore import (
+    VTK_COLOR_MODE_DIRECT_SCALARS,
+    reference,
+)
 from vtkmodules.vtkCommonDataModel import (
     vtkMultiBlockDataSet,
 )
@@ -18,6 +21,7 @@ from vtkmodules.vtkRenderingCore import (
 
 # Local application imports
 from opengeodeweb_viewer.basemap_pipeline import drape_planes, style_basemap_object
+from opengeodeweb_viewer.highlight import apply_highlight_style
 from opengeodeweb_viewer.viewer import ViewerObject
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from opengeodeweb_viewer.vtk_protocol import VtkView, viewer_object_of
@@ -440,25 +444,9 @@ class VtkObjectView(VtkView):
             pipeline.prune_hidden_blocks(dataset, visibility_attributes)
         )
 
-    def _apply_highlight_style(self, actor: vtkActor, mapper: vtkDataSetMapper) -> None:
-        mapper.ScalarVisibilityOff()
-        mapper.SetResolveCoincidentTopologyToPolygonOffset()
-        mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(-2, -2)
-        prop = actor.GetProperty()
-        prop.SetColor(0.235, 0.6, 0.514)
-        prop.SetLineWidth(4)
-        prop.SetPointSize(15)
-        prop.RenderPointsAsSpheresOn()
-        prop.LightingOff()
-        prop.EdgeVisibilityOn()
-        prop.SetEdgeColor(0.12, 0.35, 0.30)
-        actor.SetMapper(mapper)
-        actor.VisibilityOff()
-        actor.UseBoundsOff()
-
     def highlight(self, viewer_object: ViewerObject) -> None:
         highlight = viewer_object.highlight
-        self._apply_highlight_style(highlight.actor, highlight.mapper)
+        apply_highlight_style(highlight.actor, highlight.mapper, self.get_highlight_colors())
         input_port = viewer_object.filters.filter.GetOutputPort()
         highlight.selection.AddNode(highlight.selection_node)
         highlight.extract_selection.SetInputConnection(0, input_port)
