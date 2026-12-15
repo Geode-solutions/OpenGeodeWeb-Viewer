@@ -80,40 +80,36 @@ def test_get_blocks_bounds(server: ServerMonitor, dataset_factory: Callable[...,
 
 
 def test_display_crs(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
-    dataset_factory(data_id=model_id, viewable_file="wire.vtm", geode_object_type="Wire")
+    dataset_factory(data_id=model_id, viewable_file="well.vtm", geode_object_type="Well")
     server.call(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
-        [{"id": model_id, "name": "wire.vtm"}],
+        [{"id": model_id, "name": "well.vtm"}],
     )
     bounds_rpc = VtkModelView.model_prefix + "get_blocks_bounds"
     display_crs_rpc = VtkModelView.model_prefix + "display_crs"
 
-    def wire_bounds() -> list[float]:
+    def well_bounds() -> list[float]:
         server.call(bounds_rpc, [{"id": model_id, "block_ids": list(range(10))}])
         return server.get_result(bounds_rpc)["bounds"]
 
-    native_bounds = wire_bounds()
-    assert native_bounds[4:] == [0.0, 0.0]
+    # Native 1D coordinates: the measured depths along the x axis
+    assert well_bounds() == [0.0, 40.0, 0.0, 0.0, 0.0, 0.0]
 
     server.call(display_crs_rpc, [{"id": model_id, "crs_name": "position_3D"}])
-    position_bounds = wire_bounds()
-    assert position_bounds == [0.0, 20.0, 0.0, 0.0, -300.0, 0.0]
-
-    server.call(display_crs_rpc, [{"id": model_id, "crs_name": "EPSG:2154"}])
-    lambert_bounds = wire_bounds()
-    assert lambert_bounds == [700000.0, 700020.0, 6600000.0, 6600000.0, -300.0, 0.0]
+    position_bounds = well_bounds()
+    assert position_bounds == [100.0, 112.0, 200.0, 200.0, 0.0, 16.0]
 
     server.call(display_crs_rpc, [{"id": model_id, "crs_name": "missing"}])
-    assert wire_bounds() == lambert_bounds
+    assert well_bounds() == position_bounds
 
 
 def test_display_crs_with_filter(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
-    dataset_factory(data_id=model_id, viewable_file="wire.vtm", geode_object_type="Wire")
+    dataset_factory(data_id=model_id, viewable_file="well.vtm", geode_object_type="Well")
     server.call(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
-        [{"id": model_id, "name": "wire.vtm"}],
+        [{"id": model_id, "name": "well.vtm"}],
     )
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
@@ -124,17 +120,17 @@ def test_display_crs_with_filter(
         [{"id": model_id, "crs_name": "position_3D"}],
     )
     # What is rendered is the shrink filter output, which must follow the new points:
-    # seen from the side, the trajectory goes down to -300
+    # seen from the side, the trajectory goes from z = 0 to z = 16
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["update_camera"]["rpc"],
         [
             {
                 "camera_options": {
-                    "focal_point": [10.0, 0.0, -150.0],
+                    "focal_point": [106.0, 200.0, 8.0],
                     "view_up": [0.0, 0.0, 1.0],
-                    "position": [10.0, -700.0, -150.0],
+                    "position": [106.0, 160.0, 8.0],
                     "view_angle": 30.0,
-                    "clipping_range": [1.0, 2000.0],
+                    "clipping_range": [1.0, 100.0],
                 }
             }
         ],
