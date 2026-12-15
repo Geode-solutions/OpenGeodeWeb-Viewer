@@ -61,8 +61,6 @@ class Viewer:
     objects: dict[str, ViewerObject] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        # The interactor and the axes widget own a renderer in the render window: they are built
-        # once, a reset building them again would leave the previous ones in it
         render_window_interactor = vtkGenericRenderWindowInteractor()
         render_window_interactor.SetRenderWindow(self.render_window)
         render_window_interactor.SetInteractorStyle(vtkInteractorStyleTrackball())
@@ -76,7 +74,7 @@ class Viewer:
         widget.EnabledOn()
         widget.InteractiveOff()
         self.widget = widget
-        self.reset()
+        self.add_props()
 
     @classmethod
     def create(cls, viewer_id: str, object_id_map: vtkObjectIdMap) -> Viewer:
@@ -100,14 +98,8 @@ class Viewer:
         self.render_window.Finalize()
         self.object_id_map.FreeObject(self.render_window)
 
-    def reset(self) -> None:
+    def add_props(self) -> None:
         renderer = self.renderer
-        renderer.RemoveAllViewProps()
-        # The props of the objects went with them
-        self.objects.clear()
-        self.preview_actor = None
-        self.clipping_plane_previews = []
-
         grid_scale = vtkCubeAxesActor()
         grid_scale.SetCamera(renderer.GetActiveCamera())
         grid_scale.DrawXGridlinesOn()

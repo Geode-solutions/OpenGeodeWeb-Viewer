@@ -44,7 +44,7 @@ def test_reset_project_after_import(
 
     # The import disposed of the viewers: the client creates them again
     server.create_viewer()
-    assert server.compare_image("viewer/reset_visualization.jpeg") is True
+    assert server.compare_image("viewer/create_viewer.jpeg") is True
 
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],

@@ -1006,13 +1006,6 @@ export interface ImportProjectParams {
 export interface ImportProjectResponse {
 }
 
-export interface ViewerUpdateDataParams {
-    id: DataId;
-}
-
-export interface ViewerUpdateDataResponse {
-}
-
 export interface ViewerUpdateCameraParams {
     camera_options: CameraOptions;
     viewer_id:      ViewerId;
@@ -1149,13 +1142,6 @@ export interface ViewerRulerResponse {
     point2?:  number[];
 }
 
-export interface ViewerResetVisualizationParams {
-    viewer_id: ViewerId;
-}
-
-export interface ViewerResetVisualizationResponse {
-}
-
 export interface ViewerResetViewersParams {
 }
 
@@ -1181,14 +1167,6 @@ export interface ViewerRenderParams {
 }
 
 export interface ViewerRenderResponse {
-}
-
-export interface ViewerRemoveFromViewerParams {
-    id:        DataId;
-    viewer_id: ViewerId;
-}
-
-export interface ViewerRemoveFromViewerResponse {
 }
 
 export interface ViewerPreviewPointsParams {
@@ -1538,7 +1516,6 @@ export interface Schemas {
     readonly kill: (typeof json)["opengeodeweb_viewer"]["kill"] & TypedSchema<KillParams, KillResponse>;
     readonly import_project: (typeof json)["opengeodeweb_viewer"]["import_project"] & TypedSchema<ImportProjectParams, ImportProjectResponse>;
     readonly viewer: {
-      readonly update_data: (typeof json)["opengeodeweb_viewer"]["viewer"]["update_data"] & TypedSchema<ViewerUpdateDataParams, ViewerUpdateDataResponse>;
       readonly update_camera: (typeof json)["opengeodeweb_viewer"]["viewer"]["update_camera"] & TypedSchema<ViewerUpdateCameraParams, ViewerUpdateCameraResponse>;
       readonly threshold: (typeof json)["opengeodeweb_viewer"]["viewer"]["threshold"] & TypedSchema<ViewerThresholdParams, ViewerThresholdResponse>;
       readonly take_screenshot: (typeof json)["opengeodeweb_viewer"]["viewer"]["take_screenshot"] & TypedSchema<ViewerTakeScreenshotParams, ViewerTakeScreenshotResponse>;
@@ -1550,12 +1527,10 @@ export interface Schemas {
       readonly set_highlight_colors: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_highlight_colors"] & TypedSchema<ViewerSetHighlightColorsParams, ViewerSetHighlightColorsResponse>;
       readonly set_background_color: (typeof json)["opengeodeweb_viewer"]["viewer"]["set_background_color"] & TypedSchema<ViewerSetBackgroundColorParams, ViewerSetBackgroundColorResponse>;
       readonly ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["ruler"] & TypedSchema<ViewerRulerParams, ViewerRulerResponse>;
-      readonly reset_visualization: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_visualization"] & TypedSchema<ViewerResetVisualizationParams, ViewerResetVisualizationResponse>;
       readonly reset_viewers: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_viewers"] & TypedSchema<ViewerResetViewersParams, ViewerResetViewersResponse>;
       readonly reset_ruler: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_ruler"] & TypedSchema<ViewerResetRulerParams, ViewerResetRulerResponse>;
       readonly reset_camera: (typeof json)["opengeodeweb_viewer"]["viewer"]["reset_camera"] & TypedSchema<ViewerResetCameraParams, ViewerResetCameraResponse>;
       readonly render: (typeof json)["opengeodeweb_viewer"]["viewer"]["render"] & TypedSchema<ViewerRenderParams, ViewerRenderResponse>;
-      readonly remove_from_viewer: (typeof json)["opengeodeweb_viewer"]["viewer"]["remove_from_viewer"] & TypedSchema<ViewerRemoveFromViewerParams, ViewerRemoveFromViewerResponse>;
       readonly preview_points: (typeof json)["opengeodeweb_viewer"]["viewer"]["preview_points"] & TypedSchema<ViewerPreviewPointsParams, ViewerPreviewPointsResponse>;
       readonly picked_ids: (typeof json)["opengeodeweb_viewer"]["viewer"]["picked_ids"] & TypedSchema<ViewerPickedIDSParams, ViewerPickedIDSResponse>;
       readonly pick_colormap: (typeof json)["opengeodeweb_viewer"]["viewer"]["pick_colormap"] & TypedSchema<ViewerPickColormapParams, ViewerPickColormapResponse>;

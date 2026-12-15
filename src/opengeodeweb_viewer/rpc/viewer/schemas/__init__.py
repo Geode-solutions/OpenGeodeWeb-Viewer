@@ -1,4 +1,3 @@
-from .update_data import *
 from .update_camera import *
 from .threshold import *
 from .take_screenshot import *
@@ -10,12 +9,10 @@ from .set_orientation_widget import *
 from .set_highlight_colors import *
 from .set_background_color import *
 from .ruler import *
-from .reset_visualization import *
 from .reset_viewers import *
 from .reset_ruler import *
 from .reset_camera import *
 from .render import *
-from .remove_from_viewer import *
 from .preview_points import *
 from .picked_ids import *
 from .pick_colormap import *

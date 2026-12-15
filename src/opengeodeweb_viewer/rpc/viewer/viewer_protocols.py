@@ -1,10 +1,10 @@
 # Standard library imports
 import math
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, cast
 
 from opengeodeweb_microservice.schemas import get_schemas_dict
-from vtkmodules.vtkCommonCore import reference, vtkPoints, vtkUnsignedCharArray
+from vtkmodules.vtkCommonCore import vtkPoints, vtkUnsignedCharArray
 from vtkmodules.vtkCommonDataModel import (
     vtkBoundingBox,
     vtkCellArray,
@@ -17,7 +17,6 @@ from vtkmodules.vtkCommonTransforms import vtkTransform
 # Third party imports
 from vtkmodules.vtkIOImage import vtkJPEGWriter, vtkPNGWriter
 from vtkmodules.vtkRenderingCore import (
-    vtkAbstractMapper,
     vtkActor,
     vtkCellPicker,
     vtkCompositePolyDataMapper,
@@ -97,20 +96,6 @@ class VtkViewerView(VtkObjectView):
     def add_to_viewer(self, params: schemas.AddToViewer) -> schemas.AddToViewerResponse:
         self.add_object(self.get_viewer(params.viewer_id), params.id)
         return schemas.AddToViewerResponse()
-
-    @typed_rpc(viewer_prefix, schemas.remove_from_viewer_route)
-    def remove_from_viewer(
-        self, params: schemas.RemoveFromViewer
-    ) -> schemas.RemoveFromViewerResponse:
-        self.remove_object(self.get_viewer(params.viewer_id), params.id)
-        return schemas.RemoveFromViewerResponse()
-
-    @typed_rpc(viewer_prefix, schemas.reset_visualization_route)
-    def reset_visualization(
-        self, params: schemas.ResetVisualization
-    ) -> schemas.ResetVisualizationResponse:
-        self.get_viewer(params.viewer_id).reset()
-        return schemas.ResetVisualizationResponse()
 
     @typed_rpc(viewer_prefix, schemas.set_background_color_route)
     def set_background_color(
@@ -230,32 +215,6 @@ class VtkViewerView(VtkObjectView):
         file_content = file_path.read_bytes()
 
         return schemas.TakeScreenshotResponse(blob=file_content)
-
-    @typed_rpc(viewer_prefix, schemas.update_data_route)
-    def update_data(self, params: schemas.UpdateData) -> schemas.UpdateDataResponse:
-        data = self.get_vtk_pipeline(params.id)
-        # The reader is shared by every viewer showing the data: its new output reaches all of
-        # them, so the RPC has no viewer
-        reader = data.reader
-        reader.Update()
-        output = reader.GetOutputDataObject(0)
-        if not isinstance(output, vtkDataSet):
-            msg = "Output is not a vtkDataSet"
-            raise TypeError(msg)
-        for viewer_object in self.viewer_objects_of(data):
-            mapper = viewer_object.mapper
-            tag: Any = reference(0)
-            scalars = vtkAbstractMapper.GetAbstractScalars(
-                output,
-                mapper.GetScalarMode(),
-                mapper.GetArrayAccessMode(),
-                mapper.GetArrayId(),
-                mapper.GetArrayName(),
-                tag,
-            )
-            if scalars is not None:
-                mapper.SetScalarRange(scalars.GetRange())
-        return schemas.UpdateDataResponse()
 
     @typed_rpc(viewer_prefix, schemas.get_point_position_route)
     def get_point_position(

@@ -38,14 +38,9 @@ def show_mesh(server: ServerMonitor, dataset_factory: Callable[..., str]) -> Non
     viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": mesh_id})
 
 
-def test_reset_visualization(server: ServerMonitor) -> None:
+def test_create_viewer(server: ServerMonitor) -> None:
     server.create_viewer()
-    server.call(
-        VtkViewerView.viewer_prefix
-        + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"viewer_id": "viewer_1"}],
-    )
-    assert server.compare_image("viewer/reset_visualization.jpeg")
+    assert server.compare_image("viewer/create_viewer.jpeg")
 
 
 def test_reset_camera(server: ServerMonitor) -> None:
@@ -110,7 +105,7 @@ def test_set_text_style(server: ServerMonitor, dataset_factory: Callable[..., st
 def test_set_text_style_then_attribute(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
-    test_reset_visualization(server)
+    test_create_viewer(server)
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_text_style"]["rpc"],
         [
@@ -294,12 +289,7 @@ def test_picked_ids(server: ServerMonitor, dataset_factory: Callable[..., str]) 
 def test_grid_scale(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     data_id = "00000000000000000000000123456789"
     server.create_viewer()
-    server.call(
-        VtkViewerView.viewer_prefix
-        + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"viewer_id": "viewer_1"}],
-    )
-    assert server.compare_image("viewer/reset_visualization.jpeg")
+    assert server.compare_image("viewer/create_viewer.jpeg")
     register_hat(server, dataset_factory, data_id)
     viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
     assert server.compare_image("viewer/register_hat.jpeg")
@@ -316,11 +306,6 @@ def test_grid_scale_after_clipping_removal(
 ) -> None:
     data_id = "00000000000000000000000123456789"
     server.create_viewer()
-    server.call(
-        VtkViewerView.viewer_prefix
-        + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"viewer_id": "viewer_1"}],
-    )
     register_hat(server, dataset_factory, data_id)
     viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
     assert server.compare_image("viewer/register_hat.jpeg")
@@ -351,7 +336,7 @@ def test_grid_scale_after_clipping_removal(
 
 def test_axes(server: ServerMonitor) -> None:
 
-    test_reset_visualization(server)
+    test_create_viewer(server)
 
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["axes"]["rpc"],
@@ -362,7 +347,7 @@ def test_axes(server: ServerMonitor) -> None:
 
 
 def test_set_orientation_widget_compass(server: ServerMonitor) -> None:
-    test_reset_visualization(server)
+    test_create_viewer(server)
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["set_text_style"]["rpc"],
         [
@@ -383,7 +368,7 @@ def test_set_orientation_widget_compass(server: ServerMonitor) -> None:
 
 
 def test_set_text_style_after_compass(server: ServerMonitor) -> None:
-    test_reset_visualization(server)
+    test_create_viewer(server)
     server.call(
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_orientation_widget"]["rpc"],
@@ -404,7 +389,7 @@ def test_set_text_style_after_compass(server: ServerMonitor) -> None:
 
 
 def test_orientation_widget_keeps_visibility(server: ServerMonitor) -> None:
-    test_reset_visualization(server)
+    test_create_viewer(server)
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["axes"]["rpc"],
         [{"viewer_id": "viewer_1", "visibility": False}],
@@ -418,7 +403,7 @@ def test_orientation_widget_keeps_visibility(server: ServerMonitor) -> None:
 
 
 def test_set_orientation_widget_none(server: ServerMonitor) -> None:
-    test_reset_visualization(server)
+    test_create_viewer(server)
     orientation_widget_rpc = (
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_orientation_widget"]["rpc"]
@@ -427,11 +412,11 @@ def test_set_orientation_widget_none(server: ServerMonitor) -> None:
     assert server.compare_image("viewer/axes_off.jpeg")
 
     server.call(orientation_widget_rpc, [{"viewer_id": "viewer_1", "marker": "axes"}])
-    assert server.compare_image("viewer/reset_visualization.jpeg")
+    assert server.compare_image("viewer/create_viewer.jpeg")
 
 
 def test_orientation_widget_none_keeps_visibility(server: ServerMonitor) -> None:
-    test_reset_visualization(server)
+    test_create_viewer(server)
     orientation_widget_rpc = (
         VtkViewerView.viewer_prefix
         + VtkViewerView.viewer_schemas_dict["set_orientation_widget"]["rpc"]
@@ -560,12 +545,7 @@ def test_combined_scaling_and_grid(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     server.create_viewer()
-    server.call(
-        VtkViewerView.viewer_prefix
-        + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"viewer_id": "viewer_1"}],
-    )
-    assert server.compare_image("viewer/reset_visualization.jpeg")
+    assert server.compare_image("viewer/create_viewer.jpeg")
     register_hat(server, dataset_factory, mesh_id)
     viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": mesh_id})
     assert server.compare_image("viewer/register_hat.jpeg")
@@ -704,11 +684,6 @@ def test_shrink_then_clipping(server: ServerMonitor, dataset_factory: Callable[.
 def test_ruler(server: ServerMonitor) -> None:
     server.create_viewer()
     server.call(
-        VtkViewerView.viewer_prefix
-        + VtkViewerView.viewer_schemas_dict["reset_visualization"]["rpc"],
-        [{"viewer_id": "viewer_1"}],
-    )
-    server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["ruler"]["rpc"],
         [
             {
@@ -740,7 +715,7 @@ def viewer_rpc(server: ServerMonitor, name: str, params: dict[str, str]) -> dict
     return server.get_rpc_response(rpc)
 
 
-def test_create_viewer(server: ServerMonitor) -> None:
+def test_create_viewers(server: ServerMonitor) -> None:
     first_view_id = server.create_viewer()
     second_view_id = server.create_viewer("viewer_2")
     assert first_view_id != second_view_id
@@ -766,20 +741,7 @@ def test_empty_viewer_stays_empty(
     data_id = register_hat(server, dataset_factory)
     viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
     assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_1")
-    assert server.compare_image("viewer/reset_visualization.jpeg", "viewer_2")
-
-
-def test_remove_from_viewer_keeps_data(
-    server: ServerMonitor, dataset_factory: Callable[..., str]
-) -> None:
-    server.create_viewer()
-    server.create_viewer("viewer_2")
-    data_id = register_hat(server, dataset_factory)
-    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_1", "id": data_id})
-    viewer_rpc(server, "add_to_viewer", {"viewer_id": "viewer_2", "id": data_id})
-    viewer_rpc(server, "remove_from_viewer", {"viewer_id": "viewer_1", "id": data_id})
-    assert server.compare_image("viewer/reset_visualization.jpeg", "viewer_1")
-    assert server.compare_image("viewer/add_to_viewer.jpeg", "viewer_2")
+    assert server.compare_image("viewer/create_viewer.jpeg", "viewer_2")
 
 
 def test_delete_viewer(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -822,14 +784,14 @@ def test_update_camera_only_moves_its_viewer(
     assert server.compare_image("viewer/update_camera.jpeg", "viewer_2")
 
 
-def test_remove_from_viewer_unknown_data_is_not_found(server: ServerMonitor) -> None:
+def test_highlight_data_absent_from_the_viewer_is_not_found(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
     server.create_viewer()
-    response = viewer_rpc(
-        server,
-        "remove_from_viewer",
-        {"viewer_id": "viewer_1", "id": "00000000000000000000000123456789"},
-    )
-    assert "Data 00000000000000000000000123456789 is not in viewer_1" in str(response["error"])
+    data_id = register_hat(server, dataset_factory)
+    server.call(MESH_HIGHLIGHT, [{"viewer_id": "viewer_1", "id": data_id, "visibility": True}])
+    response = server.get_rpc_response(MESH_HIGHLIGHT)
+    assert f"Data {data_id} is not in viewer_1" in str(response["error"])
 
 
 def test_render_unknown_viewer_is_not_found(server: ServerMonitor) -> None:
