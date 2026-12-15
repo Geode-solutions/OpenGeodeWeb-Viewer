@@ -149,7 +149,9 @@
       "CrossSection",
       "ImplicitStructuralModel",
       "ImplicitCrossSection",
-      "HorizonStack3D"
+      "HorizonStack3D",
+      "Wire",
+      "Well"
     ]
   },
   "GeodeObjectType": {
@@ -180,7 +182,9 @@
       "CrossSection",
       "ImplicitStructuralModel",
       "ImplicitCrossSection",
-      "HorizonStack3D"
+      "HorizonStack3D",
+      "Wire",
+      "Well"
     ]
   },
   "GeodePointMeshType": {
