@@ -804,6 +804,7 @@ export interface ModelHighlightResponse {
 export interface ModelGetBlocksBoundsParams {
     block_ids: BlockId[];
     id:        DataId;
+    viewer_id: ViewerId;
 }
 
 export interface ModelGetBlocksBoundsResponse {

@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import BlockId
+from opengeodeweb_viewer.schema_types import BlockId, ViewerId
 from opengeodeweb_microservice.schema_types import DataId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
@@ -14,6 +14,7 @@ class GetBlocksBounds(DataClassJsonMixin):
 
     block_ids: list[BlockId]
     id: DataId
+    viewer_id: ViewerId
 
 
 @dataclass

@@ -40,6 +40,7 @@ from opengeodeweb_viewer.vtk_pipeline import (
     PointsSizeActor,
     VtkPipeline,
 )
+from opengeodeweb_viewer.vtk_protocol import not_found
 from opengeodeweb_viewer.vtm_prefetch import prefetch_vtm_pieces
 
 from . import schemas
@@ -48,9 +49,20 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from enum import Enum
 
+    from vtkmodules.vtkCommonDataModel import vtkDataObject
+
     from opengeodeweb_viewer.viewer import Viewer, ViewerObject
 
 logger = logging.getLogger(__name__)
+
+
+def blocks_bounding_box(blocks: list[vtkDataObject | None], block_ids: list[int]) -> vtkBoundingBox:
+    bbox = vtkBoundingBox()
+    for block_id in block_ids:
+        block = blocks[block_id] if block_id < len(blocks) else None
+        if isinstance(block, vtkDataSet):
+            bbox.AddBounds(block.GetBounds())
+    return bbox
 
 
 class ColorProtocol(Protocol):
@@ -605,13 +617,17 @@ class VtkModelView(VtkObjectView):
 
     @typed_rpc(model_prefix, schemas.get_blocks_bounds_route)
     def get_blocks_bounds(self, params: schemas.GetBlocksBounds) -> schemas.GetBlocksBoundsResponse:
-        pipeline = self.get_vtk_pipeline(params.id)
-        # Data only: the bounds of the source, whatever the filters of the viewers
-        blocks = pipeline.extract_blocks(pipeline.filter.GetOutputDataObject(0))
-        bbox = vtkBoundingBox()
-        for block_id in params.block_ids:
-            if isinstance(block := blocks[block_id], vtkDataSet):
-                bbox.AddBounds(block.GetBounds())
+        viewer_object = self.get_viewer_object(params.viewer_id, params.id)
+        # The blocks where the viewer shows them: exploded, clipped...
+        bbox = blocks_bounding_box(viewer_object.filters.block_data_sets, params.block_ids)
+        if not bbox.IsValid():
+            # The filters left nothing of them: the bounds of the source
+            pipeline = self.get_vtk_pipeline(params.id)
+            source_blocks = pipeline.extract_blocks(pipeline.filter.GetOutputDataObject(0))
+            bbox = blocks_bounding_box(source_blocks, params.block_ids)
+        if not bbox.IsValid():
+            msg = f"No bounds for the blocks {params.block_ids} of {params.id}"
+            raise not_found(msg)
 
         bounds = [0.0] * 6
         bbox.GetBounds(bounds)

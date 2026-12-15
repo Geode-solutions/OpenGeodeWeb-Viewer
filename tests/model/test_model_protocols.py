@@ -88,9 +88,63 @@ def test_get_blocks_bounds(server: ServerMonitor, dataset_factory: Callable[...,
     test_register_model(server, dataset_factory)
 
     rpc = VtkModelView.model_prefix + "get_blocks_bounds"
-    server.call(rpc, [{"id": "12345678901234567890123456789012", "block_ids": [2]}])
+    server.call(rpc, [{"viewer_id": "viewer_1", "id": model_id, "block_ids": [2]}])
 
     assert server.get_result(rpc) == {"bounds": [4.9, 4.9, 3.1, 3.1, 0.0, 0.0]}
+
+
+def test_get_blocks_bounds_follows_the_filters_of_the_viewer(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    test_register_model_cube(server, dataset_factory)
+    server.create_viewer("viewer_2")
+    server.add_to_viewer(model_id, "viewer_2")
+    server.call(
+        VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["explode"]["rpc"],
+        [{"viewer_id": "viewer_1", "ids": [model_id], "explode_factor": 1.0}],
+    )
+
+    rpc = VtkModelView.model_prefix + "get_blocks_bounds"
+    server.call(rpc, [{"viewer_id": "viewer_1", "id": model_id, "block_ids": [48]}])
+    exploded = server.get_result(rpc)["bounds"]
+    server.call(rpc, [{"viewer_id": "viewer_2", "id": model_id, "block_ids": [48]}])
+    unexploded = server.get_result(rpc)["bounds"]
+
+    assert unexploded == pytest.approx([0, 10, 0, 10, 3, 10])
+    assert exploded == pytest.approx([-2 / 3, 28 / 3, 0, 10, 161 / 30, 371 / 30])
+
+
+def test_get_blocks_bounds_of_a_clipped_away_block(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    test_register_model(server, dataset_factory)
+    server.call(
+        VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
+        [
+            {
+                "viewer_id": "viewer_1",
+                "ids": [model_id],
+                "planes": [{"origin": [1000.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0]}],
+            }
+        ],
+    )
+
+    rpc = VtkModelView.model_prefix + "get_blocks_bounds"
+    server.call(rpc, [{"viewer_id": "viewer_1", "id": model_id, "block_ids": [2]}])
+
+    # Nothing left to look at: the block is where its data is
+    assert server.get_result(rpc) == {"bounds": [4.9, 4.9, 3.1, 3.1, 0.0, 0.0]}
+
+
+def test_get_blocks_bounds_of_unknown_blocks_is_not_found(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    test_register_model(server, dataset_factory)
+
+    rpc = VtkModelView.model_prefix + "get_blocks_bounds"
+    server.call(rpc, [{"viewer_id": "viewer_1", "id": model_id, "block_ids": [100_000]}])
+
+    assert "No bounds for the blocks [100000]" in str(server.get_rpc_response(rpc)["error"])
 
 
 def test_model_cube_side_view(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
