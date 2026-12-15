@@ -123,10 +123,23 @@ def test_display_crs_with_filter(
         VtkModelView.model_prefix + "display_crs",
         [{"id": model_id, "crs_name": "position_3D"}],
     )
-    bounds_rpc = VtkModelView.model_prefix + "get_blocks_bounds"
-    server.call(bounds_rpc, [{"id": model_id, "block_ids": list(range(10))}])
-    # Corners do not shrink, so they keep the trajectory extremes
-    assert server.get_result(bounds_rpc)["bounds"] == [0.0, 20.0, 0.0, 0.0, -300.0, 0.0]
+    # What is rendered is the shrink filter output, which must follow the new points:
+    # seen from the side, the trajectory goes down to -300
+    server.call(
+        VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["update_camera"]["rpc"],
+        [
+            {
+                "camera_options": {
+                    "focal_point": [10.0, 0.0, -150.0],
+                    "view_up": [0.0, 0.0, 1.0],
+                    "position": [10.0, -700.0, -150.0],
+                    "view_angle": 30.0,
+                    "clipping_range": [1.0, 2000.0],
+                }
+            }
+        ],
+    )
+    assert server.compare_image("model/display_crs_shrink.jpeg")
 
 
 def test_model_cube_side_view(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
