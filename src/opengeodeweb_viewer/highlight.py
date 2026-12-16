@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 # Third party imports
+import geode_style
 from vtkmodules.vtkCommonCore import vtkUnsignedCharArray
 from vtkmodules.vtkFiltersCore import vtkAppendDataSets
 
@@ -36,17 +37,8 @@ class HighlightColors:
     corners_color: Rgb
 
 
-# Geode-solutions brand colors (the Vease ones), so the viewer carries the branding by default
-_ORANGE = (244 / RGB_MAX, 136 / RGB_MAX, 48 / RGB_MAX)
-_AUBURN = (71 / RGB_MAX, 37 / RGB_MAX, 10 / RGB_MAX)
-_ANTHRACITE = (30 / RGB_MAX, 30 / RGB_MAX, 30 / RGB_MAX)
-DEFAULT_HIGHLIGHT_COLORS = HighlightColors(
-    color=_ORANGE,
-    outline_color=_AUBURN,
-    surfaces_color=_ORANGE,
-    lines_color=_ANTHRACITE,
-    corners_color=_AUBURN,
-)
+# Geode-solutions style colors, so the viewer carries the branding by default
+DEFAULT_HIGHLIGHT_COLORS = HighlightColors(**geode_style.VIEWER_HIGHLIGHT_COLORS)
 
 HIGHLIGHT_COLOR_ARRAY = "highlight_color"
 # Pulls the highlight in front of the object it covers (negative = towards the camera).
