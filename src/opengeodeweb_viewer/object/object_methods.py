@@ -116,10 +116,12 @@ class VtkObjectView(VtkView):
         if pipeline.basemap is not None and drape_planes(viewer, pipeline.basemap):
             # Added under data already clipped in this viewer: cut like it at once
             self.clip_basemap(viewer, data_id)
-        self.mark_basemaps_dirty([data_id])
+        self.mark_basemaps_dirty([data_id], viewer)
 
     def remove_object(self, viewer: Viewer, data_id: str) -> None:
         viewer_object = viewer_object_of(viewer, data_id)
+        # Before the data leaves the viewer: exploded there, it lifts the flat map
+        self.mark_basemaps_dirty([data_id], viewer)
         del viewer.objects[data_id]
         renderer = viewer.renderer
         renderer.RemoveActor(viewer_object.actor)
@@ -141,16 +143,14 @@ class VtkObjectView(VtkView):
             renderer.RemoveViewProp(scalar_bar.actor)
         if viewer_object.drape_actor is not None:
             renderer.RemoveActor(viewer_object.drape_actor)
-        # Before the deregistration: an unknown id always marks them dirty
-        self.mark_basemaps_dirty([data_id])
         self.update_scalar_bars_layout(viewer)
 
     def deregister_dataset(self, data_id: str) -> None:
-        # remove_object already lays out the scalar bars of each viewer it removes the data from
+        # remove_object already lays out the scalar bars and marks the basemaps of each viewer
+        # it removes the data from
         for viewer in self.get_viewers().values():
             if data_id in viewer.objects:
                 self.remove_object(viewer, data_id)
-        self.mark_basemaps_dirty([data_id])
         self.deregister_object(data_id)
 
     def viewer_and_object(self, viewer_id: str, data_id: str) -> tuple[Viewer, ViewerObject]:
@@ -162,7 +162,7 @@ class VtkObjectView(VtkView):
         viewer_object.visibility = visibility
         viewer_object.actor.SetVisibility(visibility)
         self.set_style_actors_visibility(viewer_object, visibility=visibility)
-        self.mark_basemaps_dirty([data_id])
+        self.mark_basemaps_dirty([data_id], viewer)
         if not visibility:
             viewer_object.scalar_bar.VisibilityOff()
             for scalar_bar in viewer_object.scalar_bars.values():
@@ -421,7 +421,7 @@ class VtkObjectView(VtkView):
         self, viewer_id: str, data_id: str, block_ids: list[int], *, visibility: bool
     ) -> None:
         pipeline = self.get_vtk_pipeline(data_id)
-        viewer_object = self.get_viewer_object(viewer_id, data_id)
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
         mapper = viewer_object.mapper
         if not isinstance(mapper, vtkCompositePolyDataMapper):
             msg = "Mapper is not a vtkCompositePolyDataMapper"
@@ -433,7 +433,7 @@ class VtkObjectView(VtkView):
             visibility_attributes.SetBlockVisibility(blocks[block_id], visibility)
         viewer_object.update_points_size_actors()
         viewer_object.update_edges_width_actors()
-        self.mark_basemaps_dirty([data_id])
+        self.mark_basemaps_dirty([data_id], viewer)
         dataset = mapper.GetInputDataObject(0, 0)
         if not isinstance(dataset, vtkMultiBlockDataSet):
             return

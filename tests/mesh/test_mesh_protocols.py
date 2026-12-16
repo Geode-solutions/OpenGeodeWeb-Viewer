@@ -209,6 +209,23 @@ def test_basemap_drape_dirty_only_for_its_draped_data() -> None:
     assert viewer.basemaps_dirty
 
 
+def test_hiding_or_removing_data_dirties_the_basemaps_of_its_viewer_only() -> None:
+    view, viewer = view_with_basemap()
+    other_viewer = Viewer.create("viewer_2", vtkWebApplication().GetObjectIdMap())
+    view.get_viewers()["viewer_2"] = other_viewer
+    show(view, other_viewer, "data")
+    show(view, other_viewer, "basemap")
+
+    view.set_visibility("viewer_1", "data", visibility=False)
+    assert viewer.basemaps_dirty
+    assert not other_viewer.basemaps_dirty
+
+    viewer.basemaps_dirty = False
+    view.remove_object(viewer, "data")
+    assert viewer.basemaps_dirty
+    assert not other_viewer.basemaps_dirty
+
+
 def test_filters_stay_in_their_viewer() -> None:
     view, viewer = view_with_basemap()
     other_viewer = Viewer.create("viewer_2", vtkWebApplication().GetObjectIdMap())

@@ -12,17 +12,18 @@ from vtkmodules.vtkRenderingCore import (
 )
 from vtkmodules.vtkWebCore import vtkWebApplication
 
+from opengeodeweb_viewer.object.object_methods import VtkObjectView
 from opengeodeweb_viewer.rpc.mesh.mesh_protocols import (
     TILES_FOLDER,
     VtkMeshView,
 )
 from opengeodeweb_viewer.viewer import Viewer, ViewerObject
 from opengeodeweb_viewer.vtk_pipeline import BasemapState, VtkPipeline
-from opengeodeweb_viewer.vtk_protocol import VtkView
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from opengeodeweb_viewer.vtk_protocol import VtkView
     from tests.conftest import ServerMonitor
 
 
@@ -81,9 +82,9 @@ class SharedObjects:
         self.objects[key] = value
 
 
-def view_with_basemap() -> tuple[VtkView, Viewer]:
+def view_with_basemap() -> tuple[VtkObjectView, Viewer]:
     """A view holding a basemap draped on "data", and an "other" data, all in "viewer_1"."""
-    view = VtkView()
+    view = VtkObjectView()
     view.coreServer = SharedObjects()
     database = view.get_data_base()
     for data_id in ("data", "other", "basemap"):
