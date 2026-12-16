@@ -2,6 +2,9 @@
   "rpc": "preview_points",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "points": {
       "type": "array",
       "items": {
@@ -21,6 +24,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "points",
     "style"
   ],

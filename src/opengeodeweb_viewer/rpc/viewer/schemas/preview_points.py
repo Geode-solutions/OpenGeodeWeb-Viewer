@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import Point3D
+from opengeodeweb_viewer.schema_types import Point3D, ViewerId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -20,6 +20,7 @@ class PreviewPoints(DataClassJsonMixin):
 
     points: list[Point3D]
     style: Style
+    viewer_id: ViewerId
     closed: bool | None = None
 
 

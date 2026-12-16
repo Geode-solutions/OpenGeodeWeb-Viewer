@@ -32,19 +32,21 @@ HAT_ATTRIBUTE = {
 
 def register_hat_with_edges(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     dataset_factory(data_id=mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "hat.vtp"}],
     )
+    server.add_to_viewer(mesh_id)
     server.call(
         VtkMeshEdgesView.mesh_edges_prefix
         + VtkMeshEdgesView.mesh_edges_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": True}],
     )
     server.call(
         VtkMeshEdgesView.mesh_edges_prefix
         + VtkMeshEdgesView.mesh_edges_schemas_dict["width"]["rpc"],
-        [{"id": mesh_id, "width": 4}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "width": 4}],
     )
 
 
@@ -54,7 +56,7 @@ def set_edges_vertex_attribute(server: ServerMonitor, attribute: dict[str, objec
         + VtkMeshEdgesAttributeVertexView.mesh_edges_attribute_vertex_schemas_dict["attribute"][
             "rpc"
         ],
-        [{"id": mesh_id, **attribute}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, **attribute}],
     )
 
 
@@ -64,5 +66,5 @@ def set_polygons_vertex_attribute(server: ServerMonitor) -> None:
         + VtkMeshPolygonsAttributeVertexView.mesh_polygons_attribute_vertex_schemas_dict[
             "attribute"
         ]["rpc"],
-        [{"id": mesh_id, **HAT_ATTRIBUTE}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, **HAT_ATTRIBUTE}],
     )

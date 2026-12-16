@@ -2,6 +2,9 @@
   "rpc": "set_text_style",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "color": {
       "title": "ColorRGB"
     },
@@ -18,6 +21,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "color",
     "font_family",
     "opacity"

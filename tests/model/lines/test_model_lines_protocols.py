@@ -29,6 +29,7 @@ def test_lines_edges_visibility(server: ServerMonitor, dataset_factory: Callable
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(1, 50)),
                 "visibility": False,
@@ -42,6 +43,7 @@ def test_lines_edges_visibility(server: ServerMonitor, dataset_factory: Callable
         + VtkModelLinesView.model_lines_schemas_dict["visibility"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "visibility": True,
@@ -60,6 +62,7 @@ def test_lines_edges_color(server: ServerMonitor, dataset_factory: Callable[...,
         + VtkModelLinesView.model_lines_schemas_dict["color"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": list(range(14, 35)),
                 "color_mode": "constant",
@@ -78,6 +81,7 @@ def test_lines_clipping_plane(server: ServerMonitor, dataset_factory: Callable[.
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "ids": [model_id],
                 "planes": [
                     {
@@ -99,6 +103,7 @@ def test_lines_shrink(server: ServerMonitor, dataset_factory: Callable[..., str]
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "ids": [model_id],
                 "shrink_factor": 0.8,
             }

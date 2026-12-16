@@ -3,7 +3,6 @@
 # Third party imports
 import pytest
 from vtkmodules.vtkFiltersSources import vtkCubeSource, vtkLineSource, vtkPointSource
-from vtkmodules.vtkIOXML import vtkXMLMultiBlockDataReader
 from vtkmodules.vtkRenderingCore import vtkActor, vtkCompositePolyDataMapper, vtkDataSetMapper
 
 # Local application imports
@@ -17,7 +16,7 @@ from opengeodeweb_viewer.highlight import (
     highlight_whole_model,
     is_whole_model,
 )
-from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
+from opengeodeweb_viewer.viewer import ViewerObject
 from opengeodeweb_viewer.vtk_protocol import VtkView
 from tests.helpers.colors import rgb
 
@@ -65,31 +64,31 @@ def test_an_existing_highlight_takes_the_new_colors() -> None:
 
 
 def test_whole_components_are_highlighted_without_edges() -> None:
-    pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), vtkCompositePolyDataMapper())
+    viewer_object = ViewerObject(vtkCompositePolyDataMapper())
     apply_highlight_style(
-        pipeline.highlight.actor, pipeline.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
+        viewer_object.highlight.actor, viewer_object.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
     )
     cube = vtkCubeSource()
     cube.Update()
 
-    highlight_whole_components(pipeline.highlight, [cube.GetOutput()])
+    highlight_whole_components(viewer_object.highlight, [cube.GetOutput()])
 
-    assert not pipeline.highlight.actor.GetProperty().GetEdgeVisibility()
-    assert pipeline.highlight.mapper.GetInputDataObject(0, 0).GetNumberOfCells() == 6
+    assert not viewer_object.highlight.actor.GetProperty().GetEdgeVisibility()
+    assert viewer_object.highlight.mapper.GetInputDataObject(0, 0).GetNumberOfCells() == 6
 
 
 def test_a_picked_cell_is_outlined_after_a_component_highlight() -> None:
-    pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), vtkCompositePolyDataMapper())
+    viewer_object = ViewerObject(vtkCompositePolyDataMapper())
     apply_highlight_style(
-        pipeline.highlight.actor, pipeline.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
+        viewer_object.highlight.actor, viewer_object.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
     )
     cube = vtkCubeSource()
     cube.Update()
-    highlight_whole_components(pipeline.highlight, [cube.GetOutput()])
+    highlight_whole_components(viewer_object.highlight, [cube.GetOutput()])
 
-    VtkView().update_highlight(pipeline, 0, "CELL", cube.GetOutput())
+    VtkView().update_highlight(viewer_object, 0, "CELL", cube.GetOutput())
 
-    assert pipeline.highlight.actor.GetProperty().GetEdgeVisibility()
+    assert viewer_object.highlight.actor.GetProperty().GetEdgeVisibility()
 
 
 def test_a_highlight_of_every_component_is_the_whole_model() -> None:
@@ -101,9 +100,9 @@ def test_a_highlight_of_every_component_is_the_whole_model() -> None:
 
 
 def test_the_whole_model_is_highlighted_with_a_color_per_component_type() -> None:
-    pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), vtkCompositePolyDataMapper())
+    viewer_object = ViewerObject(vtkCompositePolyDataMapper())
     apply_highlight_style(
-        pipeline.highlight.actor, pipeline.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
+        viewer_object.highlight.actor, viewer_object.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
     )
     sources = [vtkCubeSource(), vtkLineSource(), vtkPointSource()]
     for source in sources:
@@ -111,14 +110,14 @@ def test_the_whole_model_is_highlighted_with_a_color_per_component_type() -> Non
     surface, line, corner = (source.GetOutput() for source in sources)
 
     highlight_whole_model(
-        pipeline.highlight,
+        viewer_object.highlight,
         [(surface, "surfaces"), (line, "lines"), (corner, "corners")],
         BRAND_COLORS,
     )
 
-    mapper = pipeline.highlight.mapper
+    mapper = viewer_object.highlight.mapper
     assert mapper.GetScalarVisibility()
-    assert not pipeline.highlight.actor.GetProperty().GetEdgeVisibility()
+    assert not viewer_object.highlight.actor.GetProperty().GetEdgeVisibility()
     colors = mapper.GetInputDataObject(0, 0).GetCellData().GetArray(mapper.GetArrayName())
     first_cells = {"surfaces": 0, "lines": 6, "corners": 7}
     assert [
@@ -132,9 +131,9 @@ def test_the_whole_model_is_highlighted_with_a_color_per_component_type() -> Non
 
 
 def test_the_whole_model_has_neutral_colors_by_default() -> None:
-    pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), vtkCompositePolyDataMapper())
+    viewer_object = ViewerObject(vtkCompositePolyDataMapper())
     apply_highlight_style(
-        pipeline.highlight.actor, pipeline.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
+        viewer_object.highlight.actor, viewer_object.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
     )
     sources = [vtkCubeSource(), vtkLineSource()]
     for source in sources:
@@ -142,10 +141,10 @@ def test_the_whole_model_has_neutral_colors_by_default() -> None:
     surface, line = (source.GetOutput() for source in sources)
 
     highlight_whole_model(
-        pipeline.highlight, [(surface, "surfaces"), (line, "lines")], DEFAULT_HIGHLIGHT_COLORS
+        viewer_object.highlight, [(surface, "surfaces"), (line, "lines")], DEFAULT_HIGHLIGHT_COLORS
     )
 
-    mapper = pipeline.highlight.mapper
+    mapper = viewer_object.highlight.mapper
     colors = mapper.GetInputDataObject(0, 0).GetCellData().GetArray(mapper.GetArrayName())
     assert [
         tuple(component / RGB_MAX for component in colors.GetTuple3(cell)) for cell in (0, 6)
@@ -156,33 +155,33 @@ def test_the_whole_model_has_neutral_colors_by_default() -> None:
 
 
 def test_some_components_take_the_highlight_color_after_the_whole_model() -> None:
-    pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), vtkCompositePolyDataMapper())
+    viewer_object = ViewerObject(vtkCompositePolyDataMapper())
     apply_highlight_style(
-        pipeline.highlight.actor, pipeline.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
+        viewer_object.highlight.actor, viewer_object.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
     )
     cube = vtkCubeSource()
     cube.Update()
     highlight_whole_model(
-        pipeline.highlight, [(cube.GetOutput(), "surfaces")], DEFAULT_HIGHLIGHT_COLORS
+        viewer_object.highlight, [(cube.GetOutput(), "surfaces")], DEFAULT_HIGHLIGHT_COLORS
     )
 
-    highlight_whole_components(pipeline.highlight, [cube.GetOutput()])
+    highlight_whole_components(viewer_object.highlight, [cube.GetOutput()])
 
-    assert not pipeline.highlight.mapper.GetScalarVisibility()
-    assert pipeline.highlight.actor.GetProperty().GetColor() == pytest.approx(ORANGE)
+    assert not viewer_object.highlight.mapper.GetScalarVisibility()
+    assert viewer_object.highlight.actor.GetProperty().GetColor() == pytest.approx(ORANGE)
 
 
 def test_a_picked_cell_takes_the_highlight_color_after_the_whole_model() -> None:
-    pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), vtkCompositePolyDataMapper())
+    viewer_object = ViewerObject(vtkCompositePolyDataMapper())
     apply_highlight_style(
-        pipeline.highlight.actor, pipeline.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
+        viewer_object.highlight.actor, viewer_object.highlight.mapper, DEFAULT_HIGHLIGHT_COLORS
     )
     cube = vtkCubeSource()
     cube.Update()
     highlight_whole_model(
-        pipeline.highlight, [(cube.GetOutput(), "surfaces")], DEFAULT_HIGHLIGHT_COLORS
+        viewer_object.highlight, [(cube.GetOutput(), "surfaces")], DEFAULT_HIGHLIGHT_COLORS
     )
 
-    VtkView().update_highlight(pipeline, 0, "CELL", cube.GetOutput())
+    VtkView().update_highlight(viewer_object, 0, "CELL", cube.GetOutput())
 
-    assert not pipeline.highlight.mapper.GetScalarVisibility()
+    assert not viewer_object.highlight.mapper.GetScalarVisibility()

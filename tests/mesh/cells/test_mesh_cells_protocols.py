@@ -28,10 +28,12 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
         viewer_elements_type="cells",
     )
 
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "regular_grid_2d.vti"}],
     )
+    server.add_to_viewer(mesh_id)
     assert server.compare_image("mesh/cells/register.jpeg")
 
 
@@ -42,7 +44,13 @@ def test_cells_color(server: ServerMonitor, dataset_factory: Callable[..., str])
     server.call(
         VtkMeshCellsView.mesh_cells_prefix
         + VtkMeshCellsView.mesh_cells_schemas_dict["color"]["rpc"],
-        [{"id": mesh_id, "color": {"red": 255, "green": 0, "blue": 0, "alpha": 0.5}}],
+        [
+            {
+                "viewer_id": "viewer_1",
+                "id": mesh_id,
+                "color": {"red": 255, "green": 0, "blue": 0, "alpha": 0.5},
+            }
+        ],
     )
     assert server.compare_image("mesh/cells/color.jpeg")
 
@@ -54,7 +62,7 @@ def test_cells_opacity(server: ServerMonitor, dataset_factory: Callable[..., str
     server.call(
         VtkMeshCellsView.mesh_cells_prefix
         + VtkMeshCellsView.mesh_cells_schemas_dict["opacity"]["rpc"],
-        [{"id": mesh_id, "opacity": 0.5}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "opacity": 0.5}],
     )
     assert server.compare_image("mesh/cells/opacity.jpeg")
 
@@ -66,7 +74,7 @@ def test_cells_visibility(server: ServerMonitor, dataset_factory: Callable[..., 
     server.call(
         VtkMeshCellsView.mesh_cells_prefix
         + VtkMeshCellsView.mesh_cells_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": False}],
     )
     assert server.compare_image("mesh/cells/visibility.jpeg")
 
@@ -79,6 +87,7 @@ def test_cells_clipping_plane(server: ServerMonitor, dataset_factory: Callable[.
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "planes": [
                     {
@@ -100,6 +109,7 @@ def test_cells_shrink(server: ServerMonitor, dataset_factory: Callable[..., str]
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "shrink_factor": 0.8,
             }
@@ -147,6 +157,7 @@ def test_slice_then_clipping(server: ServerMonitor, dataset_factory: Callable[..
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["clipping_planes"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "ids": [grid_3d_id],
                 "planes": [{"origin": [50.0, 40.0, 30.0], "normal": [1.0, 0.0, 0.0]}],
             }
@@ -167,11 +178,13 @@ def test_slice_on_non_grid_removed(
     server: ServerMonitor, dataset_factory: Callable[..., str]
 ) -> None:
     dataset_factory(data_id=other_mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": other_mesh_id, "name": "hat.vtp"}],
     )
     server.get_result(VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"])
+    server.add_to_viewer(other_mesh_id)
 
     result = call_slice(server, [other_mesh_id], [])
     assert result == {"max_indices": [0, 0, 0]}
@@ -182,11 +195,13 @@ def test_slice_on_non_grid_ignored(
 ) -> None:
     register_grid_3d(server, dataset_factory)
     dataset_factory(data_id=other_mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": other_mesh_id, "name": "hat.vtp"}],
     )
     server.get_result(VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"])
+    server.add_to_viewer(other_mesh_id)
 
     result = call_slice(server, [other_mesh_id, grid_3d_id], [{"axis": 2, "index": 3}])
     assert result == {"max_indices": [10, 8, 6]}
@@ -216,6 +231,7 @@ def test_cells_threshold(server: ServerMonitor, dataset_factory: Callable[..., s
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["threshold"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "attributes": [
                     {
@@ -233,7 +249,7 @@ def test_cells_threshold(server: ServerMonitor, dataset_factory: Callable[..., s
 
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["threshold"]["rpc"],
-        [{"ids": [mesh_id], "attributes": []}],
+        [{"viewer_id": "viewer_1", "ids": [mesh_id], "attributes": []}],
     )
     assert server.compare_image("mesh/cells/register.jpeg")
 
@@ -248,6 +264,7 @@ def test_cells_multiple_thresholds(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["threshold"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "ids": [mesh_id],
                 "attributes": [
                     {

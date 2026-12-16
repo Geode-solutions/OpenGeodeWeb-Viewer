@@ -46,8 +46,10 @@ def register_model_cube_with_polygon_attribute(
 ) -> None:
     dataset_factory(data_id=model_id, viewable_file="cube.vtm")
     add_polygon_attribute_to_cube(model_id)
+    server.create_data_viewer()
     server.call(
         VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
         [{"id": model_id, "name": "cube.vtm"}],
     )
+    server.add_to_viewer(model_id)
     assert server.compare_image("model/cube_register.jpeg")

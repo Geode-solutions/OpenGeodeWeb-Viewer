@@ -15,6 +15,7 @@ from opengeodeweb_viewer.basemap_drape import (
     upward_ratio,
 )
 from opengeodeweb_viewer.basemap_pipeline import pipeline_surfaces
+from opengeodeweb_viewer.viewer import ViewerObject
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from tests.basemap_drape_helpers import basemap_plane, horizontal_plane, plane_polydata, wall_plane
 
@@ -81,14 +82,15 @@ def test_pipeline_surfaces_of_a_surface_mesh(tmp_path: Path) -> None:
     reader = vtkXMLPolyDataReader()
     reader.SetFileName(str(path))
     reader.Update()
-    pipeline = VtkPipeline(reader, vtkDataSetMapper())
-    pipeline.filter.SetInputConnection(reader.GetOutputPort())
-    pipeline.filter.Update()
-    [surface] = pipeline_surfaces(pipeline)
+    pipeline = VtkPipeline(reader)
+    viewer_object = ViewerObject(vtkDataSetMapper())
+    viewer_object.filters.filter.SetInputConnection(reader.GetOutputPort())
+    viewer_object.filters.filter.Update()
+    [surface] = pipeline_surfaces(pipeline, viewer_object)
     assert surface.GetNumberOfPolys() == 1
     # Hidden data is never draped
-    pipeline.actor.VisibilityOff()
-    assert pipeline_surfaces(pipeline) == []
+    viewer_object.actor.VisibilityOff()
+    assert pipeline_surfaces(pipeline, viewer_object) == []
 
 
 def test_surfaces_clipped_to_the_detail_bounds() -> None:

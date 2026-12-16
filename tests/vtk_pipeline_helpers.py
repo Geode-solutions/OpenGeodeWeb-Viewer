@@ -123,21 +123,20 @@ def explode(
     model_source.SetOutput(model)
     mapper = vtkCompositePolyDataMapper()
     mapper.SetCompositeDataDisplayAttributes(vtkCompositeDataDisplayAttributes())
-    pipeline = VtkPipeline(model_source, mapper)  # type: ignore[arg-type]
+    pipeline = VtkPipeline(model_source)  # type: ignore[arg-type]
     shrink_filter = vtkShrinkFilter()
     shrink_filter.SetShrinkFactor(shrink_factor)
     shrink_filter.SetInputConnection(model_source.GetOutputPort())
     pipeline.filter.SetInputConnection(shrink_filter.GetOutputPort())
     pipeline.filter.Update()
     filtered_model = pipeline.filter.GetOutputDataObject(0)
-    pipeline.block_data_sets = pipeline.extract_blocks(filtered_model)
+    filtered_blocks = pipeline.extract_blocks(filtered_model)
     for block_id in hidden_block_ids:
         mapper.GetCompositeDataDisplayAttributes().SetBlockVisibility(
-            pipeline.block_data_sets[block_id],
+            filtered_blocks[block_id],
             False,  # noqa: FBT003 VTK API
         )
-    pipeline.explode_factor = explode_factor
-    exploded_model = pipeline.explode_blocks(filtered_model)
+    exploded_model = pipeline.explode_blocks(filtered_model, explode_factor)
     return (
         [
             block

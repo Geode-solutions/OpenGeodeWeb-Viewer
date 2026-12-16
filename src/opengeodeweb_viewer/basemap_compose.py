@@ -151,3 +151,12 @@ def basemap_texture(image: np.ndarray) -> vtkTexture:
     texture.SetInputData(data)
     texture.InterpolateOn()
     return texture
+
+
+def viewer_texture(texture: vtkTexture) -> vtkTexture:
+    """The texture of a map in one viewer, on the same image: OpenGL keeps a texture in the
+    context of one render window, so the viewers cannot share it."""
+    own = vtkTexture()
+    own.SetInputData(texture.GetInput())
+    own.SetInterpolate(texture.GetInterpolate())
+    return own

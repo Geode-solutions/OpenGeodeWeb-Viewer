@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 # Marker value hiding the VTK orientation marker, for fronts drawing their own
 NO_MARKER = "none"
 
-# VTK's own caption look, kept while the scene text style is the default one
+# VTK's own caption look, kept while the viewer text style is the default one
 DEFAULT_CAPTION_COLOR = (1.0, 1.0, 1.0)
 
 COMPASS_RING_NAME = "compass_ring"

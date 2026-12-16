@@ -58,6 +58,11 @@
         "rpc": "visibility",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -70,6 +75,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "id",
           "visibility"
         ],
@@ -113,6 +119,11 @@
         "rpc": "opacity",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -127,6 +138,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "id",
           "opacity"
         ],
@@ -171,6 +183,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -239,6 +256,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "name",
                 "item",
@@ -261,6 +279,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -329,6 +352,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "name",
                 "item",
@@ -351,6 +375,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -363,6 +392,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "visibility"
           ],
@@ -379,6 +409,11 @@
           "rpc": "opacity",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -393,6 +428,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "opacity"
           ],
@@ -409,6 +445,11 @@
           "rpc": "color",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -450,6 +491,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "color"
           ],
@@ -470,6 +512,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -538,6 +585,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "name",
                 "item",
@@ -560,6 +608,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -628,6 +681,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "name",
                 "item",
@@ -650,6 +704,11 @@
           "rpc": "width",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -662,6 +721,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "width"
           ],
@@ -678,6 +738,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -690,6 +755,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "visibility"
           ],
@@ -706,6 +772,11 @@
           "rpc": "opacity",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -720,6 +791,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "opacity"
           ],
@@ -736,6 +808,11 @@
           "rpc": "color",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -777,6 +854,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "color"
           ],
@@ -797,6 +875,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -865,6 +948,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "name",
                 "item",
@@ -887,6 +971,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -899,6 +988,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "visibility"
           ],
@@ -929,6 +1019,11 @@
           "rpc": "size",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -941,6 +1036,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "size"
           ],
@@ -957,6 +1053,11 @@
           "rpc": "opacity",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -971,6 +1072,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "opacity"
           ],
@@ -987,6 +1089,11 @@
           "rpc": "color",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -1028,6 +1135,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "color"
           ],
@@ -1048,6 +1156,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -1116,6 +1229,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "name",
                 "item",
@@ -1138,6 +1252,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -1206,6 +1325,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "name",
                 "item",
@@ -1228,6 +1348,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -1240,6 +1365,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "visibility"
           ],
@@ -1256,6 +1382,11 @@
           "rpc": "opacity",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -1270,6 +1401,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "opacity"
           ],
@@ -1286,6 +1418,11 @@
           "rpc": "color",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -1327,6 +1464,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "color"
           ],
@@ -1347,6 +1485,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -1415,6 +1558,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "name",
                 "item",
@@ -1437,6 +1581,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -1505,6 +1654,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "name",
                 "item",
@@ -1527,6 +1677,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -1539,6 +1694,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "visibility"
           ],
@@ -1555,6 +1711,11 @@
           "rpc": "opacity",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -1569,6 +1730,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "opacity"
           ],
@@ -1585,6 +1747,11 @@
           "rpc": "color",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -1626,6 +1793,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "color"
           ],
@@ -1643,6 +1811,11 @@
         "rpc": "visibility",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -1655,6 +1828,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "id",
           "visibility"
         ],
@@ -1698,6 +1872,11 @@
         "rpc": "highlight",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -1710,6 +1889,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "id",
           "visibility"
         ],
@@ -1749,6 +1929,11 @@
         "rpc": "color",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -1790,6 +1975,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "id",
           "color"
         ],
@@ -1891,6 +2077,11 @@
         "rpc": "apply_textures",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -1923,6 +2114,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "id",
           "textures"
         ],
@@ -2041,6 +2233,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -2051,7 +2248,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -2118,6 +2315,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "block_ids",
                 "name",
@@ -2141,6 +2339,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -2151,7 +2354,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -2218,6 +2421,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "block_ids",
                 "name",
@@ -2244,6 +2448,11 @@
                 "rpc": "attribute",
                 "type": "object",
                 "properties": {
+                  "viewer_id": {
+                    "title": "ViewerId",
+                    "type": "string",
+                    "minLength": 1
+                  },
                   "id": {
                     "title": "DataId",
                     "type": "string",
@@ -2254,7 +2463,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -2321,6 +2530,7 @@
                   }
                 },
                 "required": [
+                  "viewer_id",
                   "id",
                   "block_ids",
                   "name",
@@ -2344,6 +2554,11 @@
             "rpc": "width",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -2354,7 +2569,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2365,6 +2580,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "width"
@@ -2382,6 +2598,11 @@
             "rpc": "visibility",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -2392,7 +2613,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2403,6 +2624,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "visibility"
@@ -2420,6 +2642,11 @@
             "rpc": "color",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -2430,7 +2657,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2470,6 +2697,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "color"
@@ -2491,6 +2719,11 @@
                 "rpc": "attribute",
                 "type": "object",
                 "properties": {
+                  "viewer_id": {
+                    "title": "ViewerId",
+                    "type": "string",
+                    "minLength": 1
+                  },
                   "id": {
                     "title": "DataId",
                     "type": "string",
@@ -2501,7 +2734,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -2568,6 +2801,7 @@
                   }
                 },
                 "required": [
+                  "viewer_id",
                   "id",
                   "block_ids",
                   "name",
@@ -2591,6 +2825,11 @@
             "rpc": "visibility",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -2601,7 +2840,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2612,6 +2851,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "visibility"
@@ -2629,6 +2869,11 @@
             "rpc": "size",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -2639,7 +2884,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2650,6 +2895,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "size"
@@ -2667,6 +2913,11 @@
             "rpc": "color",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -2677,7 +2928,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -2717,6 +2968,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "color"
@@ -2735,6 +2987,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -2745,7 +3002,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -2756,6 +3013,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "block_ids",
             "visibility"
@@ -2773,6 +3031,11 @@
           "rpc": "color",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -2783,7 +3046,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -2836,6 +3099,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "block_ids",
             "color_mode"
@@ -2850,8 +3114,8 @@
                   "type": "object",
                   "title": "ColorResult",
                   "properties": {
-                    "viewer_id": {
-                      "title": "ViewerId",
+                    "block_id": {
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "geode_id": {
@@ -2895,7 +3159,7 @@
                     }
                   },
                   "required": [
-                    "viewer_id",
+                    "block_id",
                     "geode_id",
                     "color"
                   ],
@@ -2918,6 +3182,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -2928,7 +3197,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -2995,6 +3264,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "block_ids",
                 "name",
@@ -3018,6 +3288,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -3028,7 +3303,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -3039,6 +3314,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "block_ids",
             "visibility"
@@ -3056,6 +3332,11 @@
           "rpc": "color",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -3066,7 +3347,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -3119,6 +3400,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "block_ids",
             "color_mode"
@@ -3133,8 +3415,8 @@
                   "type": "object",
                   "title": "ColorResult",
                   "properties": {
-                    "viewer_id": {
-                      "title": "ViewerId",
+                    "block_id": {
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "geode_id": {
@@ -3178,7 +3460,7 @@
                     }
                   },
                   "required": [
-                    "viewer_id",
+                    "block_id",
                     "geode_id",
                     "color"
                   ],
@@ -3199,6 +3481,11 @@
           "rpc": "width",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -3211,6 +3498,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "width"
           ],
@@ -3227,6 +3515,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -3239,6 +3532,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "visibility"
           ],
@@ -3259,6 +3553,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -3269,7 +3568,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -3336,6 +3635,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "block_ids",
                 "name",
@@ -3359,6 +3659,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -3369,7 +3674,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -3436,6 +3741,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "block_ids",
                 "name",
@@ -3462,6 +3768,11 @@
                 "rpc": "attribute",
                 "type": "object",
                 "properties": {
+                  "viewer_id": {
+                    "title": "ViewerId",
+                    "type": "string",
+                    "minLength": 1
+                  },
                   "id": {
                     "title": "DataId",
                     "type": "string",
@@ -3472,7 +3783,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -3539,6 +3850,7 @@
                   }
                 },
                 "required": [
+                  "viewer_id",
                   "id",
                   "block_ids",
                   "name",
@@ -3562,6 +3874,11 @@
             "rpc": "visibility",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -3572,7 +3889,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -3583,6 +3900,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "visibility"
@@ -3600,6 +3918,11 @@
             "rpc": "size",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -3610,7 +3933,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -3621,6 +3944,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "size"
@@ -3638,6 +3962,11 @@
             "rpc": "color",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -3648,7 +3977,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -3688,6 +4017,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "color"
@@ -3706,6 +4036,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -3716,7 +4051,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -3727,6 +4062,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "block_ids",
             "visibility"
@@ -3744,6 +4080,11 @@
           "rpc": "color",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -3754,7 +4095,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -3807,6 +4148,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "block_ids",
             "color_mode"
@@ -3821,8 +4163,8 @@
                   "type": "object",
                   "title": "ColorResult",
                   "properties": {
-                    "viewer_id": {
-                      "title": "ViewerId",
+                    "block_id": {
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "geode_id": {
@@ -3866,7 +4208,7 @@
                     }
                   },
                   "required": [
-                    "viewer_id",
+                    "block_id",
                     "geode_id",
                     "color"
                   ],
@@ -3887,6 +4229,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -3899,6 +4246,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "visibility"
           ],
@@ -3915,6 +4263,11 @@
           "rpc": "size",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -3927,6 +4280,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "size"
           ],
@@ -3944,6 +4298,11 @@
         "rpc": "visibility",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -3956,6 +4315,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "id",
           "visibility"
         ],
@@ -3999,6 +4359,11 @@
         "rpc": "highlight",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -4008,7 +4373,7 @@
           "block_ids": {
             "type": "array",
             "items": {
-              "title": "ViewerId",
+              "title": "BlockId",
               "type": "integer"
             }
           },
@@ -4018,6 +4383,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "id",
           "block_ids",
           "visibility"
@@ -4035,6 +4401,11 @@
         "rpc": "get_blocks_bounds",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "id": {
             "title": "DataId",
             "type": "string",
@@ -4044,12 +4415,13 @@
           "block_ids": {
             "type": "array",
             "items": {
-              "title": "ViewerId",
+              "title": "BlockId",
               "type": "integer"
             }
           }
         },
         "required": [
+          "viewer_id",
           "id",
           "block_ids"
         ],
@@ -4103,6 +4475,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -4113,7 +4490,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -4180,6 +4557,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "block_ids",
                 "name",
@@ -4203,6 +4581,11 @@
               "rpc": "attribute",
               "type": "object",
               "properties": {
+                "viewer_id": {
+                  "title": "ViewerId",
+                  "type": "string",
+                  "minLength": 1
+                },
                 "id": {
                   "title": "DataId",
                   "type": "string",
@@ -4213,7 +4596,7 @@
                   "title": "BlockIds",
                   "type": "array",
                   "items": {
-                    "title": "ViewerId",
+                    "title": "BlockId",
                     "type": "integer"
                   },
                   "minItems": 1
@@ -4280,6 +4663,7 @@
                 }
               },
               "required": [
+                "viewer_id",
                 "id",
                 "block_ids",
                 "name",
@@ -4306,6 +4690,11 @@
                 "rpc": "attribute",
                 "type": "object",
                 "properties": {
+                  "viewer_id": {
+                    "title": "ViewerId",
+                    "type": "string",
+                    "minLength": 1
+                  },
                   "id": {
                     "title": "DataId",
                     "type": "string",
@@ -4316,7 +4705,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -4383,6 +4772,7 @@
                   }
                 },
                 "required": [
+                  "viewer_id",
                   "id",
                   "block_ids",
                   "name",
@@ -4406,6 +4796,11 @@
             "rpc": "width",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -4416,7 +4811,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4427,6 +4822,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "width"
@@ -4444,6 +4840,11 @@
             "rpc": "visibility",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -4454,7 +4855,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4465,6 +4866,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "visibility"
@@ -4482,6 +4884,11 @@
             "rpc": "color",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -4492,7 +4899,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4532,6 +4939,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "color"
@@ -4553,6 +4961,11 @@
                 "rpc": "attribute",
                 "type": "object",
                 "properties": {
+                  "viewer_id": {
+                    "title": "ViewerId",
+                    "type": "string",
+                    "minLength": 1
+                  },
                   "id": {
                     "title": "DataId",
                     "type": "string",
@@ -4563,7 +4976,7 @@
                     "title": "BlockIds",
                     "type": "array",
                     "items": {
-                      "title": "ViewerId",
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "minItems": 1
@@ -4630,6 +5043,7 @@
                   }
                 },
                 "required": [
+                  "viewer_id",
                   "id",
                   "block_ids",
                   "name",
@@ -4653,6 +5067,11 @@
             "rpc": "visibility",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -4663,7 +5082,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4674,6 +5093,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "visibility"
@@ -4691,6 +5111,11 @@
             "rpc": "size",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -4701,7 +5126,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4712,6 +5137,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "size"
@@ -4729,6 +5155,11 @@
             "rpc": "color",
             "type": "object",
             "properties": {
+              "viewer_id": {
+                "title": "ViewerId",
+                "type": "string",
+                "minLength": 1
+              },
               "id": {
                 "title": "DataId",
                 "type": "string",
@@ -4739,7 +5170,7 @@
                 "title": "BlockIds",
                 "type": "array",
                 "items": {
-                  "title": "ViewerId",
+                  "title": "BlockId",
                   "type": "integer"
                 },
                 "minItems": 1
@@ -4779,6 +5210,7 @@
               }
             },
             "required": [
+              "viewer_id",
               "id",
               "block_ids",
               "color"
@@ -4797,6 +5229,11 @@
           "rpc": "visibility",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -4807,7 +5244,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -4818,6 +5255,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "block_ids",
             "visibility"
@@ -4835,6 +5273,11 @@
           "rpc": "color",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -4845,7 +5288,7 @@
               "title": "BlockIds",
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               },
               "minItems": 1
@@ -4898,6 +5341,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "block_ids",
             "color_mode"
@@ -4912,8 +5356,8 @@
                   "type": "object",
                   "title": "ColorResult",
                   "properties": {
-                    "viewer_id": {
-                      "title": "ViewerId",
+                    "block_id": {
+                      "title": "BlockId",
                       "type": "integer"
                     },
                     "geode_id": {
@@ -4957,7 +5401,7 @@
                     }
                   },
                   "required": [
-                    "viewer_id",
+                    "block_id",
                     "geode_id",
                     "color"
                   ],
@@ -4976,6 +5420,11 @@
           "rpc": "apply_textures",
           "type": "object",
           "properties": {
+            "viewer_id": {
+              "title": "ViewerId",
+              "type": "string",
+              "minLength": 1
+            },
             "id": {
               "title": "DataId",
               "type": "string",
@@ -5006,6 +5455,7 @@
             }
           },
           "required": [
+            "viewer_id",
             "id",
             "textures"
           ],
@@ -5085,34 +5535,16 @@
       }
     },
     "viewer": {
-      "update_data": {
-        "$id": "opengeodeweb_viewer.viewer.update_data",
-        "rpc": "update_data",
-        "type": "object",
-        "properties": {
-          "id": {
-            "title": "DataId",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "additionalProperties": false,
-        "response": {
-          "type": "object",
-          "properties": {},
-          "required": [],
-          "additionalProperties": false
-        }
-      },
       "update_camera": {
         "$id": "opengeodeweb_viewer.viewer.update_camera",
         "rpc": "update_camera",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "camera_options": {
             "type": "object",
             "properties": {
@@ -5162,6 +5594,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "camera_options"
         ],
         "response": {
@@ -5176,6 +5609,11 @@
         "rpc": "threshold",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -5227,6 +5665,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "ids",
           "attributes"
         ],
@@ -5243,6 +5682,11 @@
         "rpc": "take_screenshot",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "filename": {
             "title": "Filename",
             "type": "string",
@@ -5271,6 +5715,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "filename",
           "output_extension",
           "include_background"
@@ -5294,6 +5739,11 @@
         "rpc": "slice",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -5327,6 +5777,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "ids",
           "slices"
         ],
@@ -5354,6 +5805,11 @@
         "rpc": "shrink",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -5370,6 +5826,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "ids",
           "shrink_factor"
         ],
@@ -5386,12 +5843,18 @@
         "rpc": "set_z_scaling",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "z_scale": {
             "type": "number",
             "minimum": 1
           }
         },
         "required": [
+          "viewer_id",
           "z_scale"
         ],
         "additionalProperties": false,
@@ -5407,6 +5870,11 @@
         "rpc": "set_text_style",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "color": {
             "title": "ColorRGB",
             "type": "object",
@@ -5450,6 +5918,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "color",
           "font_family",
           "opacity"
@@ -5467,6 +5936,11 @@
         "rpc": "set_orientation_widget",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "marker": {
             "type": "string",
             "enum": [
@@ -5477,6 +5951,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "marker"
         ],
         "additionalProperties": false,
@@ -5648,6 +6123,11 @@
         "rpc": "set_background_color",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "color": {
             "title": "ColorRGB",
             "type": "object",
@@ -5677,6 +6157,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "color"
         ],
         "additionalProperties": false,
@@ -5692,6 +6173,11 @@
         "rpc": "ruler",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "points": {
             "type": "array",
             "items": {
@@ -5707,6 +6193,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "points"
         ],
         "additionalProperties": false,
@@ -5736,9 +6223,9 @@
           "additionalProperties": false
         }
       },
-      "reset_visualization": {
-        "$id": "opengeodeweb_viewer.viewer.reset_visualization",
-        "rpc": "reset_visualization",
+      "reset_viewers": {
+        "$id": "opengeodeweb_viewer.viewer.reset_viewers",
+        "rpc": "reset_viewers",
         "type": "object",
         "properties": {},
         "required": [],
@@ -5754,8 +6241,16 @@
         "$id": "opengeodeweb_viewer.viewer.reset_ruler",
         "rpc": "reset_ruler",
         "type": "object",
-        "properties": {},
-        "required": [],
+        "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "viewer_id"
+        ],
         "additionalProperties": false,
         "response": {
           "type": "object",
@@ -5768,8 +6263,16 @@
         "$id": "opengeodeweb_viewer.viewer.reset_camera",
         "rpc": "reset_camera",
         "type": "object",
-        "properties": {},
-        "required": [],
+        "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "viewer_id"
+        ],
         "additionalProperties": false,
         "response": {
           "type": "object",
@@ -5782,8 +6285,16 @@
         "$id": "opengeodeweb_viewer.viewer.render",
         "rpc": "render",
         "type": "object",
-        "properties": {},
-        "required": [],
+        "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "viewer_id"
+        ],
         "additionalProperties": false,
         "response": {
           "type": "object",
@@ -5797,6 +6308,11 @@
         "rpc": "preview_points",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "points": {
             "type": "array",
             "items": {
@@ -5834,6 +6350,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "points",
           "style"
         ],
@@ -5850,6 +6367,11 @@
         "rpc": "picked_ids",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "x": {
             "type": "number"
           },
@@ -5867,6 +6389,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "x",
           "y",
           "ids"
@@ -5884,8 +6407,8 @@
                 "maxLength": 32
               }
             },
-            "viewer_id": {
-              "title": "ViewerId",
+            "block_id": {
+              "title": "BlockId",
               "type": "integer"
             }
           },
@@ -5901,6 +6424,11 @@
         "rpc": "pick_colormap",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "x": {
             "type": "number"
           },
@@ -5909,6 +6437,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "x",
           "y"
         ],
@@ -5921,7 +6450,7 @@
             "block_ids": {
               "type": "array",
               "items": {
-                "title": "ViewerId",
+                "title": "BlockId",
                 "type": "integer"
               }
             }
@@ -5935,6 +6464,11 @@
         "rpc": "highlight",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "x": {
             "type": "number"
           },
@@ -5958,6 +6492,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "x",
           "y",
           "field_type",
@@ -6015,12 +6550,18 @@
         "rpc": "grid_scale",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "visibility": {
             "title": "Visibility",
             "type": "boolean"
           }
         },
         "required": [
+          "viewer_id",
           "visibility"
         ],
         "additionalProperties": false,
@@ -6036,6 +6577,11 @@
         "rpc": "get_point_position",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "x": {
             "type": "integer"
           },
@@ -6044,6 +6590,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "x",
           "y"
         ],
@@ -6074,6 +6621,11 @@
         "rpc": "explode",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -6090,6 +6642,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "ids",
           "explode_factor"
         ],
@@ -6131,11 +6684,66 @@
           "additionalProperties": false
         }
       },
+      "delete_viewer": {
+        "$id": "opengeodeweb_viewer.viewer.delete_viewer",
+        "rpc": "delete_viewer",
+        "type": "object",
+        "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "viewer_id"
+        ],
+        "additionalProperties": false,
+        "response": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "create_viewer": {
+        "$id": "opengeodeweb_viewer.viewer.create_viewer",
+        "rpc": "create_viewer",
+        "type": "object",
+        "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "viewer_id"
+        ],
+        "additionalProperties": false,
+        "response": {
+          "type": "object",
+          "properties": {
+            "view_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "view_id"
+          ],
+          "additionalProperties": false
+        }
+      },
       "clipping_planes": {
         "$id": "opengeodeweb_viewer.viewer.clipping_planes",
         "rpc": "clipping_planes",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "ids": {
             "type": "array",
             "items": {
@@ -6209,6 +6817,7 @@
           }
         },
         "required": [
+          "viewer_id",
           "ids",
           "planes"
         ],
@@ -6225,13 +6834,48 @@
         "rpc": "axes",
         "type": "object",
         "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
           "visibility": {
             "title": "Visibility",
             "type": "boolean"
           }
         },
         "required": [
+          "viewer_id",
           "visibility"
+        ],
+        "additionalProperties": false,
+        "response": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "add_to_viewer": {
+        "$id": "opengeodeweb_viewer.viewer.add_to_viewer",
+        "rpc": "add_to_viewer",
+        "type": "object",
+        "properties": {
+          "viewer_id": {
+            "title": "ViewerId",
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "title": "DataId",
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "viewer_id",
+          "id"
         ],
         "additionalProperties": false,
         "response": {

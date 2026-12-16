@@ -4,19 +4,22 @@ from typing import TYPE_CHECKING
 
 from vtkmodules.vtkIOImage import vtkPNGReader
 from vtkmodules.vtkIOXML import vtkXMLImageDataReader
-from vtkmodules.vtkRenderingCore import vtkDataSetMapper
+from vtkmodules.vtkWebCore import vtkWebApplication
 
 from opengeodeweb_viewer.rpc.image.image_protocols import VtkImageView
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
-from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
+from opengeodeweb_viewer.viewer import Viewer
+from opengeodeweb_viewer.vtk_pipeline import ViewerData, VtkPipeline
 from tests.mesh.mesh_helpers import SharedObjects
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    import pytest
     from vtkmodules.vtkCommonDataModel import vtkImageData
 
     from opengeodeweb_viewer.rpc.mesh.mesh_protocols import VtkMeshView
+    from opengeodeweb_viewer.viewer import ViewerObject
     from tests.conftest import ServerMonitor
 
 
@@ -47,7 +50,9 @@ def register_image(
         geode_object_type=geode_object_type,
         viewer_elements_type="polygons" if geode_object_type == "RasterImage2D" else "polyhedra",
     )
+    server.create_data_viewer()
     server.call(image_rpc("register"), [{"id": image_id, "name": viewable_file}])
+    server.add_to_viewer(image_id)
 
 
 def register_image_2d(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -62,7 +67,14 @@ def take_screenshot(server: ServerMonitor) -> vtkImageData:
     rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["take_screenshot"]["rpc"]
     server.call(
         rpc,
-        [{"filename": "image_colors", "output_extension": "png", "include_background": True}],
+        [
+            {
+                "viewer_id": "viewer_1",
+                "filename": "image_colors",
+                "output_extension": "png",
+                "include_background": True,
+            }
+        ],
     )
     path = server.test_output_dir / "image_colors.png"
     path.write_bytes(server.get_result(rpc)["blob"])
@@ -122,18 +134,30 @@ def assert_between(pixel: Color, colors: list[Color]) -> None:
         )
 
 
-def image_pipeline(view: VtkImageView | VtkMeshView, data_id: str) -> VtkPipeline:
-    view.coreServer = SharedObjects()
-    reader = vtkXMLImageDataReader()
-    reader.SetFileName(str(DATA_PATH / "hat_lambert2SG.vti"))
-    reader.Update()
-    pipeline = VtkPipeline(reader, vtkDataSetMapper())
-    view.setup_pipeline(pipeline, data_id)
-    view.configure_actor(pipeline)
-    view.get_data_base()[data_id] = pipeline
-    return pipeline
-
-
 def missing_data(data_id: str) -> None:
     msg = f"Data with id {data_id} not found in database"
     raise LookupError(msg)
+
+
+def image_viewer(
+    view: VtkImageView | VtkMeshView,
+    monkeypatch: pytest.MonkeyPatch,
+    viewer_object_type: str,
+) -> ViewerObject:
+    """The image, read as a data of viewer_object_type, shown in a viewer of the view."""
+    view.coreServer = SharedObjects()
+    monkeypatch.setattr(
+        view,
+        "get_viewer_data",
+        lambda data_id: ViewerData(data_id, "hat_lambert2SG.vti", viewer_object_type, "polygons"),
+    )
+    reader = vtkXMLImageDataReader()
+    reader.SetFileName(str(DATA_PATH / "hat_lambert2SG.vti"))
+    reader.Update()
+    pipeline = VtkPipeline(reader)
+    view.setup_pipeline(pipeline, image_id)
+    view.get_data_base()[image_id] = pipeline
+    viewer = Viewer.create("viewer_1", vtkWebApplication().GetObjectIdMap())
+    view.get_viewers()["viewer_1"] = viewer
+    view.add_object(viewer, image_id)
+    return viewer.objects[image_id]

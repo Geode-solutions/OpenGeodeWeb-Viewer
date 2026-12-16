@@ -1,3 +1,4 @@
+from opengeodeweb_viewer.schema_types import ViewerId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -11,6 +12,7 @@ class Ruler(DataClassJsonMixin):
         print_dataclass(self)
 
     points: list[list[float]]
+    viewer_id: ViewerId
 
 
 @dataclass

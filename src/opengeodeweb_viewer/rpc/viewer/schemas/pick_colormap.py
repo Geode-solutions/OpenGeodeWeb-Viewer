@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import ViewerId
+from opengeodeweb_viewer.schema_types import BlockId, ViewerId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -11,6 +11,7 @@ class PickColormap(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
+    viewer_id: ViewerId
     x: float
     y: float
 
@@ -20,7 +21,7 @@ class PickColormapResponse(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
-    block_ids: list[ViewerId] | None = None
+    block_ids: list[BlockId] | None = None
     data_id: str | None = None
 
 

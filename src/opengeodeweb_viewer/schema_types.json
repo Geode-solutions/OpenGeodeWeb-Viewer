@@ -1,5 +1,5 @@
 {
-  "ViewerId": {
+  "BlockId": {
     "type": "integer"
   },
   "AttributeName": {
@@ -33,7 +33,7 @@
   "BlockIds": {
     "type": "array",
     "items": {
-      "title": "ViewerId"
+      "title": "BlockId"
     },
     "minItems": 1
   },
@@ -107,5 +107,9 @@
   },
   "AttributeRangeMaximum": {
     "type": "number"
+  },
+  "ViewerId": {
+    "type": "string",
+    "minLength": 1
   }
 }
