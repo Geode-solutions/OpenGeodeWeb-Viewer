@@ -272,5 +272,5 @@ def test_explode_stays_in_its_viewer(monkeypatch: pytest.MonkeyPatch) -> None:
     assert exploded.actor.GetBounds()[5] > 10
     assert unexploded.filters.explode_factor == 0.0
     assert unexploded.actor.GetBounds() == pytest.approx((0, 30, 0, 10, 0, 10))
-    # The blocks of each viewer are its own (flat index 2: the first leaf)
+    # The exploded blocks are the ones of their viewer (flat index 2: the first leaf)
     assert exploded.filters.block_data_sets[2] is not unexploded.filters.block_data_sets[2]

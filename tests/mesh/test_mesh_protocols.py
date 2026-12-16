@@ -15,6 +15,7 @@ from opengeodeweb_viewer.rpc.mesh.mesh_protocols import (
 )
 from opengeodeweb_viewer.rpc.viewer.schemas.clipping_planes import Plane
 from opengeodeweb_viewer.viewer import Viewer
+from opengeodeweb_viewer.vtk_pipeline import ViewerData
 from opengeodeweb_viewer.vtk_protocol import VtkView, basemap_clipping_filter
 from tests.mesh.mesh_helpers import apply_basemap, cube_actor, show, view_with_basemap
 
@@ -245,3 +246,35 @@ def test_filters_stay_in_their_viewer() -> None:
     assert not other_viewer.basemaps_dirty
     assert other_viewer.objects["data"].filters.shrink_filter is None
     assert other_viewer.objects["data"].filters.clipping_planes == []
+
+
+def test_viewers_share_the_extracted_surface_until_they_filter_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    view, viewer = view_with_basemap()
+    monkeypatch.setattr(
+        view,
+        "get_viewer_data",
+        lambda data_id: ViewerData(data_id, "basemap.vtp", "mesh", "polygons"),
+    )
+    other_viewer = Viewer.create("viewer_2", vtkWebApplication().GetObjectIdMap())
+    view.get_viewers()["viewer_2"] = other_viewer
+    view.remove_object(viewer, "data")
+    for shown_in in (viewer, other_viewer):
+        view.add_object(shown_in, "data")
+    shared = view.get_vtk_pipeline("data").filter
+    viewer_object = viewer.objects["data"]
+    other_object = other_viewer.objects["data"]
+    assert viewer_object.filters.filter is shared
+    assert other_object.filters.filter is shared
+    bounds = viewer_object.actor.GetBounds()
+
+    view.set_clipping_planes(viewer, ["data"], [Plane(normal=[1, 0, 0], origin=[4, 0, 0])])
+    assert viewer_object.filters.filter is not shared
+    assert other_object.filters.filter is shared
+    assert viewer_object.actor.GetBounds() != bounds
+    assert other_object.actor.GetBounds() == bounds
+
+    view.set_clipping_planes(viewer, ["data"], [])
+    assert viewer_object.filters.filter is shared
+    assert viewer_object.actor.GetBounds() == bounds

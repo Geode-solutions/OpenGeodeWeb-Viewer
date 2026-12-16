@@ -27,6 +27,7 @@ from vtkmodules.vtkCommonDataModel import (
 from vtkmodules.vtkFiltersCore import vtkAppendFilter, vtkThreshold
 from vtkmodules.vtkFiltersExtraction import vtkExtractGeometry
 from vtkmodules.vtkFiltersGeneral import vtkShrinkFilter, vtkTableBasedClipDataSet
+from vtkmodules.vtkFiltersGeometry import vtkGeometryFilter
 from vtkmodules.vtkImagingCore import vtkExtractVOI
 from vtkmodules.vtkRenderingCore import (
     vtkActor,
@@ -267,8 +268,9 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         pipeline.filter.Modified()
         pipeline.filter.Update()
         for viewer_object in self.viewer_objects_of(pipeline):
-            viewer_object.filters.filter.Modified()
-            viewer_object.filters.filter.Update()
+            if viewer_object.filters.filter is not pipeline.filter:
+                viewer_object.filters.filter.Modified()
+                viewer_object.filters.filter.Update()
 
     def update_viewer_filter(self, viewer_object: ViewerObject, pipeline: VtkPipeline) -> None:
         """Run the filter chain of a data in one viewer: other viewers keep their own.
@@ -294,11 +296,22 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         for filter_obj in active_filters:
             filter_obj.SetInputConnection(current_input_port)
             current_input_port = filter_obj.GetOutputPort()
-        filters.filter.SetInputConnection(current_input_port)
-        filters.filter.Update()
+        filtered = bool(active_filters) or filters.slice_filter is not None
+        if not filtered:
+            # The surface extracted at registration, the same for every viewer
+            filters.filter = pipeline.filter
+        else:
+            if filters.filter is pipeline.filter:
+                filters.filter = vtkGeometryFilter()
+            filters.filter.SetInputConnection(current_input_port)
+            filters.filter.Update()
         filtered_dataset = filters.filter.GetOutputDataObject(0)
-        if isinstance(filtered_dataset, vtkPointSet) and (points := filtered_dataset.GetPoints()):
-            # Unfiltered input points are passed through, older than the cached filtered bounds
+        if (
+            filtered
+            and isinstance(filtered_dataset, vtkPointSet)
+            and (points := filtered_dataset.GetPoints())
+        ):
+            # Points a filter passes through are older than the cached bounds of the last output
             points.Modified()
         if isinstance(filtered_dataset, vtkMultiBlockDataSet):
             if filters.explode_factor > 0:
@@ -306,12 +319,8 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             sync_composite_pipeline(pipeline, viewer_object, filtered_dataset)
         else:
             viewer_object.connect_mappers()
-            target_dataset = (
-                cast("vtkDataSet", filtered_dataset)
-                if active_filters or filters.slice_filter is not None
-                else pipeline.reader.GetOutputAsDataSet()
-            )
-            pipeline.restore_active_scalars(target_dataset)
+            if filtered:
+                pipeline.restore_active_scalars(cast("vtkDataSet", filtered_dataset))
 
     def set_clipping_planes(
         self, viewer: Viewer, data_ids: list[str], planes_data: list[Plane]

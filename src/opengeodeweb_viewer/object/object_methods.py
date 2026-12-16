@@ -79,15 +79,12 @@ class VtkObjectView(VtkView):
         else:
             mapper = vtkDataSetMapper()
         viewer_object = ViewerObject(mapper)
-        # No filter yet: the output of the viewer is the source
+        # No filter yet: the viewer shows the surface extracted at registration
         filters = viewer_object.filters
-        filters.filter.SetInputConnection(pipeline.reader.GetOutputPort())
-        filters.filter.Update()
+        filters.filter = pipeline.filter
         if isinstance(source_output, vtkMultiBlockDataSet):
-            geometry_output = filters.filter.GetOutputDataObject(0)
-            geometry_output.SetObjectName(source_output.GetObjectName())
-            filters.block_data_sets = pipeline.extract_blocks(geometry_output)
-            mapper.SetInputDataObject(geometry_output)
+            filters.block_data_sets = pipeline.extract_blocks(source_output)
+            mapper.SetInputDataObject(source_output)
         else:
             viewer_object.connect_mappers()
         self.highlight(viewer_object)

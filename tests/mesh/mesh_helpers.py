@@ -92,6 +92,7 @@ def view_with_basemap() -> tuple[VtkObjectView, Viewer]:
         reader.SetFileName(str(Path(__file__).parent.parent / "data" / "basemap.vtp"))
         reader.Update()
         database[data_id] = VtkPipeline(reader)
+        view.setup_pipeline(database[data_id], data_id)
     database["basemap"].basemap = BasemapState(maps=[], images={}, layers={}, drape_ids=["data"])
     viewer = Viewer.create("viewer_1", vtkWebApplication().GetObjectIdMap())
     view.get_viewers()["viewer_1"] = viewer
@@ -104,8 +105,7 @@ def show(view: VtkView, viewer: Viewer, data_id: str) -> ViewerObject:
     """The data in a viewer, without filter."""
     viewer_object = ViewerObject(vtkDataSetMapper())
     pipeline = view.get_vtk_pipeline(data_id)
-    viewer_object.filters.filter.SetInputConnection(pipeline.reader.GetOutputPort())
-    viewer_object.filters.filter.Update()
+    viewer_object.filters.filter = pipeline.filter
     viewer_object.connect_mappers()
     viewer.objects[data_id] = viewer_object
     return viewer_object

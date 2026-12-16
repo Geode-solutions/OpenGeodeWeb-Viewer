@@ -20,7 +20,8 @@ if TYPE_CHECKING:
 class ViewerFilters:
     """The filter chain of a data in one viewer: a filter acts on its viewer only."""
 
-    # The filtered output of the viewer, the input of its mappers
+    # The output shown by the viewer, the input of its mappers: the filter of the data pipeline,
+    # shared by the viewers, until a filter is active in this one
     filter: vtkGeometryFilter = field(default_factory=vtkGeometryFilter)
     slice_filter: vtkAppendFilter | None = None
     clipping_filter: vtkExtractGeometry | vtkTableBasedClipDataSet | None = None
