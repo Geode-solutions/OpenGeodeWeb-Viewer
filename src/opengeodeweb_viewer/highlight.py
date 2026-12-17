@@ -37,8 +37,16 @@ class HighlightColors:
     corners_color: Rgb
 
 
-# Geode-solutions style colors, so the viewer carries the branding by default
-DEFAULT_HIGHLIGHT_COLORS = HighlightColors(**geode_style.VIEWER_HIGHLIGHT_COLORS)
+# Geode-solutions style colors, so the viewer carries the branding by default. Named fields: a
+# highlight color added to a later Style release does not break the import
+_STYLE_HIGHLIGHT_COLORS = geode_style.VIEWER_HIGHLIGHT_COLORS
+DEFAULT_HIGHLIGHT_COLORS = HighlightColors(
+    color=_STYLE_HIGHLIGHT_COLORS["color"],
+    outline_color=_STYLE_HIGHLIGHT_COLORS["outline_color"],
+    surfaces_color=_STYLE_HIGHLIGHT_COLORS["surfaces_color"],
+    lines_color=_STYLE_HIGHLIGHT_COLORS["lines_color"],
+    corners_color=_STYLE_HIGHLIGHT_COLORS["corners_color"],
+)
 
 HIGHLIGHT_COLOR_ARRAY = "highlight_color"
 # Pulls the highlight in front of the object it covers (negative = towards the camera).
