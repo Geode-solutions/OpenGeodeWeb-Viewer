@@ -8,7 +8,6 @@ from pathlib import Path
 
 from opengeodeweb_microservice.database import connection
 from vtkmodules.vtkCommonCore import vtkFileOutputWindow, vtkOutputWindow
-from vtkmodules.vtkRenderingCore import vtkRenderer, vtkRenderWindow
 from vtkmodules.web import protocols as vtk_protocols
 
 # Third party imports
@@ -18,6 +17,7 @@ from wslink import server  # type: ignore[import-untyped]
 # Local application imports
 from opengeodeweb_viewer.config import Config, DevConfig, ProdConfig, TestConfig
 from opengeodeweb_viewer.egl_device import select_egl_device
+from opengeodeweb_viewer.image_delivery import ViewerImageDelivery
 from opengeodeweb_viewer.rpc.generic.generic_protocols import VtkGenericView
 from opengeodeweb_viewer.rpc.image.image_protocols import VtkImageView
 from opengeodeweb_viewer.rpc.mesh.mesh_protocols import VtkMeshView
@@ -25,6 +25,7 @@ from opengeodeweb_viewer.rpc.model.model_protocols import VtkModelView
 from opengeodeweb_viewer.rpc.protocols import MESH_PROTOCOLS, MODEL_PROTOCOLS
 from opengeodeweb_viewer.rpc.utils_protocols import VtkUtilsView
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
+from opengeodeweb_viewer.viewer import detect_render_window_class
 from opengeodeweb_viewer.vtk_protocol import VtkTypingMixin, VtkView
 
 # =============================================================================
@@ -59,7 +60,7 @@ class _Server(VtkTypingMixin, ServerProtocol):
         # Bring used components
         self.registerVtkWebProtocol(vtk_protocols.vtkWebMouseHandler())
         self.registerVtkWebProtocol(vtk_protocols.vtkWebViewPort())
-        publisher = vtk_protocols.vtkWebPublishImageDelivery(decode=False)  # type: ignore[no-untyped-call]
+        publisher = ViewerImageDelivery(decode=False)
         publisher.deltaStaleTimeBeforeRender = 0.1
         self.registerVtkWebProtocol(publisher)
         self.setSharedObject("db", {})
@@ -96,14 +97,9 @@ class _Server(VtkTypingMixin, ServerProtocol):
         vtk_std_err_out = vtkOutputWindow()
         vtk_std_err_out.SetInstance(err_out)
 
-        if not _Server.view:
-            renderer = vtkRenderer()
-            render_window = vtkRenderWindow()
-            render_window.AddRenderer(renderer)
-            self.setSharedObject("renderer", renderer)
-            self.getApplication().GetObjectIdMap().SetActiveObject("VIEW", render_window)
-
-            render_window.SetOffScreenRendering(not _Server.debug)
+        # The first viewer is created within a request, which the detection would delay
+        detect_render_window_class()
+        self.setSharedObject("viewers", {})
 
 
 # =============================================================================

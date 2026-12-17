@@ -1,4 +1,3 @@
-from .update_data import *
 from .update_camera import *
 from .threshold import *
 from .take_screenshot import *
@@ -10,7 +9,7 @@ from .set_orientation_widget import *
 from .set_highlight_colors import *
 from .set_background_color import *
 from .ruler import *
-from .reset_visualization import *
+from .reset_viewers import *
 from .reset_ruler import *
 from .reset_camera import *
 from .render import *
@@ -21,5 +20,8 @@ from .highlight import *
 from .grid_scale import *
 from .get_point_position import *
 from .explode import *
+from .delete_viewer import *
+from .create_viewer import *
 from .clipping_planes import *
 from .axes import *
+from .add_to_viewer import *

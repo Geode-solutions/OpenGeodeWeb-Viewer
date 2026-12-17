@@ -28,24 +28,26 @@ def display_points_attribute(
         viewable_file=viewable_file,
         viewer_elements_type=viewer_elements_type,
     )
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": viewable_file}],
     )
+    server.add_to_viewer(mesh_id)
     server.call(
         VtkMeshPointsView.mesh_points_prefix
         + VtkMeshPointsView.mesh_points_schemas_dict["visibility"]["rpc"],
-        [{"id": mesh_id, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "visibility": True}],
     )
     server.call(
         VtkMeshPointsView.mesh_points_prefix
         + VtkMeshPointsView.mesh_points_schemas_dict["size"]["rpc"],
-        [{"id": mesh_id, "size": 15}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "size": 15}],
     )
     server.call(
         VtkMeshPointsAttributeVertexView.mesh_points_attribute_vertex_prefix
         + VtkMeshPointsAttributeVertexView.mesh_points_attribute_vertex_schemas_dict["attribute"][
             "rpc"
         ],
-        [{"id": mesh_id, **attribute}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, **attribute}],
     )

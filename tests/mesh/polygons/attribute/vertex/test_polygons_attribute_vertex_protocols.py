@@ -28,10 +28,12 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
 
     dataset_factory(data_id=mesh_id, viewable_file="hat.vtp", viewer_elements_type="polygons")
 
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "hat.vtp"}],
     )
+    server.add_to_viewer(mesh_id)
 
 
 def test_polygons_vertex_color_map(
@@ -48,6 +50,7 @@ def test_polygons_vertex_color_map(
         ]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "lambert2SG",
                 "item": 0,
@@ -85,6 +88,7 @@ def test_polygons_vertex_color_map_range_update(
         ]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "lambert2SG",
                 "item": 0,
@@ -115,6 +119,7 @@ def test_polygons_vertex_color_map_range_update(
         ]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "lambert2SG",
                 "item": 0,
@@ -152,6 +157,7 @@ def test_polygons_vertex_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "lambert2SG",
                 "item": 0,
@@ -182,6 +188,7 @@ def test_polygons_vertex_color_map_red_shift(
         ]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "lambert2SG",
                 "item": 0,
@@ -219,6 +226,7 @@ def test_polygons_vertex_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "lambert2SG",
                 "item": 0,
@@ -273,6 +281,7 @@ def test_polygons_vertex_color_map_rainbow(
         ]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "lambert2SG",
                 "item": 0,
@@ -332,6 +341,7 @@ def test_polygons_vertex_attribute_item(
         ]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "points",
                 "item": 1,
@@ -364,10 +374,12 @@ def test_polygons_vertex_no_data(
         viewer_elements_type="polygons",
     )
 
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "polygon_attribute.vtp"}],
     )
+    server.add_to_viewer(mesh_id)
 
     server.call(
         VtkMeshPolygonsAttributeVertexView.mesh_polygons_attribute_vertex_prefix
@@ -376,6 +388,7 @@ def test_polygons_vertex_no_data(
         ]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "gradient_3d_attribute",
                 "item": 0,
@@ -409,6 +422,6 @@ def test_polygons_vertex_color_map_opacity(
     server.call(
         VtkMeshPolygonsView.mesh_polygons_prefix
         + VtkMeshPolygonsView.mesh_polygons_schemas_dict["opacity"]["rpc"],
-        [{"id": mesh_id, "opacity": 0.5}],
+        [{"viewer_id": "viewer_1", "id": mesh_id, "opacity": 0.5}],
     )
     assert server.compare_image("mesh/polygons/vertex_color_map_opacity.jpeg")

@@ -1,14 +1,8 @@
 {
-  "rpc": "update_data",
+  "rpc": "add_to_viewer",
   "type": "object",
-  "properties": {
-    "id": {
-      "title": "DataId"
-    }
-  },
-  "required": [
-    "id"
-  ],
+  "properties": {"viewer_id": { "title": "ViewerId" }, "id": {"title": "DataId"}},
+  "required": ["viewer_id", "id"],
   "additionalProperties": false,
   "response": {
     "type": "object",

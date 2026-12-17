@@ -28,10 +28,12 @@ def test_register(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
         viewer_elements_type="cells",
     )
 
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": mesh_id, "name": "regular_grid_2d.vti"}],
     )
+    server.add_to_viewer(mesh_id)
 
 
 def test_cells_cell_color_map(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
@@ -44,6 +46,7 @@ def test_cells_cell_color_map(server: ServerMonitor, dataset_factory: Callable[.
         + VtkMeshCellsAttributeCellView.mesh_cells_attribute_cell_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "RGB_data",
                 "item": 0,
@@ -79,6 +82,7 @@ def test_cells_cell_color_map_range_update(
         + VtkMeshCellsAttributeCellView.mesh_cells_attribute_cell_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "RGB_data",
                 "item": 0,
@@ -107,6 +111,7 @@ def test_cells_cell_color_map_range_update(
         + VtkMeshCellsAttributeCellView.mesh_cells_attribute_cell_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "RGB_data",
                 "item": 0,
@@ -142,6 +147,7 @@ def test_cells_cell_color_map_red_shift(
         + VtkMeshCellsAttributeCellView.mesh_cells_attribute_cell_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "RGB_data",
                 "item": 0,
@@ -170,6 +176,7 @@ def test_cells_cell_color_map_red_shift(
         + VtkMeshCellsAttributeCellView.mesh_cells_attribute_cell_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "RGB_data",
                 "item": 0,
@@ -205,6 +212,7 @@ def test_cells_cell_color_map_rainbow(
         + VtkMeshCellsAttributeCellView.mesh_cells_attribute_cell_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "RGB_data",
                 "item": 0,
@@ -257,6 +265,7 @@ def test_cells_cell_color_map_rainbow(
         + VtkMeshCellsAttributeCellView.mesh_cells_attribute_cell_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "RGB_data",
                 "item": 0,
@@ -315,6 +324,7 @@ def test_cells_cell_attribute_item(
         + VtkMeshCellsAttributeCellView.mesh_cells_attribute_cell_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": mesh_id,
                 "name": "RGB_data",
                 "item": 1,

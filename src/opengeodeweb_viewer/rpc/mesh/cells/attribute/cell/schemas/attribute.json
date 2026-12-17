@@ -2,6 +2,9 @@
   "rpc": "attribute",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "id": {
       "title": "DataId"
     },
@@ -25,6 +28,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "id",
     "name",
     "item",

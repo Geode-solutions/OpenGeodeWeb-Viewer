@@ -46,7 +46,7 @@ def test_edges_visibility(server: ServerMonitor, dataset_factory: Callable[..., 
     server.call(
         VtkModelEdgesView.model_edges_prefix
         + VtkModelEdgesView.model_edges_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "visibility": True}],
+        [{"viewer_id": "viewer_1", "id": model_id, "visibility": True}],
     )
     assert server.compare_image("model/edges/visibility.jpeg")
 
@@ -58,7 +58,7 @@ def test_edges_width(server: ServerMonitor, dataset_factory: Callable[..., str])
     server.call(
         VtkModelEdgesView.model_edges_prefix
         + VtkModelEdgesView.model_edges_schemas_dict["width"]["rpc"],
-        [{"id": model_id, "width": 6}],
+        [{"viewer_id": "viewer_1", "id": model_id, "width": 6}],
     )
     assert server.compare_image("model/edges/width.jpeg")
 
@@ -94,6 +94,7 @@ def test_surfaces_edges_attribute(
         + view.model_surfaces_edges_attribute_vertex_schemas_dict["attribute"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "id": model_id,
                 "block_ids": surfaces_ids,
                 "name": "unique vertices",
@@ -115,7 +116,7 @@ def test_surfaces_edges_attribute_model_hidden_then_shown(
     for visibility in (False, True):
         server.call(
             VtkModelView.model_prefix + VtkModelView.model_schemas_dict["visibility"]["rpc"],
-            [{"id": model_id, "visibility": visibility}],
+            [{"viewer_id": "viewer_1", "id": model_id, "visibility": visibility}],
         )
     # The edges scalar bar comes back with the model
     assert server.compare_image("model/edges/surfaces_edges_attribute.jpeg")
@@ -140,7 +141,7 @@ def test_surfaces_edges_hidden_blocks(
     server.call(
         VtkModelSurfacesView.model_surfaces_prefix
         + VtkModelSurfacesView.model_surfaces_schemas_dict["visibility"]["rpc"],
-        [{"id": model_id, "block_ids": surfaces_ids, "visibility": False}],
+        [{"viewer_id": "viewer_1", "id": model_id, "block_ids": surfaces_ids, "visibility": False}],
     )
     # Hidden surfaces take their edges with them
     assert server.compare_image("model/edges/surfaces_edges_hidden_blocks.jpeg")
@@ -151,7 +152,7 @@ def test_surfaces_edges_explode(server: ServerMonitor, dataset_factory: Callable
     test_surfaces_edges_color(server, dataset_factory)
     server.call(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["explode"]["rpc"],
-        [{"ids": [model_id], "explode_factor": 1.0}],
+        [{"viewer_id": "viewer_1", "ids": [model_id], "explode_factor": 1.0}],
     )
     assert server.compare_image("model/edges/surfaces_edges_explode.jpeg")
 
@@ -167,13 +168,14 @@ def test_surfaces_edges_behind_surface(
         VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["update_camera"]["rpc"],
         [
             {
+                "viewer_id": "viewer_1",
                 "camera_options": {
                     "focal_point": [5.0, 0.0, 5.0],
                     "view_up": [0.0, 0.0, 1.0],
                     "position": [5.0, -6.0, 13.0],
                     "view_angle": 30.0,
                     "clipping_range": [0.5, 30.0],
-                }
+                },
             }
         ],
     )
@@ -189,7 +191,7 @@ def test_model_edges_width_after_component_width(
     server.call(
         VtkModelEdgesView.model_edges_prefix
         + VtkModelEdgesView.model_edges_schemas_dict["width"]["rpc"],
-        [{"id": model_id, "width": 1}],
+        [{"viewer_id": "viewer_1", "id": model_id, "width": 1}],
     )
     # Model width overrides every component width, block 45 included
     assert server.compare_image("model/edges/width_after_component_width.jpeg")
@@ -205,6 +207,6 @@ def test_blocks_edges_color(server: ServerMonitor, dataset_factory: Callable[...
     ):
         server.call(
             view.model_blocks_edges_prefix + view.model_blocks_edges_schemas_dict[route]["rpc"],
-            [{"id": model_id, "block_ids": blocks_ids, **params}],
+            [{"viewer_id": "viewer_1", "id": model_id, "block_ids": blocks_ids, **params}],
         )
     assert server.compare_image("model/edges/blocks_edges_color.jpeg")

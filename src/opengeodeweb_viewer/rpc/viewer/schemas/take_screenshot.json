@@ -2,6 +2,9 @@
   "rpc": "take_screenshot",
   "type": "object",
   "properties": {
+    "viewer_id": {
+      "title": "ViewerId"
+    },
     "filename": {
       "title": "Filename"
     },
@@ -28,6 +31,7 @@
     }
   },
   "required": [
+    "viewer_id",
     "filename",
     "output_extension",
     "include_background"

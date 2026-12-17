@@ -23,16 +23,20 @@ class VtkModelSurfacesEdgesView(VtkModelView):
         self, params: schemas.Visibility
     ) -> schemas.VisibilityResponse:
         self.set_component_edges_visibility(
-            params.id, "surfaces", params.block_ids, visibility=params.visibility
+            params.viewer_id, params.id, "surfaces", params.block_ids, visibility=params.visibility
         )
         return schemas.VisibilityResponse()
 
     @typed_rpc(model_surfaces_edges_prefix, schemas.color_route)
     def set_model_surfaces_edges_color(self, params: schemas.Color) -> schemas.ColorResponse:
-        self.set_component_edges_color(params.id, "surfaces", params.block_ids, params.color)
+        self.set_component_edges_color(
+            params.viewer_id, params.id, "surfaces", params.block_ids, params.color
+        )
         return schemas.ColorResponse()
 
     @typed_rpc(model_surfaces_edges_prefix, schemas.width_route)
     def set_model_surfaces_edges_width(self, params: schemas.Width) -> schemas.WidthResponse:
-        self.set_component_edges_width(params.id, "surfaces", params.block_ids, params.width)
+        self.set_component_edges_width(
+            params.viewer_id, params.id, "surfaces", params.block_ids, params.width
+        )
         return schemas.WidthResponse()

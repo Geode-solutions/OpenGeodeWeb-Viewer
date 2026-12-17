@@ -20,32 +20,36 @@ def test_every_rpc_is_typed() -> None:
 
 
 def test_typed_rpc_returns_dict_without_none() -> None:
-    assert StubProtocol().pick({"x": 1, "y": 2}) == {}
+    assert StubProtocol().pick({"viewer_id": "viewer_1", "x": 1, "y": 2}) == {}
 
 
 def test_typed_rpc_returns_json_serializable_enum() -> None:
-    payload = StubProtocol().highlight({"field_type": "POINT", "ids": ["0" * 32], "x": 1, "y": 2})
+    payload = StubProtocol().highlight(
+        {"viewer_id": "viewer_1", "field_type": "POINT", "ids": ["0" * 32], "x": 1, "y": 2}
+    )
     assert payload["field_type"] == "POINT"
     json.dumps(payload)
 
 
 def test_typed_rpc_stream_publishes() -> None:
     protocol = StubProtocol()
-    protocol.pick({"x": 1, "y": 2}, stream=True)
-    assert protocol.published == [(PREFIX + "pick_colormap", {"x": 1, "y": 2})]
+    protocol.pick({"viewer_id": "viewer_1", "x": 1, "y": 2}, stream=True)
+    assert protocol.published == [
+        (PREFIX + "pick_colormap", {"viewer_id": "viewer_1", "x": 1, "y": 2})
+    ]
 
 
 def test_typed_rpc_bad_params() -> None:
     with pytest.raises(Exception, match="Bad request"):
-        StubProtocol().pick({"x": "not a number", "y": 2})
+        StubProtocol().pick({"viewer_id": "viewer_1", "x": "not a number", "y": 2})
 
 
 def test_typed_rpc_wrong_response_type() -> None:
     with pytest.raises(TypeError):
-        StubProtocol().wrong_type({"x": 1, "y": 2})
+        StubProtocol().wrong_type({"viewer_id": "viewer_1", "x": 1, "y": 2})
 
 
 def test_typed_rpc_invalid_response(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PYTHON_ENV", "test")
     with pytest.raises(fastjsonschema.JsonSchemaException):
-        StubProtocol().invalid_payload({"x": 1, "y": 2})
+        StubProtocol().invalid_payload({"viewer_id": "viewer_1", "x": 1, "y": 2})
