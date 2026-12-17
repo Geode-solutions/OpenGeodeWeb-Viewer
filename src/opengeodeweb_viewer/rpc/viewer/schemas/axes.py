@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import Visibility
+from opengeodeweb_viewer.schema_types import ViewerId, Visibility
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -11,6 +11,7 @@ class Axes(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
+    viewer_id: ViewerId
     visibility: Visibility
 
 

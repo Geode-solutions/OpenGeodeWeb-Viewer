@@ -16,5 +16,5 @@ def call_surfaces_edges(server: ServerMonitor, route: str, params: dict[str, obj
     view = VtkModelSurfacesEdgesView
     server.call(
         view.model_surfaces_edges_prefix + view.model_surfaces_edges_schemas_dict[route]["rpc"],
-        [{"id": model_id, **params}],
+        [{"viewer_id": "viewer_1", "id": model_id, **params}],
     )

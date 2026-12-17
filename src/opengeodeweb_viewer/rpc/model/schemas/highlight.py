@@ -1,4 +1,4 @@
-from opengeodeweb_viewer.schema_types import ViewerId, Visibility
+from opengeodeweb_viewer.schema_types import BlockId, ViewerId, Visibility
 from opengeodeweb_microservice.schema_types import DataId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
@@ -12,8 +12,9 @@ class Highlight(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
-    block_ids: list[ViewerId]
+    block_ids: list[BlockId]
     id: DataId
+    viewer_id: ViewerId
     visibility: Visibility
 
 

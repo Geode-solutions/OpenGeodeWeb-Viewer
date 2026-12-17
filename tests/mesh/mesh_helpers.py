@@ -10,21 +10,26 @@ from vtkmodules.vtkRenderingCore import (
     vtkDataSetMapper,
     vtkPolyDataMapper,
 )
+from vtkmodules.vtkWebCore import vtkWebApplication
 
+from opengeodeweb_viewer.object.object_methods import VtkObjectView
 from opengeodeweb_viewer.rpc.mesh.mesh_protocols import (
     TILES_FOLDER,
     VtkMeshView,
 )
+from opengeodeweb_viewer.viewer import Viewer, ViewerObject
 from opengeodeweb_viewer.vtk_pipeline import BasemapState, VtkPipeline
-from opengeodeweb_viewer.vtk_protocol import VtkView
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from opengeodeweb_viewer.vtk_protocol import VtkView
     from tests.conftest import ServerMonitor
 
 
-def apply_basemap(server: ServerMonitor, dataset_factory: Callable[..., str]) -> str:
+def apply_basemap(
+    server: ServerMonitor, dataset_factory: Callable[..., str], *, add_to_viewer: bool = True
+) -> str:
     basemap_id = "0000000000000000000000000basemap"
     dataset_factory(
         data_id=basemap_id, viewable_file="basemap.vtp", viewer_elements_type="polygons"
@@ -34,10 +39,13 @@ def apply_basemap(server: ServerMonitor, dataset_factory: Callable[..., str]) ->
         Path(os.environ["DATA_FOLDER_PATH"]) / basemap_id / TILES_FOLDER,
         dirs_exist_ok=True,
     )
+    server.create_data_viewer()
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["register"]["rpc"],
         [{"id": basemap_id, "name": "basemap"}],
     )
+    if add_to_viewer:
+        server.add_to_viewer(basemap_id)
     server.call(
         VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["apply_basemap"]["rpc"],
         [
@@ -65,7 +73,7 @@ def cube_actor(bounds: tuple[float, float, float, float, float, float]) -> vtkAc
 
 class SharedObjects:
     def __init__(self) -> None:
-        self.objects: dict[str, object] = {"db": {}}
+        self.objects: dict[str, object] = {"db": {}, "viewers": {}}
 
     def getSharedObject(self, key: str) -> object:  # noqa: N802 wslink API
         return self.objects.get(key)
@@ -74,16 +82,30 @@ class SharedObjects:
         self.objects[key] = value
 
 
-def view_with_basemap() -> tuple[VtkView, VtkPipeline]:
-    """A view holding a basemap draped on "data", and an "other" data."""
-    view = VtkView()
+def view_with_basemap() -> tuple[VtkObjectView, Viewer]:
+    """A view holding a basemap draped on "data", and an "other" data, all in "viewer_1"."""
+    view = VtkObjectView()
     view.coreServer = SharedObjects()
     database = view.get_data_base()
     for data_id in ("data", "other", "basemap"):
         reader = vtkXMLPolyDataReader()
         reader.SetFileName(str(Path(__file__).parent.parent / "data" / "basemap.vtp"))
         reader.Update()
-        database[data_id] = VtkPipeline(reader, vtkDataSetMapper())
-    basemap = database["basemap"]
-    basemap.basemap = BasemapState(maps=[], images={}, layers={}, drape_ids=["data"])
-    return view, basemap
+        database[data_id] = VtkPipeline(reader)
+        view.setup_pipeline(database[data_id], data_id)
+    database["basemap"].basemap = BasemapState(maps=[], images={}, layers={}, drape_ids=["data"])
+    viewer = Viewer.create("viewer_1", vtkWebApplication().GetObjectIdMap())
+    view.get_viewers()["viewer_1"] = viewer
+    for data_id in database:
+        show(view, viewer, data_id)
+    return view, viewer
+
+
+def show(view: VtkView, viewer: Viewer, data_id: str) -> ViewerObject:
+    """The data in a viewer, without filter."""
+    viewer_object = ViewerObject(vtkDataSetMapper())
+    pipeline = view.get_vtk_pipeline(data_id)
+    viewer_object.filters.filter = pipeline.filter
+    viewer_object.connect_mappers()
+    viewer.objects[data_id] = viewer_object
+    return viewer_object

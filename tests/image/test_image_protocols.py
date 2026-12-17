@@ -14,8 +14,8 @@ from tests.image.image_helpers import (
     hat_bar_pixel,
     image_colors_around,
     image_id,
-    image_pipeline,
     image_rpc,
+    image_viewer,
     missing_data,
     register_image_2d,
     register_image_3d,
@@ -60,15 +60,19 @@ def test_register_image_3d_true_colors(
 
 def test_image_visibility(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     register_image_2d(server, dataset_factory)
-    server.call(image_rpc("visibility"), [{"id": image_id, "visibility": False}])
+    server.call(
+        image_rpc("visibility"), [{"viewer_id": "viewer_1", "id": image_id, "visibility": False}]
+    )
     assert server.compare_image("image/visibility.jpeg")
-    server.call(image_rpc("visibility"), [{"id": image_id, "visibility": True}])
+    server.call(
+        image_rpc("visibility"), [{"viewer_id": "viewer_1", "id": image_id, "visibility": True}]
+    )
     assert server.compare_image("image/register.jpeg")
 
 
 def test_image_opacity(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
     register_image_2d(server, dataset_factory)
-    server.call(image_rpc("opacity"), [{"id": image_id, "opacity": 0.3}])
+    server.call(image_rpc("opacity"), [{"viewer_id": "viewer_1", "id": image_id, "opacity": 0.3}])
     assert server.compare_image("image/opacity.jpeg")
 
 
@@ -85,33 +89,33 @@ def test_image_is_not_pickable(server: ServerMonitor, dataset_factory: Callable[
     # The image is drawn under the picked pixel
     assert_between(screenshot_pixel(screenshot, x, y), hat_bar_colors())
     rpc = VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["picked_ids"]["rpc"]
-    server.call(rpc, [{"x": x, "y": y, "ids": [image_id]}])
+    server.call(rpc, [{"viewer_id": "viewer_1", "x": x, "y": y, "ids": [image_id]}])
     assert server.get_result(rpc)["array_ids"] == []
 
 
-def test_image_visibility_keeps_scalar_bar_hidden() -> None:
+def test_image_visibility_keeps_scalar_bar_hidden(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkImageView()
-    pipeline = image_pipeline(view, image_id)
-    view.set_visibility(image_id, visibility=False)
-    view.set_visibility(image_id, visibility=True)
-    assert not pipeline.scalar_bar.GetVisibility()
+    viewer_object = image_viewer(view, monkeypatch, "image")
+    view.set_visibility("viewer_1", image_id, visibility=False)
+    view.set_visibility("viewer_1", image_id, visibility=True)
+    assert not viewer_object.scalar_bar.GetVisibility()
 
 
-def test_mesh_visibility_shows_its_scalar_bar() -> None:
+def test_mesh_visibility_shows_its_scalar_bar(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkMeshView()
-    pipeline = image_pipeline(view, image_id)
-    view.set_visibility(image_id, visibility=False)
-    view.set_visibility(image_id, visibility=True)
-    assert pipeline.scalar_bar.GetVisibility()
+    viewer_object = image_viewer(view, monkeypatch, "mesh")
+    view.set_visibility("viewer_1", image_id, visibility=False)
+    view.set_visibility("viewer_1", image_id, visibility=True)
+    assert viewer_object.scalar_bar.GetVisibility()
 
 
-def test_image_actor_shows_unlit_unpickable_colors() -> None:
+def test_image_actor_shows_unlit_unpickable_colors(monkeypatch: pytest.MonkeyPatch) -> None:
     view = VtkImageView()
-    pipeline = image_pipeline(view, image_id)
-    assert pipeline.mapper.GetScalarVisibility()
-    assert pipeline.mapper.GetColorMode() == VTK_COLOR_MODE_DIRECT_SCALARS
-    assert not pipeline.actor.GetProperty().GetLighting()
-    assert not pipeline.actor.GetPickable()
+    viewer_object = image_viewer(view, monkeypatch, "image")
+    assert viewer_object.mapper.GetScalarVisibility()
+    assert viewer_object.mapper.GetColorMode() == VTK_COLOR_MODE_DIRECT_SCALARS
+    assert not viewer_object.actor.GetProperty().GetLighting()
+    assert not viewer_object.actor.GetPickable()
 
 
 @pytest.mark.parametrize("view_class", [VtkImageView, VtkMeshView])

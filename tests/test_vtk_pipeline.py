@@ -7,13 +7,13 @@ from vtkmodules.vtkCommonDataModel import (
 )
 from vtkmodules.vtkCommonExecutionModel import vtkTrivialProducer
 from vtkmodules.vtkFiltersSources import vtkLineSource
-from vtkmodules.vtkIOXML import vtkXMLMultiBlockDataReader
 from vtkmodules.vtkRenderingCore import (
     vtkCompositeDataDisplayAttributes,
     vtkCompositePolyDataMapper,
 )
 
 # Local application imports
+from opengeodeweb_viewer.viewer import ViewerObject
 from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
 from tests.vtk_pipeline_helpers import (
     bounds_of,
@@ -34,16 +34,15 @@ from tests.vtk_pipeline_helpers import (
 def test_sync_block_display_attributes_drops_replaced_blocks() -> None:
     mapper = vtkCompositePolyDataMapper()
     mapper.SetCompositeDataDisplayAttributes(vtkCompositeDataDisplayAttributes())
-    pipeline = VtkPipeline(vtkXMLMultiBlockDataReader(), mapper)
+    viewer_object = ViewerObject(mapper)
     source_block = vtkPolyData()
     destination_block = vtkPolyData()
-    pipeline.block_data_sets = [source_block]
     attributes = mapper.GetCompositeDataDisplayAttributes()
     attributes.SetBlockVisibility(source_block, False)  # noqa: FBT003 VTK API
     attributes.SetBlockOpacity(source_block, 0.5)
     attributes.SetBlockColor(source_block, [1.0, 0.0, 0.0])
 
-    pipeline.sync_block_display_attributes([destination_block])
+    viewer_object.sync_block_display_attributes([source_block], [destination_block])
 
     attributes = mapper.GetCompositeDataDisplayAttributes()
     assert not attributes.GetBlockVisibility(destination_block)
@@ -276,9 +275,8 @@ def test_explode_blocks_shows_shared_lines_along_each_block() -> None:
 def test_exploded_bounds_follow_explode_factor() -> None:
     model_source = vtkTrivialProducer()
     model_source.SetOutput(stacked_model())
-    pipeline = VtkPipeline(model_source, vtkCompositePolyDataMapper())  # type: ignore[arg-type]
-    assert pipeline.exploded_bounds() == pytest.approx([0, 30, 0, 10, 0, 10])
-    pipeline.explode_factor = 0.5
+    pipeline = VtkPipeline(model_source)  # type: ignore[arg-type]
+    assert pipeline.exploded_bounds(0.0) == pytest.approx([0, 30, 0, 10, 0, 10])
     # The lower and upper blocks go to x 0 + 0.5 * (5 - 40 / 3) = -25 / 6, the side one to
     # x 30 + 0.5 * (25 - 40 / 3) = 215 / 6, the lower one down by 0.75 and the upper one up by 0.75
-    assert pipeline.exploded_bounds() == pytest.approx([-25 / 6, 215 / 6, 0, 10, -0.75, 10.75])
+    assert pipeline.exploded_bounds(0.5) == pytest.approx([-25 / 6, 215 / 6, 0, 10, -0.75, 10.75])

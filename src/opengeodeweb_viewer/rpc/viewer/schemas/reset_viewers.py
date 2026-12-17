@@ -1,4 +1,3 @@
-from opengeodeweb_microservice.schema_types import DataId
 from pathlib import Path
 from opengeodeweb_microservice.schemas import Route, load_schema
 from dataclasses_json import DataClassJsonMixin
@@ -7,25 +6,25 @@ from dataclasses import dataclass
 
 
 @dataclass
-class UpdateData(DataClassJsonMixin):
-    def __post_init__(self) -> None:
-        print_dataclass(self)
-
-    id: DataId
-
-
-@dataclass
-class UpdateDataResponse(DataClassJsonMixin):
+class ResetViewers(DataClassJsonMixin):
     def __post_init__(self) -> None:
         print_dataclass(self)
 
     pass
 
 
-update_data_route = Route(
+@dataclass
+class ResetViewersResponse(DataClassJsonMixin):
+    def __post_init__(self) -> None:
+        print_dataclass(self)
+
+    pass
+
+
+reset_viewers_route = Route(
     schema=load_schema(Path(__file__)),
-    params=UpdateData,
-    response=UpdateDataResponse,
+    params=ResetViewers,
+    response=ResetViewersResponse,
 )
 
-__all__ = ["UpdateData", "UpdateDataResponse", "update_data_route"]
+__all__ = ["ResetViewers", "ResetViewersResponse", "reset_viewers_route"]

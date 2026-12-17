@@ -16,6 +16,7 @@ def take_sized_screenshot(server: ServerMonitor, **size: int) -> bytes:
         rpc,
         [
             {
+                "viewer_id": "viewer_1",
                 "filename": "take_screenshot_size",
                 "output_extension": "png",
                 "include_background": True,
