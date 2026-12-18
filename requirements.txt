@@ -61,4 +61,3 @@ wslink==2.6.0
 yarl==1.*
     # via aiohttp
 
-geode-style==1.*,>=1.0.1rc1
