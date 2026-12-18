@@ -2,6 +2,7 @@ import logging
 
 # Standard library imports
 import math
+import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal, TypedDict, cast
 
@@ -9,7 +10,7 @@ from typing import TYPE_CHECKING, Literal, TypedDict, cast
 import numpy as np
 
 # Local application imports
-from vtkmodules.vtkCommonCore import vtkPoints
+from vtkmodules.vtkCommonCore import vtkPoints, vtkStringArray
 from vtkmodules.vtkCommonDataModel import (
     vtkBoundingBox,
     vtkCompositeDataSet,
@@ -349,6 +350,41 @@ class BasemapState:
     around_texture: vtkTexture | None = None
 
 
+# The field data the viewables name the CRS of their points in
+NATIVE_CRS_FIELD = "OpenGeode_active_CRS"
+
+
+def _native_crs_dimension(piece: vtkPointSet) -> int | None:
+    # The viewables name the CRS of the points they are written in, as CRS<dimension>D_<name>
+    names = piece.GetFieldData().GetAbstractArray(NATIVE_CRS_FIELD)
+    if not isinstance(names, vtkStringArray) or names.GetNumberOfValues() == 0:
+        return None
+    match = re.match(r"CRS(\d)D_", names.GetValue(0))
+    return int(match.group(1)) if match else None
+
+
+def crs_points(
+    piece: vtkPointSet, native: vtkPoints, dimension: int, crs_name: str
+) -> vtkPoints | None:
+    """The points of a piece in a CRS, None when the piece has no CRS of that name and dimension.
+
+    The other CRSs are point data arrays with one component per dimension: missing axes are 0.
+    The native points stand for the active CRS of their dimension, which assigning may rename.
+    """
+    array = piece.GetPointData().GetArray(f"CRS{dimension}D_{crs_name}")
+    if array is None:
+        return native if _native_crs_dimension(piece) == dimension else None
+    points = vtkPoints()
+    if array.GetNumberOfComponents() == 3:  # noqa: PLR2004 the dimension of the scene
+        points.SetData(array)
+        return points
+    padding = (0.0,) * (3 - array.GetNumberOfComponents())
+    points.SetNumberOfPoints(array.GetNumberOfTuples())
+    for index in range(array.GetNumberOfTuples()):
+        points.SetPoint(index, (*array.GetTuple(index), *padding))
+    return points
+
+
 @dataclass
 class VtkPipeline:
     """The data side of a data, shared by every viewer showing it."""
@@ -361,6 +397,8 @@ class VtkPipeline:
     # Set by apply_basemap: the data is a map under the other data
     basemap: BasemapState | None = None
     block_geode_ids: list[str] = field(default_factory=list)
+    # The points each source piece was read with, by piece id: a displayed CRS replaces them
+    native_points: dict[int, tuple[vtkPointSet, vtkPoints]] = field(default_factory=dict)
 
     def extract_blocks(self, multiblock: vtkDataObject | None) -> list[vtkDataObject | None]:
         if not isinstance(multiblock, vtkMultiBlockDataSet):
@@ -620,31 +658,38 @@ class VtkPipeline:
             return None
         return [exploded_bbox.GetBound(index) for index in range(6)]
 
-    def use_crs_points(self, array_name: str) -> bool:
-        """Move the source blocks holding the point data array onto its coordinates.
+    def display_crs(self, dimension: int, crs_name: str) -> bool:
+        """Show the source points in a CRS: the native ones, or the point data array of the CRS.
 
-        Blocks without the array keep their points. True when at least one block moved.
+        Pieces without that CRS keep their points. True when at least one piece changed.
         """
-        source = self.reader.GetOutputDataObject(0)
-        if not isinstance(source, vtkMultiBlockDataSet):
-            return False
         changed = False
+        for piece in self._point_set_pieces():
+            native = self.native_points.setdefault(id(piece), (piece, piece.GetPoints()))[1]
+            points = crs_points(piece, native, dimension, crs_name)
+            if points is not None and points is not piece.GetPoints():
+                piece.SetPoints(points)
+                changed = True
+        if changed:
+            # Cached explode shifts follow the source modification time
+            self.reader.GetOutputDataObject(0).Modified()
+        return changed
+
+    def _point_set_pieces(self) -> list[vtkPointSet]:
+        source = self.reader.GetOutputDataObject(0)
+        if isinstance(source, vtkPointSet):
+            return [source]
+        if not isinstance(source, vtkMultiBlockDataSet):
+            return []
+        pieces: list[vtkPointSet] = []
         iterator = source.NewTreeIterator()
         iterator.InitTraversal()
         while not iterator.IsDoneWithTraversal():
             block = iterator.GetCurrentDataObject()
-            if isinstance(block, vtkPointSet) and (
-                array := block.GetPointData().GetArray(array_name)
-            ):
-                points = vtkPoints()
-                points.SetData(array)
-                block.SetPoints(points)
-                changed = True
+            if isinstance(block, vtkPointSet):
+                pieces.append(block)
             iterator.GoToNextItem()
-        if changed:
-            # Cached explode shifts follow the source modification time
-            source.Modified()
-        return changed
+        return pieces
 
     @staticmethod
     def translated(block: vtkDataSet, displacement: list[float]) -> vtkDataSet:

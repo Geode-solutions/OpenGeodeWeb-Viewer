@@ -4,6 +4,7 @@ import pytest
 from vtkmodules.vtkCommonExecutionModel import vtkTrivialProducer
 from vtkmodules.vtkWebCore import vtkWebApplication
 
+from opengeodeweb_viewer.rpc.generic.generic_protocols import VtkGenericView
 from opengeodeweb_viewer.rpc.model.blocks.model_blocks_protocols import (
     VtkModelBlocksView,
 )
@@ -102,7 +103,7 @@ def test_display_crs(server: ServerMonitor, dataset_factory: Callable[..., str])
     )
     server.add_to_viewer(model_id)
     bounds_rpc = VtkModelView.model_prefix + "get_blocks_bounds"
-    display_crs_rpc = VtkModelView.model_prefix + "display_crs"
+    display_crs_rpc = VtkGenericView.generic_prefix + "display_crs"
 
     def well_bounds() -> list[float]:
         server.call(
@@ -113,12 +114,15 @@ def test_display_crs(server: ServerMonitor, dataset_factory: Callable[..., str])
     # Native 1D coordinates: the measured depths along the x axis
     assert well_bounds() == [0.0, 40.0, 0.0, 0.0, 0.0, 0.0]
 
-    server.call(display_crs_rpc, [{"id": model_id, "crs_name": "position_3D"}])
+    server.call(display_crs_rpc, [{"id": model_id, "dimension": 3, "crs_name": "position_3D"}])
     position_bounds = well_bounds()
     assert position_bounds == [100.0, 112.0, 200.0, 200.0, 0.0, 16.0]
 
-    server.call(display_crs_rpc, [{"id": model_id, "crs_name": "missing"}])
+    server.call(display_crs_rpc, [{"id": model_id, "dimension": 3, "crs_name": "missing"}])
     assert well_bounds() == position_bounds
+
+    server.call(display_crs_rpc, [{"id": model_id, "dimension": 1, "crs_name": "points"}])
+    assert well_bounds() == [0.0, 40.0, 0.0, 0.0, 0.0, 0.0]
 
 
 def test_display_crs_with_filter(
@@ -136,8 +140,8 @@ def test_display_crs_with_filter(
         [{"viewer_id": "viewer_1", "ids": [model_id], "shrink_factor": 0.8}],
     )
     server.call(
-        VtkModelView.model_prefix + "display_crs",
-        [{"id": model_id, "crs_name": "position_3D"}],
+        VtkGenericView.generic_prefix + "display_crs",
+        [{"id": model_id, "dimension": 3, "crs_name": "position_3D"}],
     )
     # What is rendered is the shrink filter output, which must follow the new points:
     # seen from the side, the trajectory goes from z = 0 to z = 16

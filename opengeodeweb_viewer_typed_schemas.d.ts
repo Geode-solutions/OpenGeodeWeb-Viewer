@@ -12,6 +12,15 @@ export interface GenericRegisterParams {
 export interface GenericRegisterResponse {
 }
 
+export interface GenericDisplayCRSParams {
+    crs_name:  string;
+    dimension: number;
+    id:        DataId;
+}
+
+export interface GenericDisplayCRSResponse {
+}
+
 export interface GenericDeregisterParams {
     id: DataId;
 }
@@ -811,14 +820,6 @@ export interface ModelGetBlocksBoundsResponse {
     bounds: number[];
 }
 
-export interface ModelDisplayCRSParams {
-    crs_name: string;
-    id:       DataId;
-}
-
-export interface ModelDisplayCRSResponse {
-}
-
 export interface ModelDeregisterParams {
     id: DataId;
 }
@@ -1325,6 +1326,7 @@ export interface Schemas {
   readonly opengeodeweb_viewer: {
     readonly generic: {
       readonly register: (typeof json)["opengeodeweb_viewer"]["generic"]["register"] & TypedSchema<GenericRegisterParams, GenericRegisterResponse>;
+      readonly display_crs: (typeof json)["opengeodeweb_viewer"]["generic"]["display_crs"] & TypedSchema<GenericDisplayCRSParams, GenericDisplayCRSResponse>;
       readonly deregister: (typeof json)["opengeodeweb_viewer"]["generic"]["deregister"] & TypedSchema<GenericDeregisterParams, GenericDeregisterResponse>;
     };
     readonly image: {
@@ -1484,7 +1486,6 @@ export interface Schemas {
       readonly register: (typeof json)["opengeodeweb_viewer"]["model"]["register"] & TypedSchema<ModelRegisterParams, ModelRegisterResponse>;
       readonly highlight: (typeof json)["opengeodeweb_viewer"]["model"]["highlight"] & TypedSchema<ModelHighlightParams, ModelHighlightResponse>;
       readonly get_blocks_bounds: (typeof json)["opengeodeweb_viewer"]["model"]["get_blocks_bounds"] & TypedSchema<ModelGetBlocksBoundsParams, ModelGetBlocksBoundsResponse>;
-      readonly display_crs: (typeof json)["opengeodeweb_viewer"]["model"]["display_crs"] & TypedSchema<ModelDisplayCRSParams, ModelDisplayCRSResponse>;
       readonly deregister: (typeof json)["opengeodeweb_viewer"]["model"]["deregister"] & TypedSchema<ModelDeregisterParams, ModelDeregisterResponse>;
       readonly surfaces: {
         readonly attribute: {

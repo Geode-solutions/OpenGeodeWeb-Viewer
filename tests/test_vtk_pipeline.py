@@ -2,6 +2,8 @@
 
 # Third party imports
 import pytest
+from vtkmodules.util.numpy_support import numpy_to_vtk
+from vtkmodules.vtkCommonCore import vtkPoints, vtkStringArray
 from vtkmodules.vtkCommonDataModel import (
     vtkPolyData,
 )
@@ -14,7 +16,7 @@ from vtkmodules.vtkRenderingCore import (
 
 # Local application imports
 from opengeodeweb_viewer.viewer import ViewerObject
-from opengeodeweb_viewer.vtk_pipeline import VtkPipeline
+from opengeodeweb_viewer.vtk_pipeline import NATIVE_CRS_FIELD, VtkPipeline, crs_points
 from tests.vtk_pipeline_helpers import (
     bounds_of,
     box,
@@ -280,3 +282,24 @@ def test_exploded_bounds_follow_explode_factor() -> None:
     # The lower and upper blocks go to x 0 + 0.5 * (5 - 40 / 3) = -25 / 6, the side one to
     # x 30 + 0.5 * (25 - 40 / 3) = 215 / 6, the lower one down by 0.75 and the upper one up by 0.75
     assert pipeline.exploded_bounds(0.5) == pytest.approx([-25 / 6, 215 / 6, 0, 10, -0.75, 10.75])
+
+
+def test_crs_points_pads_a_2d_crs_and_keeps_the_native_points() -> None:
+    piece = vtkPolyData()
+    native = vtkPoints()
+    native.InsertNextPoint(1.0, 2.0, 3.0)
+    piece.SetPoints(native)
+    names = vtkStringArray()
+    names.SetName(NATIVE_CRS_FIELD)
+    names.InsertNextValue("CRS3D_points")
+    piece.GetFieldData().AddArray(names)
+    map_coordinates = numpy_to_vtk([[10.0, 20.0]], deep=True)
+    map_coordinates.SetName("CRS2D_map")
+    piece.GetPointData().AddArray(map_coordinates)
+
+    map_points = crs_points(piece, native, 2, "map")
+    assert map_points is not None
+    assert map_points.GetPoint(0) == (10.0, 20.0, 0.0)
+    # The native points stand for the active CRS of their dimension, even renamed
+    assert crs_points(piece, native, 3, "EPSG:2154") is native
+    assert crs_points(piece, native, 1, "points") is None

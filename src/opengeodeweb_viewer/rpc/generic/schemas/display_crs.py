@@ -12,6 +12,7 @@ class DisplayCRS(DataClassJsonMixin):
         print_dataclass(self)
 
     crs_name: str
+    dimension: int
     id: DataId
 
 

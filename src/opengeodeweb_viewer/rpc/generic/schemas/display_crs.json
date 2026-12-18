@@ -5,12 +5,18 @@
     "id": {
       "title": "DataId"
     },
+    "dimension": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
     "crs_name": {
       "type": "string"
     }
   },
   "required": [
     "id",
+    "dimension",
     "crs_name"
   ],
   "additionalProperties": false,

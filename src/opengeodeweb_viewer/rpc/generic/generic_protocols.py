@@ -58,3 +58,10 @@ class VtkGenericView(VtkView):
         elif viewer_object_type == "model":
             self.model_protocols.deregister_model(specific_params)
         return schemas.DeregisterResponse()
+
+    @typed_rpc(generic_prefix, schemas.display_crs_route)
+    def display_crs(self, params: schemas.DisplayCRS) -> schemas.DisplayCRSResponse:
+        pipeline = self.get_vtk_pipeline(params.id)
+        if pipeline.display_crs(params.dimension, params.crs_name):
+            self.follow_source_points(pipeline)
+        return schemas.DisplayCRSResponse()
