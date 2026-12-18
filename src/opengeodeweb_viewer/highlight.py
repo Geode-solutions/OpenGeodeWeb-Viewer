@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 # Third party imports
+import geode_style
 from vtkmodules.vtkCommonCore import vtkUnsignedCharArray
 from vtkmodules.vtkFiltersCore import vtkAppendDataSets
 
@@ -36,16 +37,15 @@ class HighlightColors:
     corners_color: Rgb
 
 
-# Geode-solutions brand colors (the Vease ones), so the viewer carries the branding by default
-_ORANGE = (244 / RGB_MAX, 136 / RGB_MAX, 48 / RGB_MAX)
-_AUBURN = (71 / RGB_MAX, 37 / RGB_MAX, 10 / RGB_MAX)
-_ANTHRACITE = (30 / RGB_MAX, 30 / RGB_MAX, 30 / RGB_MAX)
+# Geode-solutions style colors, so the viewer carries the branding by default. Named fields: a
+# highlight color added to a later Style release does not break the import
+_STYLE_HIGHLIGHT_COLORS = geode_style.VIEWER_HIGHLIGHT_COLORS
 DEFAULT_HIGHLIGHT_COLORS = HighlightColors(
-    color=_ORANGE,
-    outline_color=_AUBURN,
-    surfaces_color=_ORANGE,
-    lines_color=_ANTHRACITE,
-    corners_color=_AUBURN,
+    color=_STYLE_HIGHLIGHT_COLORS["color"],
+    outline_color=_STYLE_HIGHLIGHT_COLORS["outline_color"],
+    surfaces_color=_STYLE_HIGHLIGHT_COLORS["surfaces_color"],
+    lines_color=_STYLE_HIGHLIGHT_COLORS["lines_color"],
+    corners_color=_STYLE_HIGHLIGHT_COLORS["corners_color"],
 )
 
 HIGHLIGHT_COLOR_ARRAY = "highlight_color"
