@@ -4,6 +4,7 @@ import pytest
 from vtkmodules.vtkCommonExecutionModel import vtkTrivialProducer
 from vtkmodules.vtkWebCore import vtkWebApplication
 
+from opengeodeweb_viewer.rpc.generic.generic_protocols import VtkGenericView
 from opengeodeweb_viewer.rpc.model.blocks.model_blocks_protocols import (
     VtkModelBlocksView,
 )
@@ -91,6 +92,75 @@ def test_get_blocks_bounds(server: ServerMonitor, dataset_factory: Callable[...,
     server.call(rpc, [{"viewer_id": "viewer_1", "id": model_id, "block_ids": [2]}])
 
     assert server.get_result(rpc) == {"bounds": [4.9, 4.9, 3.1, 3.1, 0.0, 0.0]}
+
+
+def test_display_crs(server: ServerMonitor, dataset_factory: Callable[..., str]) -> None:
+    dataset_factory(data_id=model_id, viewable_file="well.vtm", geode_object_type="Well")
+    server.create_data_viewer()
+    server.call(
+        VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
+        [{"id": model_id, "name": "well.vtm"}],
+    )
+    server.add_to_viewer(model_id)
+    bounds_rpc = VtkModelView.model_prefix + "get_blocks_bounds"
+    display_crs_rpc = VtkGenericView.generic_prefix + "display_crs"
+
+    def well_bounds() -> list[float]:
+        server.call(
+            bounds_rpc, [{"viewer_id": "viewer_1", "id": model_id, "block_ids": list(range(10))}]
+        )
+        return server.get_result(bounds_rpc)["bounds"]
+
+    # Native 1D coordinates: the measured depths along the x axis
+    assert well_bounds() == [0.0, 40.0, 0.0, 0.0, 0.0, 0.0]
+
+    server.call(display_crs_rpc, [{"id": model_id, "dimension": 3, "crs_name": "position_3D"}])
+    position_bounds = well_bounds()
+    assert position_bounds == [100.0, 112.0, 200.0, 200.0, 0.0, 16.0]
+
+    server.call(display_crs_rpc, [{"id": model_id, "dimension": 3, "crs_name": "missing"}])
+    assert well_bounds() == position_bounds
+
+    server.call(display_crs_rpc, [{"id": model_id, "dimension": 1, "crs_name": "points"}])
+    assert well_bounds() == [0.0, 40.0, 0.0, 0.0, 0.0, 0.0]
+
+
+def test_display_crs_with_filter(
+    server: ServerMonitor, dataset_factory: Callable[..., str]
+) -> None:
+    dataset_factory(data_id=model_id, viewable_file="well.vtm", geode_object_type="Well")
+    server.create_data_viewer()
+    server.call(
+        VtkModelView.model_prefix + VtkModelView.model_schemas_dict["register"]["rpc"],
+        [{"id": model_id, "name": "well.vtm"}],
+    )
+    server.add_to_viewer(model_id)
+    server.call(
+        VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["shrink"]["rpc"],
+        [{"viewer_id": "viewer_1", "ids": [model_id], "shrink_factor": 0.8}],
+    )
+    server.call(
+        VtkGenericView.generic_prefix + "display_crs",
+        [{"id": model_id, "dimension": 3, "crs_name": "position_3D"}],
+    )
+    # What is rendered is the shrink filter output, which must follow the new points:
+    # seen from the side, the trajectory goes from z = 0 to z = 16
+    server.call(
+        VtkViewerView.viewer_prefix + VtkViewerView.viewer_schemas_dict["update_camera"]["rpc"],
+        [
+            {
+                "viewer_id": "viewer_1",
+                "camera_options": {
+                    "focal_point": [106.0, 200.0, 8.0],
+                    "view_up": [0.0, 0.0, 1.0],
+                    "position": [106.0, 160.0, 8.0],
+                    "view_angle": 30.0,
+                    "clipping_range": [1.0, 100.0],
+                },
+            }
+        ],
+    )
+    assert server.compare_image("model/display_crs_shrink.jpeg")
 
 
 def test_get_blocks_bounds_follows_the_filters_of_the_viewer(

@@ -272,6 +272,27 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                 viewer_object.filters.filter.Modified()
                 viewer_object.filters.filter.Update()
 
+    def follow_source_points(self, pipeline: VtkPipeline) -> None:
+        """Run the filters of every viewer again after the points of the source moved in place.
+
+        Filters do not re-run on their input data changing in place, and a modified reader would
+        read the file again, undoing the new points: each filter after it is marked modified.
+        """
+        pipeline.filter.Modified()
+        pipeline.filter.Update()
+        for viewer_object in self.viewer_objects_of(pipeline):
+            filters = viewer_object.filters
+            for filter_obj in (
+                filters.slice_filter,
+                filters.clipping_filter,
+                *filters.threshold_filters,
+                filters.shrink_filter,
+                filters.filter,
+            ):
+                if filter_obj is not None:
+                    filter_obj.Modified()
+            self.update_viewer_filter(viewer_object, pipeline)
+
     def update_viewer_filter(self, viewer_object: ViewerObject, pipeline: VtkPipeline) -> None:
         """Run the filter chain of a data in one viewer: other viewers keep their own.
 

@@ -12,6 +12,15 @@ export interface GenericRegisterParams {
 export interface GenericRegisterResponse {
 }
 
+export interface GenericDisplayCRSParams {
+    crs_name:  string;
+    dimension: number;
+    id:        DataId;
+}
+
+export interface GenericDisplayCRSResponse {
+}
+
 export interface GenericDeregisterParams {
     id: DataId;
 }
@@ -1317,6 +1326,7 @@ export interface Schemas {
   readonly opengeodeweb_viewer: {
     readonly generic: {
       readonly register: (typeof json)["opengeodeweb_viewer"]["generic"]["register"] & TypedSchema<GenericRegisterParams, GenericRegisterResponse>;
+      readonly display_crs: (typeof json)["opengeodeweb_viewer"]["generic"]["display_crs"] & TypedSchema<GenericDisplayCRSParams, GenericDisplayCRSResponse>;
       readonly deregister: (typeof json)["opengeodeweb_viewer"]["generic"]["deregister"] & TypedSchema<GenericDeregisterParams, GenericDeregisterResponse>;
     };
     readonly image: {

@@ -28,6 +28,39 @@
           "additionalProperties": false
         }
       },
+      "display_crs": {
+        "$id": "opengeodeweb_viewer.generic.display_crs",
+        "rpc": "display_crs",
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "DataId",
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32
+          },
+          "dimension": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "crs_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "dimension",
+          "crs_name"
+        ],
+        "additionalProperties": false,
+        "response": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
       "deregister": {
         "$id": "opengeodeweb_viewer.generic.deregister",
         "rpc": "deregister",
