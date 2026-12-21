@@ -5,6 +5,7 @@ import logging
 import os
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from opengeodeweb_microservice.database import connection
 from vtkmodules.vtkCommonCore import vtkFileOutputWindow, vtkOutputWindow
@@ -28,12 +29,32 @@ from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
 from opengeodeweb_viewer.viewer import detect_render_window_class
 from opengeodeweb_viewer.vtk_protocol import VtkTypingMixin, VtkView
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
 # =============================================================================
 # Server class
 # =============================================================================
 
 
 logger = logging.getLogger(__name__)
+
+# Name of the environment variable, not a secret
+MICROSERVICES_TOKEN_ENV = "OGW_MICROSERVICES_TOKEN"  # noqa: S105
+
+
+def apply_microservices_token(
+    args: argparse.Namespace, environ: Mapping[str, str] = os.environ
+) -> None:
+    token = environ.get(MICROSERVICES_TOKEN_ENV, "")
+    if token:
+        args.authKey = token
+    else:
+        logger.warning("%s is not set: wslink default secret is used", MICROSERVICES_TOKEN_ENV)
+
+
+def redacted_args(args: argparse.Namespace) -> str:
+    return str(argparse.Namespace(**{**vars(args), "authKey": "*****"}))
 
 
 class _Server(VtkTypingMixin, ServerProtocol):
@@ -159,7 +180,8 @@ def run_server(server_protocol: type[ServerProtocol] = _Server) -> None:
     connection.init_database(db_full_path, create_tables=False)
     logger.info("Viewer connected to database at: %s", db_full_path)
 
-    logger.info("args=%s", args)
+    apply_microservices_token(args)
+    logger.info("args=%s", redacted_args(args))
     server_protocol.configure(args)
     # Wslink 2 writes its ready message without a trailing newline,
     # which line-based launchers waiting for it never receive

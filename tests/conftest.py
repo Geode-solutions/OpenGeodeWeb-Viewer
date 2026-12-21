@@ -1,6 +1,7 @@
 import contextlib
 import logging
 import os
+import secrets
 import shutil
 import tempfile
 import xml.etree.ElementTree as ET
@@ -18,6 +19,7 @@ from wslink.chunking import UnChunker, generate_chunks  # type: ignore[import-un
 from xprocess import ProcessStarter, XProcess  # type: ignore[import-untyped]
 
 from opengeodeweb_viewer import egl_device
+from opengeodeweb_viewer.app import MICROSERVICES_TOKEN_ENV
 from opengeodeweb_viewer.config import TestConfig
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
 
@@ -237,6 +239,25 @@ def server(xprocess: XProcess) -> Generator[ServerMonitor]:
         monitor.ws.close()
     xprocess.getinfo(name).terminate()
     monitor.print_log()
+
+
+@pytest.fixture
+def token_server(xprocess: XProcess) -> Generator[str]:
+    """Test server started with an instance token, which it yields."""
+    token = secrets.token_urlsafe(32)
+    _, starter, _ = HELPER.get_xprocess_args(TEST_PROJECT_FOLDER_PATH)
+
+    class TokenStarter(starter):  # type: ignore[misc,valid-type]
+        env: ClassVar[dict[str, str]] = {
+            **os.environ,
+            "PYTHON_ENV": "test",
+            MICROSERVICES_TOKEN_ENV: token,
+        }
+
+    name = "token_app"
+    xprocess.ensure(name, TokenStarter)
+    yield token
+    xprocess.getinfo(name).terminate()
 
 
 @pytest.fixture(scope="session", autouse=True)
