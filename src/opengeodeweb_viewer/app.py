@@ -1,6 +1,7 @@
 # Standard library imports
 import argparse
 import asyncio
+import hmac
 import logging
 import os
 import sys
@@ -39,18 +40,17 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# Name of the environment variable, not a secret
-MICROSERVICES_TOKEN_ENV = "OGW_MICROSERVICES_TOKEN"  # noqa: S105
+MICROSERVICES_AUTH_ENV = "OGW_MICROSERVICES_TOKEN"
 
 
 def apply_microservices_token(
     args: argparse.Namespace, environ: Mapping[str, str] = os.environ
 ) -> None:
-    token = environ.get(MICROSERVICES_TOKEN_ENV, "")
+    token = environ.get(MICROSERVICES_AUTH_ENV, "")
     if token:
         args.authKey = token
     else:
-        logger.warning("%s is not set: wslink default secret is used", MICROSERVICES_TOKEN_ENV)
+        logger.warning("%s is not set: wslink default secret is used", MICROSERVICES_AUTH_ENV)
 
 
 def redacted_args(args: argparse.Namespace) -> str:
@@ -76,6 +76,13 @@ class _Server(VtkTypingMixin, ServerProtocol):
     def configure(args: argparse.Namespace) -> None:
         # Standard args
         _Server.authKey = args.authKey
+
+    # Called by wslink on each wslink.hello, in place of its own == comparison with the secret
+    async def validateToken(self, token: object, _client_id: str) -> bool:  # noqa: N802 wslink hook name
+        secret = self.secret
+        if not isinstance(token, str) or not isinstance(secret, str):
+            return False
+        return hmac.compare_digest(token.encode(), secret.encode())
 
     def initialize(self) -> None:
         # Bring used components

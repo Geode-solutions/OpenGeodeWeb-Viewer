@@ -19,9 +19,10 @@ from wslink.chunking import UnChunker, generate_chunks  # type: ignore[import-un
 from xprocess import ProcessStarter, XProcess  # type: ignore[import-untyped]
 
 from opengeodeweb_viewer import egl_device
-from opengeodeweb_viewer.app import MICROSERVICES_TOKEN_ENV
+from opengeodeweb_viewer.app import MICROSERVICES_AUTH_ENV
 from opengeodeweb_viewer.config import TestConfig
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
+from tests.helpers.server_env import server_env
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
@@ -210,6 +211,7 @@ class FixtureHelper:
             terminate_on_interrupt = True
             pattern = "wslink: Starting factory"
             timeout = 10
+            env: ClassVar[dict[str, str]] = server_env()
 
             # command to start process
             args: ClassVar[list[str]] = [
@@ -248,11 +250,7 @@ def token_server(xprocess: XProcess) -> Generator[str]:
     _, starter, _ = HELPER.get_xprocess_args(TEST_PROJECT_FOLDER_PATH)
 
     class TokenStarter(starter):  # type: ignore[misc,valid-type]
-        env: ClassVar[dict[str, str]] = {
-            **os.environ,
-            "PYTHON_ENV": "test",
-            MICROSERVICES_TOKEN_ENV: token,
-        }
+        env: ClassVar[dict[str, str]] = server_env({MICROSERVICES_AUTH_ENV: token})
 
     name = "token_app"
     xprocess.ensure(name, TokenStarter)
