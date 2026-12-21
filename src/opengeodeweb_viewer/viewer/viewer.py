@@ -10,7 +10,7 @@ import vtkmodules.vtkRenderingOpenGL2  # noqa: F401 registers the OpenGL render 
 from vtkmodules.vtkInteractionStyle import vtkInteractorStyleTrackball
 from vtkmodules.vtkInteractionWidgets import vtkOrientationMarkerWidget
 from vtkmodules.vtkRenderingAnnotation import vtkAxesActor, vtkCubeAxesActor
-from vtkmodules.vtkRenderingCore import vtkActor, vtkRenderer, vtkRenderWindow
+from vtkmodules.vtkRenderingCore import vtkActor, vtkLightKit, vtkRenderer, vtkRenderWindow
 from vtkmodules.vtkRenderingUI import vtkGenericRenderWindowInteractor
 
 # Local application imports
@@ -54,6 +54,7 @@ class Viewer:
     interactor: vtkGenericRenderWindowInteractor = field(init=False)
     widget: vtkOrientationMarkerWidget = field(init=False)
     ruler: RulerPipeline = field(init=False)
+    light_kit: vtkLightKit = field(init=False)
     text_style: TextStyle = field(init=False)
     basemaps_dirty: bool = False
     preview_actor: vtkActor | None = None
@@ -100,6 +101,12 @@ class Viewer:
 
     def add_props(self) -> None:
         renderer = self.renderer
+        # The key, fill, back and head lights follow the camera: unlike the single default
+        # headlight, they leave no face black when it is seen at a grazing angle
+        light_kit = vtkLightKit()
+        light_kit.AddLightsToRenderer(renderer)
+        self.light_kit = light_kit
+
         grid_scale = vtkCubeAxesActor()
         grid_scale.SetCamera(renderer.GetActiveCamera())
         grid_scale.DrawXGridlinesOn()

@@ -61,6 +61,22 @@ def test_dispose_removes_props() -> None:
     assert viewer.renderer.GetViewProps().GetNumberOfItems() == 0
 
 
+def test_viewer_lights_the_scene_with_a_light_kit() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    viewer = Viewer.create("viewer_1", object_id_map)
+    light_collection = viewer.renderer.GetLights()
+    light_collection.InitTraversal()
+    lights = []
+    while (light := light_collection.GetNextItem()) is not None:
+        lights.append(light)
+    # A single headlight leaves the faces seen at a grazing angle black
+    assert len(lights) > 1
+    assert any(light.LightTypeIsCameraLight() for light in lights)
+    # They follow the camera that the front moves
+    assert not any(light.LightTypeIsSceneLight() for light in lights)
+    viewer.dispose()
+
+
 def block_with_arrays(names: list[str]) -> vtkPolyData:
     block = vtkPolyData()
     for name in names:
