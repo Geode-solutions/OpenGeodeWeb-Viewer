@@ -61,5 +61,3 @@ wslink==2.6.0
 yarl==1.*
     # via aiohttp
 
-opengeodeweb-microservice==1.*,>=1.7.0
-geode-style==1.*,>=1.1.0
