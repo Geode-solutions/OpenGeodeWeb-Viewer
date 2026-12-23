@@ -1,8 +1,8 @@
 # Standard library imports
-from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 # Third party imports
+import pytest
 from vtkmodules.vtkCommonCore import vtkFloatArray, vtkPoints
 from vtkmodules.vtkCommonDataModel import vtkCellArray, vtkPolyData
 from vtkmodules.vtkRenderingCore import (
@@ -21,8 +21,16 @@ from opengeodeweb_viewer.viewer import viewer as viewer_module
 from opengeodeweb_viewer.vtk_pipeline import BlockStyle
 from opengeodeweb_viewer.vtk_protocol import VtkView
 
-if TYPE_CHECKING:
-    import pytest
+# The position and intensity of the head, key, fill and back lights. light_kit.ts of
+# OpenGeodeWeb-Front lights the light view with the same values: change them together
+LIGHT_KIT = [
+    ((0.0, 0.0, 1.0), 0.25),
+    ((0.1116, 0.766, 0.633), 0.75),
+    ((-0.0449, -0.9659, 0.2549), 0.25),
+    ((0.9397, 0.0, -0.342), 0.2143),
+    ((-0.9397, 0.0, -0.342), 0.2143),
+]
+WHITE = (0.9998, 0.9998, 0.9998)
 
 
 def test_viewers_have_distinct_render_windows() -> None:
@@ -59,6 +67,30 @@ def test_dispose_removes_props() -> None:
     viewer.renderer.AddActor(vtkActor())
     viewer.dispose()
     assert viewer.renderer.GetViewProps().GetNumberOfItems() == 0
+
+
+def test_viewer_lights_the_scene_with_a_neutral_light_kit() -> None:
+    object_id_map = vtkWebApplication().GetObjectIdMap()
+    viewer = Viewer.create("viewer_1", object_id_map)
+    light_collection = viewer.renderer.GetLights()
+    light_collection.InitTraversal()
+    lights = []
+    while (light := light_collection.GetNextItem()) is not None:
+        lights.append(light)
+    # They follow the camera that the front moves
+    assert not any(light.LightTypeIsSceneLight() for light in lights)
+    assert not any(light.GetPositional() for light in lights)
+    kit_lights = [
+        (light.GetPosition(), light.GetIntensity(), light.GetDiffuseColor()) for light in lights
+    ]
+    assert len(kit_lights) == len(LIGHT_KIT)
+    for (position, intensity, color), (kit_position, kit_intensity) in zip(
+        kit_lights, LIGHT_KIT, strict=True
+    ):
+        assert position == pytest.approx(kit_position, abs=1e-4)
+        assert intensity == pytest.approx(kit_intensity, abs=1e-4)
+        assert color == pytest.approx(WHITE, abs=1e-4)
+    viewer.dispose()
 
 
 def block_with_arrays(names: list[str]) -> vtkPolyData:

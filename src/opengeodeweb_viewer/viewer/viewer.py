@@ -10,7 +10,7 @@ import vtkmodules.vtkRenderingOpenGL2  # noqa: F401 registers the OpenGL render 
 from vtkmodules.vtkInteractionStyle import vtkInteractorStyleTrackball
 from vtkmodules.vtkInteractionWidgets import vtkOrientationMarkerWidget
 from vtkmodules.vtkRenderingAnnotation import vtkAxesActor, vtkCubeAxesActor
-from vtkmodules.vtkRenderingCore import vtkActor, vtkRenderer, vtkRenderWindow
+from vtkmodules.vtkRenderingCore import vtkActor, vtkLightKit, vtkRenderer, vtkRenderWindow
 from vtkmodules.vtkRenderingUI import vtkGenericRenderWindowInteractor
 
 # Local application imports
@@ -24,6 +24,9 @@ if TYPE_CHECKING:
     from opengeodeweb_viewer.viewer.viewer_object import ViewerObject
 
 DEFAULT_BACKGROUND = (180 / 255, 180 / 255, 180 / 255)
+
+# The warmth of a white light in vtkLightKit
+NEUTRAL_WARMTH = 0.5
 
 # The render window class picked by vtkRenderWindow's backend detection
 _render_window_class: list[type[vtkRenderWindow]] = []
@@ -100,6 +103,14 @@ class Viewer:
 
     def add_props(self) -> None:
         renderer = self.renderer
+        # The key, fill, back and head lights follow the camera: unlike the single default
+        # headlight, they leave no face black when it is seen at a grazing angle
+        light_kit = vtkLightKit()
+        # The default kit has a warm key light and a cool fill light, which tint the colors
+        light_kit.SetKeyLightWarmth(NEUTRAL_WARMTH)
+        light_kit.SetFillLightWarmth(NEUTRAL_WARMTH)
+        light_kit.AddLightsToRenderer(renderer)
+
         grid_scale = vtkCubeAxesActor()
         grid_scale.SetCamera(renderer.GetActiveCamera())
         grid_scale.DrawXGridlinesOn()

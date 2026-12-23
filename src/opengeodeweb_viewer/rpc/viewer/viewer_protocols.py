@@ -27,6 +27,7 @@ from vtkmodules.vtkRenderingCore import (
     vtkWorldPointPicker,
 )
 
+from opengeodeweb_viewer.basemap_attribution import drawn_attribution, shown_attribution
 from opengeodeweb_viewer.colors import vtk_rgb
 from opengeodeweb_viewer.highlight import (
     DEFAULT_HIGHLIGHT_COLORS,
@@ -46,6 +47,7 @@ from opengeodeweb_viewer.vtk_pipeline import ClippingPlanePreview
 
 if TYPE_CHECKING:
     from vtkmodules.vtkRenderingAnnotation import vtkScalarBarActor
+    from vtkmodules.vtkRenderingCore import vtkRenderWindow
 
 MIN_CLOSED_CURVE_POINTS = 2
 MIN_SURFACE_POINTS = 3
@@ -163,53 +165,75 @@ class VtkViewerView(VtkObjectView):
         self.get_viewer(params.viewer_id).renderer.ResetCamera()
         return schemas.ResetCameraResponse()
 
-    @typed_rpc(viewer_prefix, schemas.take_screenshot_route)
-    def take_screenshot(self, params: schemas.TakeScreenshot) -> schemas.TakeScreenshotResponse:
-        render_window = self.get_viewer(params.viewer_id).render_window
+    def _write_capture(
+        self, render_window: vtkRenderWindow, params: schemas.TakeScreenshot
+    ) -> Path:
+        """Render the window into the file of a screenshot."""
+        render_window.Render()
 
         w2if = vtkWindowToImageFilter()
-        include_background = params.include_background
-        if not include_background:
-            render_window.SetAlphaBitPlanes(1)
-            w2if.SetInputBufferTypeToRGBA()
-        else:
-            render_window.SetAlphaBitPlanes(0)
+        if params.include_background:
             w2if.SetInputBufferTypeToRGB()
+        else:
+            w2if.SetInputBufferTypeToRGBA()
+        w2if.SetInput(render_window)
+        w2if.ReadFrontBufferOff()
+        w2if.Update()
+        output_extension = params.output_extension
+        writer: vtkPNGWriter | vtkJPEGWriter
+        if output_extension == schemas.take_screenshot.OutputExtension.PNG:
+            writer = vtkPNGWriter()
+        elif output_extension == schemas.take_screenshot.OutputExtension.JPG:
+            if not params.include_background:
+                msg = "output_extension not supported with background"
+                raise ValueError(msg)
+            writer = vtkJPEGWriter()
+        else:
+            msg = "output_extension not supported"
+            raise ValueError(msg)
 
+        new_filename = params.filename + "." + output_extension.value
+        file_path = Path(self.DATA_FOLDER_PATH) / new_filename
+        writer.SetFileName(str(file_path))
+        writer.SetInputConnection(w2if.GetOutputPort())
+        writer.Write()
+        return file_path
+
+    @typed_rpc(viewer_prefix, schemas.take_screenshot_route)
+    def take_screenshot(self, params: schemas.TakeScreenshot) -> schemas.TakeScreenshotResponse:
+        viewer = self.get_viewer(params.viewer_id)
+        render_window = viewer.render_window
+
+        render_window.SetAlphaBitPlanes(0 if params.include_background else 1)
         original_size = tuple(render_window.GetSize())
         target_size = (
             (params.width, params.height) if params.width and params.height else original_size
         )
         resized = target_size != original_size
+        attribution = ""
         try:
             if resized:
                 render_window.SetSize(*target_size)
-            render_window.Render()
-
-            w2if.SetInput(render_window)
-            w2if.ReadFrontBufferOff()
-            w2if.Update()
-            output_extension = params.output_extension
-            writer: vtkPNGWriter | vtkJPEGWriter
-            if output_extension == schemas.take_screenshot.OutputExtension.PNG:
-                writer = vtkPNGWriter()
-            elif output_extension == schemas.take_screenshot.OutputExtension.JPG:
-                if not include_background:
-                    msg = "output_extension not supported with background"
-                    raise ValueError(msg)
-                writer = vtkJPEGWriter()
-            else:
-                msg = "output_extension not supported"
-                raise ValueError(msg)
-
-            new_filename = params.filename + "." + output_extension.value
-            file_path = Path(self.DATA_FOLDER_PATH) / new_filename
-            writer.SetFileName(str(file_path))
-            writer.SetInputConnection(w2if.GetOutputPort())
-            writer.Write()
+            if 0 in render_window.GetSize():
+                # A window has no size before its first render
+                render_window.Render()
+            # A change since the last render may still have to show or hide a basemap
+            self.refresh_basemaps(viewer)
+            # The frame and the layout of the credit depend on the captured size
+            attribution = shown_attribution(self.get_data_base(), viewer)
+            with drawn_attribution(viewer, attribution) as credit_height:
+                if attribution:
+                    # The legend is above the credit, for the capture only
+                    self.update_scalar_bars_layout(
+                        viewer, min_start=credit_height / render_window.GetSize()[1]
+                    )
+                file_path = self._write_capture(render_window, params)
         finally:
             if resized:
                 render_window.SetSize(*original_size)
+            if attribution:
+                self.update_scalar_bars_layout(viewer)
+            if resized or attribution:
                 render_window.Render()
 
         file_content = file_path.read_bytes()
