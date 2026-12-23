@@ -27,8 +27,29 @@ if TYPE_CHECKING:
     from tests.conftest import ServerMonitor
 
 
+def send_basemap(server: ServerMonitor, basemap_id: str, **params: object) -> None:
+    """The apply_basemap call of a registered basemap; params add to its parameters."""
+    server.call(
+        VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["apply_basemap"]["rpc"],
+        [
+            {
+                "id": basemap_id,
+                "columns": 2,
+                "rows": 2,
+                "maps": [{"map": "satellite", "sources": ["base"]}],
+                "layers": [{"map": "satellite", "visible": True, "opacity": 1.0, "crop": False}],
+                **params,
+            }
+        ],
+    )
+
+
 def apply_basemap(
-    server: ServerMonitor, dataset_factory: Callable[..., str], *, add_to_viewer: bool = True
+    server: ServerMonitor,
+    dataset_factory: Callable[..., str],
+    *,
+    add_to_viewer: bool = True,
+    attribution: str | None = None,
 ) -> str:
     basemap_id = "0000000000000000000000000basemap"
     dataset_factory(
@@ -46,17 +67,8 @@ def apply_basemap(
     )
     if add_to_viewer:
         server.add_to_viewer(basemap_id)
-    server.call(
-        VtkMeshView.mesh_prefix + VtkMeshView.mesh_schemas_dict["apply_basemap"]["rpc"],
-        [
-            {
-                "id": basemap_id,
-                "columns": 2,
-                "rows": 2,
-                "maps": [{"map": "satellite", "sources": ["base"]}],
-                "layers": [{"map": "satellite", "visible": True, "opacity": 1.0, "crop": False}],
-            }
-        ],
+    send_basemap(
+        server, basemap_id, **({} if attribution is None else {"attribution": attribution})
     )
     return basemap_id
 

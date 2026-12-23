@@ -2175,6 +2175,9 @@
             "minLength": 32,
             "maxLength": 32
           },
+          "attribution": {
+            "type": "string"
+          },
           "columns": {
             "type": "integer",
             "minimum": 1

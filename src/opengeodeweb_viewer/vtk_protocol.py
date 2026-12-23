@@ -727,7 +727,9 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
                 visible_bars.append((model_bar.actor, attr_name, data_id, pipeline))
         return visible_bars
 
-    def update_scalar_bars_layout(self, viewer: Viewer) -> None:
+    def update_scalar_bars_layout(self, viewer: Viewer, min_start: float = 0.0) -> None:
+        """Lay the visible bars out in rows from the bottom of the image, or from min_start, in
+        normalized viewport coordinates, when it is higher."""
         database = self.get_data_base()
         visible_bars = [
             bar
@@ -746,6 +748,10 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         cols = 5
         actual_width = 0.10
         row_height = 0.12
+        rows = math.ceil(len(visible_bars) / cols)
+        # Without room for every row, the bars stay in the image rather than above min_start
+        highest_start = 1.0 - rows * row_height - (rows - 1) * margin_y
+        start_y = max(start_y, min(min_start, highest_start))
         text_style = viewer.text_style
 
         for i, (bar, attr_name, data_id, pipeline) in enumerate(visible_bars):
@@ -790,12 +796,16 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
             bar.SetWidth(actual_width)
             bar.SetHeight(bar_height)
 
-    def render(self, viewer_id: str) -> None:
-        """Push the image of a viewer."""
-        viewer = self.get_viewer(viewer_id)
+    def refresh_basemaps(self, viewer: Viewer) -> None:
+        """Rebuild the basemaps of a viewer about to be drawn, when a change moved them."""
         if viewer.basemaps_dirty:
             viewer.basemaps_dirty = False
             update_basemaps(self.get_data_base(), viewer)
+
+    def render(self, viewer_id: str) -> None:
+        """Push the image of a viewer."""
+        viewer = self.get_viewer(viewer_id)
+        self.refresh_basemaps(viewer)
         self.update_grid_scale_and_clipping_range(viewer)
         self.getSharedObject("publisher").imagePush({"view": viewer.view_id})
 
