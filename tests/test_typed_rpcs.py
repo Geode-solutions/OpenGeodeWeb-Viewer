@@ -1,5 +1,6 @@
 # Standard library imports
 import json
+from typing import TYPE_CHECKING
 
 # Third party imports
 import fastjsonschema  # type: ignore[import-untyped]
@@ -7,7 +8,11 @@ import pytest
 
 # Local application imports
 from opengeodeweb_viewer.typed_rpc import TYPED_RPC_MARKER
+from opengeodeweb_viewer.utils_functions import validate_schema
 from tests.typed_rpcs_helpers import PREFIX, StubProtocol, registered_rpcs
+
+if TYPE_CHECKING:
+    from opengeodeweb_microservice.schemas import SchemaDict
 
 
 def test_every_rpc_is_typed() -> None:
@@ -53,3 +58,25 @@ def test_typed_rpc_invalid_response(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PYTHON_ENV", "test")
     with pytest.raises(fastjsonschema.JsonSchemaException):
         StubProtocol().invalid_payload({"viewer_id": "viewer_1", "x": 1, "y": 2})
+
+
+def test_validate_schema_compiles_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    compiled: list[object] = []
+    compile_schema = fastjsonschema.compile
+
+    def counting_compile(schema: dict[str, object]) -> object:
+        compiled.append(schema)
+        return compile_schema(schema)
+
+    monkeypatch.setattr(fastjsonschema, "compile", counting_compile)
+    schema: SchemaDict = {
+        "$id": "compiles_once",
+        "rpc": "compiles_once",
+        "type": "object",
+        "properties": {"name": {"type": "string"}},
+        "required": ["name"],
+    }
+    validate_schema({"name": "value"}, schema)
+    with pytest.raises(ValueError, match="Bad request"):
+        validate_schema({}, schema)
+    assert len(compiled) == 1

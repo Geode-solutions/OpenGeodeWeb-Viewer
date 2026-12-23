@@ -5,6 +5,7 @@ import logging
 from typing import TYPE_CHECKING, Protocol
 
 import fastjsonschema  # type: ignore[import-untyped]
+from opengeodeweb_microservice.schemas import schema_validator
 from vtkmodules.vtkRenderingCore import vtkColorTransferFunction
 
 if TYPE_CHECKING:
@@ -41,8 +42,7 @@ type RpcParams = dict[str, str]
 def validate_schema(rpc_params: RpcParams, schema: SchemaDict, prefix: str = "") -> None:
     logger.debug("%s%s rpc_params=%s", prefix, schema["rpc"], rpc_params)
     try:
-        validate = fastjsonschema.compile(schema)
-        validate(rpc_params)
+        schema_validator(schema)(rpc_params)
     except fastjsonschema.JsonSchemaException as e:
         logger.warning("Validation error: %s", e.message)
         raise ValueError(
