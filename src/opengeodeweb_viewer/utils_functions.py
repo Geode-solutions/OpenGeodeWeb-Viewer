@@ -2,14 +2,13 @@ import logging
 
 # Standard library imports
 # Third party imports
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Protocol
 
 import fastjsonschema  # type: ignore[import-untyped]
+from opengeodeweb_microservice.schemas import schema_validator
 from vtkmodules.vtkRenderingCore import vtkColorTransferFunction
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from opengeodeweb_microservice.schemas import SchemaDict
 
 logger = logging.getLogger(__name__)
@@ -40,23 +39,10 @@ class AttributeProtocol(Protocol):
 type RpcParams = dict[str, str]
 
 
-# Compiled params validators, by schema identity.
-# The schema is stored too: it keeps its id from being reused.
-_params_validators: dict[int, tuple[SchemaDict, Callable[[Any], Any]]] = {}
-
-
-def _params_validator(schema: SchemaDict) -> Callable[[Any], Any]:
-    cached = _params_validators.get(id(schema))
-    if cached is None:
-        cached = (schema, fastjsonschema.compile(schema))
-        _params_validators[id(schema)] = cached
-    return cached[1]
-
-
 def validate_schema(rpc_params: RpcParams, schema: SchemaDict, prefix: str = "") -> None:
     logger.debug("%s%s rpc_params=%s", prefix, schema["rpc"], rpc_params)
     try:
-        _params_validator(schema)(rpc_params)
+        schema_validator(schema)(rpc_params)
     except fastjsonschema.JsonSchemaException as e:
         logger.warning("Validation error: %s", e.message)
         raise ValueError(
