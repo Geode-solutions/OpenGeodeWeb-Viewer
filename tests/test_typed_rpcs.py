@@ -8,7 +8,7 @@ import pytest
 
 # Local application imports
 from opengeodeweb_viewer.typed_rpc import TYPED_RPC_MARKER
-from opengeodeweb_viewer.utils_functions import validate_schema
+from opengeodeweb_viewer.utils_functions import _params_validator, validate_schema
 from tests.typed_rpcs_helpers import PREFIX, StubProtocol, registered_rpcs
 
 if TYPE_CHECKING:
@@ -91,3 +91,10 @@ def test_validate_schema_does_not_cache_by_id_field() -> None:
         validate_schema({"b": "value"}, first)
     with pytest.raises(ValueError, match="Bad request"):
         validate_schema({"a": "value"}, second)
+
+
+def test_malformed_schema_fails_on_every_call() -> None:
+    schema: SchemaDict = {"$id": "malformed", "rpc": "malformed", "type": "not a type"}
+    for _ in range(2):
+        with pytest.raises(fastjsonschema.JsonSchemaDefinitionException):
+            _params_validator(schema)
