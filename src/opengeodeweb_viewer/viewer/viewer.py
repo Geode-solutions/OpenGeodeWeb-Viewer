@@ -25,6 +25,9 @@ if TYPE_CHECKING:
 
 DEFAULT_BACKGROUND = (180 / 255, 180 / 255, 180 / 255)
 
+# The warmth of a white light in vtkLightKit
+NEUTRAL_WARMTH = 0.5
+
 # The render window class picked by vtkRenderWindow's backend detection
 _render_window_class: list[type[vtkRenderWindow]] = []
 
@@ -54,7 +57,6 @@ class Viewer:
     interactor: vtkGenericRenderWindowInteractor = field(init=False)
     widget: vtkOrientationMarkerWidget = field(init=False)
     ruler: RulerPipeline = field(init=False)
-    light_kit: vtkLightKit = field(init=False)
     text_style: TextStyle = field(init=False)
     basemaps_dirty: bool = False
     preview_actor: vtkActor | None = None
@@ -104,8 +106,10 @@ class Viewer:
         # The key, fill, back and head lights follow the camera: unlike the single default
         # headlight, they leave no face black when it is seen at a grazing angle
         light_kit = vtkLightKit()
+        # The default kit has a warm key light and a cool fill light, which tint the colors
+        light_kit.SetKeyLightWarmth(NEUTRAL_WARMTH)
+        light_kit.SetFillLightWarmth(NEUTRAL_WARMTH)
         light_kit.AddLightsToRenderer(renderer)
-        self.light_kit = light_kit
 
         grid_scale = vtkCubeAxesActor()
         grid_scale.SetCamera(renderer.GetActiveCamera())

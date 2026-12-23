@@ -1,12 +1,12 @@
 # Standard library imports
-
-# Third party imports
 from typing import TYPE_CHECKING
 
+# Third party imports
 import numpy as np
 from vtkmodules.util.numpy_support import vtk_to_numpy
 from vtkmodules.vtkIOImage import vtkJPEGReader
 
+# Local application imports
 from opengeodeweb_viewer.rpc.mesh.mesh_protocols import VtkMeshView
 from opengeodeweb_viewer.rpc.mesh.polygons.polygons_protocols import VtkMeshPolygonsView
 from opengeodeweb_viewer.rpc.viewer.viewer_protocols import VtkViewerView
