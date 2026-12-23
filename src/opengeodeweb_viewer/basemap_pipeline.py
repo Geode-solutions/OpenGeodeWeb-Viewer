@@ -32,6 +32,10 @@ if TYPE_CHECKING:
 
 def compose(basemap: BasemapState, shape: tuple[int, ...]) -> None:
     full, around = textures(basemap.maps, basemap.images, basemap.layers, shape)
+    basemap.has_pixels = bool(full[..., 3].any())
+    basemap.around_has_pixels = (
+        basemap.has_pixels if around is full else around is not None and bool(around[..., 3].any())
+    )
     basemap.full_texture = basemap_texture(full)
     # One composition for both when nothing is cropped: share its texture
     basemap.around_texture = (
@@ -242,14 +246,19 @@ def _update_detail(database: Mapping[str, VtkPipeline], viewer: Viewer, data_id:
     retexture(pipeline, viewer_object, viewer)
 
 
+def is_draped(basemap: BasemapState, viewer_object: ViewerObject, viewer: Viewer) -> bool:
+    """Whether a basemap, or the base of a detail, drapes a surface in a viewer: its flat map
+    then shows only the maps not cropped."""
+    return bool(viewer.objects.get(basemap.detail_of or "", viewer_object).draped_surfaces)
+
+
 def retexture(pipeline: VtkPipeline, viewer_object: ViewerObject, viewer: Viewer) -> None:
     basemap = pipeline.basemap
     if basemap is None or basemap.full_texture is None:
         return
-    base_object = viewer.objects.get(basemap.detail_of or "", viewer_object)
     # Without draped surface, cropping would hide the whole map: the flat map shows every map
     around = basemap.around_texture
-    draped = bool(base_object.draped_surfaces)
+    draped = is_draped(basemap, viewer_object, viewer)
     viewer_object.actor.SetTexture(
         viewer_texture(around if draped and around is not None else basemap.full_texture)
     )

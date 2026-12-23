@@ -425,12 +425,13 @@ export interface MeshApplyTexturesResponse {
 }
 
 export interface MeshApplyBasemapParams {
-    columns:    number;
-    detail_of?: string;
-    id:         DataId;
-    layers:     MapState[];
-    maps:       Map[];
-    rows:       number;
+    attribution?: string;
+    columns:      number;
+    detail_of?:   string;
+    id:           DataId;
+    layers:       MapState[];
+    maps:         Map[];
+    rows:         number;
 }
 
 export interface MapState {

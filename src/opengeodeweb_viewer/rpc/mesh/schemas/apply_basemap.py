@@ -37,6 +37,7 @@ class ApplyBasemap(DataClassJsonMixin):
     layers: list[MapState]
     maps: list[Map]
     rows: int
+    attribution: str | None = None
     detail_of: str | None = None
 
 

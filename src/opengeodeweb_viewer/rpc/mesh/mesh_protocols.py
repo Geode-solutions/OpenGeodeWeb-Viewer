@@ -134,6 +134,7 @@ class VtkMeshView(VtkObjectView):
             },
             layers={layer.map: layer for layer in params.layers},
             detail_of=params.detail_of,
+            attribution=params.attribution or "",
         )
         compose(basemap, (params.rows * tile_shape[0], params.columns * tile_shape[1]))
         output = pipeline.reader.GetOutputAsDataSet()

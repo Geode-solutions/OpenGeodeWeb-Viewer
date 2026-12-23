@@ -348,6 +348,11 @@ class BasemapState:
     # Every visible map (drape), and the visible maps not cropped (flat map around)
     full_texture: vtkTexture | None = None
     around_texture: vtkTexture | None = None
+    # Whether each of these textures shows anything: set by compose
+    has_pixels: bool = False
+    around_has_pixels: bool = False
+    # The credit of its sources, drawn in the screenshots
+    attribution: str = ""
 
 
 # The field data the viewables name the CRS of their points in
