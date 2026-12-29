@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import vtkmodules.vtkRenderingOpenGL2  # noqa: F401 registers the OpenGL render window backend
 
 # Third party imports
+from vtkmodules.vtkCommonCore import vtkCommand
 from vtkmodules.vtkCommonMath import vtkMatrix4x4
 from vtkmodules.vtkInteractionStyle import vtkInteractorStyleTrackball
 from vtkmodules.vtkInteractionWidgets import vtkOrientationMarkerWidget
@@ -53,7 +54,9 @@ def follow_scaled_camera(renderer: vtkRenderer, _event: str) -> None:
     vtkMatrix4x4.Multiply4x4(
         camera.GetModelTransformMatrix(), camera.GetCameraLightTransformMatrix(), transform
     )
-    for light in renderer.GetLights():
+    lights = renderer.GetLights()
+    lights.InitTraversal()
+    while (light := lights.GetNextItem()) is not None:
         light.SetTransformMatrix(transform)
 
 
@@ -126,7 +129,7 @@ class Viewer:
         light_kit.SetFillLightWarmth(NEUTRAL_WARMTH)
         light_kit.AddLightsToRenderer(renderer)
         renderer.LightFollowCameraOff()
-        renderer.AddObserver("StartEvent", follow_scaled_camera)
+        renderer.AddObserver(vtkCommand.StartEvent, follow_scaled_camera)
 
         grid_scale = vtkCubeAxesActor()
         grid_scale.SetCamera(renderer.GetActiveCamera())
