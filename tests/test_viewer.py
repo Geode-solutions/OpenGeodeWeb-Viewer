@@ -5,12 +5,15 @@ from unittest.mock import Mock
 import pytest
 from vtkmodules.vtkCommonCore import vtkFloatArray, vtkPoints
 from vtkmodules.vtkCommonDataModel import vtkCellArray, vtkPolyData
+from vtkmodules.vtkCommonTransforms import vtkTransform
+from vtkmodules.vtkFiltersSources import vtkCubeSource
 from vtkmodules.vtkRenderingCore import (
     VTK_SCALAR_MODE_USE_POINT_FIELD_DATA,
     vtkActor,
     vtkCompositeDataDisplayAttributes,
     vtkCompositePolyDataMapper,
     vtkDataSetMapper,
+    vtkWindowToImageFilter,
 )
 from vtkmodules.vtkWebCore import vtkWebApplication
 
@@ -227,3 +230,45 @@ def test_a_filter_change_refits_the_grid_scale_of_its_viewer_once() -> None:
     view.set_shrink(viewer, ["a", "b"], 0.5)
     assert view.update_viewer_filter.call_count == 2
     view.fit_grid_scale.assert_called_once_with(viewer)
+
+
+def show_cube(z_scale: float) -> Viewer:
+    """A cube drawn with the same height whatever the Z scaling."""
+    viewer = Viewer.create("viewer_1", vtkWebApplication().GetObjectIdMap())
+    cube = vtkCubeSource()
+    cube.SetZLength(1 / z_scale)
+    mapper = vtkDataSetMapper()
+    mapper.SetInputConnection(cube.GetOutputPort())
+    actor = vtkActor()
+    actor.SetMapper(mapper)
+    viewer.renderer.AddActor(actor)
+    camera = viewer.renderer.GetActiveCamera()
+    transform = vtkTransform()
+    transform.Scale(1, 1, z_scale)
+    camera.SetModelTransformMatrix(transform.GetMatrix())
+    camera.SetFocalPoint(0, 0, 0)
+    camera.SetPosition(1, -3, 3)
+    camera.SetViewUp(0, 0, 1)
+    camera.SetClippingRange(1, 10)
+    viewer.render_window.SetSize(100, 100)
+    viewer.render_window.Render()
+    return viewer
+
+
+def pixels_of_cube(z_scale: float) -> list[int]:
+    viewer = show_cube(z_scale)
+    window_to_image = vtkWindowToImageFilter()
+    window_to_image.SetInput(viewer.render_window)
+    window_to_image.ReadFrontBufferOff()
+    window_to_image.Update()
+    pixels = window_to_image.GetOutput().GetPointData().GetScalars()
+    values = [int(pixels.GetTuple(index)[0]) for index in range(pixels.GetNumberOfTuples())]
+    viewer.dispose()
+    return values
+
+
+def test_the_z_scaling_does_not_change_the_light() -> None:
+    plain = pixels_of_cube(1)
+    scaled = pixels_of_cube(5)
+    # The rounding of the vertices, on the pixels of the edges
+    assert max(abs(a - b) for a, b in zip(plain, scaled, strict=True)) <= 2
