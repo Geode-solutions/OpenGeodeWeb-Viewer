@@ -10,6 +10,7 @@ from vtkmodules.vtkFiltersSources import vtkCubeSource
 from vtkmodules.vtkRenderingCore import (
     VTK_SCALAR_MODE_USE_POINT_FIELD_DATA,
     vtkActor,
+    vtkCellPicker,
     vtkCompositeDataDisplayAttributes,
     vtkCompositePolyDataMapper,
     vtkDataSetMapper,
@@ -22,7 +23,7 @@ from opengeodeweb_viewer.image_delivery import ViewerImageDelivery
 from opengeodeweb_viewer.viewer import Viewer, ViewerObject, detect_render_window_class
 from opengeodeweb_viewer.viewer import viewer as viewer_module
 from opengeodeweb_viewer.vtk_pipeline import BlockStyle
-from opengeodeweb_viewer.vtk_protocol import VtkView
+from opengeodeweb_viewer.vtk_protocol import VtkView, pick_under
 
 # The position and intensity of the head, key, fill and back lights. light_kit.ts of
 # OpenGeodeWeb-Front lights the light view with the same values: change them together
@@ -267,8 +268,27 @@ def pixels_of_cube(z_scale: float) -> list[int]:
     return values
 
 
+def faces_of_cube(z_scale: float) -> list[int]:
+    """The face picked under each pixel of a grid."""
+    viewer = show_cube(z_scale)
+    picker = vtkCellPicker()
+    faces = []
+    for x in range(5, 100, 10):
+        for y in range(5, 100, 10):
+            pick_under(picker, x, y, viewer.renderer)
+            faces.append(picker.GetCellId())
+    viewer.dispose()
+    return faces
+
+
 def test_the_z_scaling_does_not_change_the_light() -> None:
     plain = pixels_of_cube(1)
     scaled = pixels_of_cube(5)
     # The rounding of the vertices, on the pixels of the edges
     assert max(abs(a - b) for a, b in zip(plain, scaled, strict=True)) <= 2
+
+
+def test_the_z_scaling_does_not_change_what_is_picked() -> None:
+    faces = faces_of_cube(1)
+    assert len(set(faces)) > 2
+    assert faces_of_cube(5) == faces
