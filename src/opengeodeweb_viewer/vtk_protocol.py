@@ -76,6 +76,23 @@ logger = logging.getLogger(__name__)
 MAX_DATA_NAME_LENGTH = 22
 
 
+def display_to_world(renderer: vtkRenderer, x: float, y: float, z: float) -> list[float]:
+    renderer.SetDisplayPoint(x, y, z)
+    renderer.DisplayToWorld()
+    *point, weight = renderer.GetWorldPoint()
+    return [coordinate / weight for coordinate in point]
+
+
+def pick_under(picker: vtkCellPicker, x: float, y: float, renderer: vtkRenderer) -> None:
+    """Pick what is drawn under a pixel. vtkCellPicker.Pick casts its ray from the position of
+    the camera, without the model transform that holds the Z scaling: it picks somewhere else
+    once the scene is scaled. The points of the near and far planes include it.
+    """
+    near = display_to_world(renderer, x, y, 0)
+    far = display_to_world(renderer, x, y, 1)
+    picker.Pick3DPoint(near, far, renderer)
+
+
 def not_found(description: str) -> ValueError:
     return ValueError({"code": 404, "name": "Not found", "description": description})
 
@@ -511,7 +528,7 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
     ) -> tuple[str | None, int]:
         self.swap_pick_mappers(viewer, data_ids, use_pick_mapper=True)
         try:
-            picker.Pick(position[0], position[1], 0, viewer.renderer)
+            pick_under(picker, position[0], position[1], viewer.renderer)
         finally:
             self.swap_pick_mappers(viewer, data_ids, use_pick_mapper=False)
         actor = picker.GetActor()
@@ -535,12 +552,12 @@ class VtkView(VtkTypingMixin, vtk_protocols.vtkWebProtocol):
         actors = []
         block_id = -1
         try:
-            picker.Pick(x, y, 0, renderer)
+            pick_under(picker, x, y, renderer)
             block_id = picker.GetFlatBlockIndex()
             while (actor := picker.GetActor()) is not None:
                 actors.append(actor)
                 actor.PickableOff()
-                picker.Pick(x, y, 0, renderer)
+                pick_under(picker, x, y, renderer)
         finally:
             for actor in actors:
                 actor.PickableOn()

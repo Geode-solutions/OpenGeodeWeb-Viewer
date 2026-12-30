@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 import vtkmodules.vtkRenderingOpenGL2  # noqa: F401 registers the OpenGL render window backend
 
 # Third party imports
+from vtkmodules.vtkCommonCore import vtkCommand
+from vtkmodules.vtkCommonMath import vtkMatrix4x4
 from vtkmodules.vtkInteractionStyle import vtkInteractorStyleTrackball
 from vtkmodules.vtkInteractionWidgets import vtkOrientationMarkerWidget
 from vtkmodules.vtkRenderingAnnotation import vtkAxesActor, vtkCubeAxesActor
@@ -40,6 +42,22 @@ def detect_render_window_class() -> type[vtkRenderWindow]:
     if not _render_window_class:
         _render_window_class.append(type(vtkRenderWindow()))
     return _render_window_class[0]
+
+
+def follow_scaled_camera(renderer: vtkRenderer, _event: str) -> None:
+    """The Z scaling is in the model transform of the camera, which VTK also applies to the
+    direction of the lights: without the same transform on them, the scaling turns them away
+    from the faces they light, and darkens the horizontal ones.
+    """
+    camera = renderer.GetActiveCamera()
+    transform = vtkMatrix4x4()
+    vtkMatrix4x4.Multiply4x4(
+        camera.GetModelTransformMatrix(), camera.GetCameraLightTransformMatrix(), transform
+    )
+    lights = renderer.GetLights()
+    lights.InitTraversal()
+    while (light := lights.GetNextItem()) is not None:
+        light.SetTransformMatrix(transform)
 
 
 @dataclass
@@ -110,6 +128,8 @@ class Viewer:
         light_kit.SetKeyLightWarmth(NEUTRAL_WARMTH)
         light_kit.SetFillLightWarmth(NEUTRAL_WARMTH)
         light_kit.AddLightsToRenderer(renderer)
+        renderer.LightFollowCameraOff()
+        renderer.AddObserver(vtkCommand.StartEvent, follow_scaled_camera)
 
         grid_scale = vtkCubeAxesActor()
         grid_scale.SetCamera(renderer.GetActiveCamera())
