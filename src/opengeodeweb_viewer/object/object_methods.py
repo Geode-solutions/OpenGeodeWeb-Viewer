@@ -144,6 +144,13 @@ class VtkObjectView(VtkView):
             renderer.RemoveActor(drape_actor)
         self.update_scalar_bars_layout(viewer)
 
+    def empty_viewer(self, viewer: Viewer) -> None:
+        """Take everything related to the data out of a viewer still in use, before the data are
+        forgotten."""
+        for data_id in list(viewer.objects):
+            self.remove_object(viewer, data_id)
+        viewer.remove_previews()
+
     def deregister_dataset(self, data_id: str) -> None:
         # remove_object already lays out the scalar bars and marks the basemaps of each viewer
         # it removes the data from

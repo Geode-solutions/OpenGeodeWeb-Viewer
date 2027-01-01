@@ -119,6 +119,14 @@ class Viewer:
         self.render_window.Finalize()
         self.object_id_map.FreeObject(self.render_window)
 
+    def remove_previews(self) -> None:
+        for preview in self.clipping_plane_previews:
+            self.renderer.RemoveActor(preview.actor)
+        self.clipping_plane_previews = []
+        if self.preview_actor is not None:
+            self.renderer.RemoveActor(self.preview_actor)
+            self.preview_actor = None
+
     def add_props(self) -> None:
         renderer = self.renderer
         # The key, fill, back and head lights follow the camera: unlike the single default
