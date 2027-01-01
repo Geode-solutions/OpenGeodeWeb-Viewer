@@ -41,10 +41,7 @@ class VtkUtilsView(VtkView):
 
     @typed_rpc(utils_prefix, schemas.import_project_route)
     def import_project(self, _params: schemas.ImportProject) -> schemas.ImportProjectResponse:
-        self.dispose_viewers()
-        self.get_data_base().clear()
-
-        self._release_database()
+        self._release_project()
 
         db_full_path = Path(self.DATA_FOLDER_PATH) / "project.db"
         connection.init_database(db_full_path, create_tables=False)
@@ -52,8 +49,12 @@ class VtkUtilsView(VtkView):
 
     @typed_rpc(utils_prefix, schemas.release_database_route)
     def release_database(self, _params: schemas.ReleaseDatabase) -> schemas.ReleaseDatabaseResponse:
-        self._release_database()
+        self._release_project()
         return schemas.ReleaseDatabaseResponse()
 
-    def _release_database(self) -> None:
+    def _release_project(self) -> None:
+        """Forget the data with their database: a viewer created next would show the maps still
+        there, and read them in it."""
+        self.dispose_viewers()
+        self.get_data_base().clear()
         connection.close_database()
