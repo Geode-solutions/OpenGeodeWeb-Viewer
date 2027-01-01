@@ -15,6 +15,7 @@ from opengeodeweb_viewer.basemap_drape import (
     DETAIL_POLYGON_OFFSET_UNITS,
     DRAPE_POLYGON_OFFSET_UNITS,
     clipped_to_bounds,
+    covering_drape,
     cut_window,
     detail_window,
     drape_actor,
@@ -35,11 +36,14 @@ if TYPE_CHECKING:
     from opengeodeweb_viewer.viewer.viewer_object import DrapeKey
     from opengeodeweb_viewer.vtk_pipeline import BasemapState, VtkPipeline
 
+OPAQUE = 255
+
 
 def compose(basemap: BasemapState, shape: tuple[int, ...]) -> None:
     full, around = textures(basemap.maps, basemap.images, basemap.layers, shape)
     basemap.has_pixels = bool(full[..., 3].any())
-    basemap.is_uniform = bool(full[..., 3].min() == full[..., 3].max() > 0)
+    basemap.is_full = bool(full[..., 3].all())
+    basemap.is_opaque = bool(full[..., 3].min() == OPAQUE)
     basemap.around_has_pixels = (
         basemap.has_pixels if around is full else around is not None and bool(around[..., 3].any())
     )
@@ -110,16 +114,6 @@ def pipeline_surface_pairs(
     return [(output, output)] if output.GetNumberOfPolys() > 0 else []
 
 
-def surface_opacity(viewer_object: ViewerObject, surface: vtkPolyData) -> float:
-    """The opacity of a surface of a data as shown: a block may have its own."""
-    mapper = viewer_object.mapper
-    if isinstance(mapper, vtkCompositePolyDataMapper):
-        attributes = mapper.GetCompositeDataDisplayAttributes()
-        if attributes.HasBlockOpacity(surface):
-            return attributes.GetBlockOpacity(surface)
-    return viewer_object.actor.GetProperty().GetOpacity()
-
-
 def drape_planes(viewer: Viewer, basemap: BasemapState) -> list[Plane]:
     """The clipping planes, in the viewer, of the georeferenced data the basemap lies under."""
     return next(
@@ -178,14 +172,29 @@ def update_basemaps(database: Mapping[str, VtkPipeline], viewer: Viewer) -> None
         and viewer_object.filters.explode_factor > 0
         and viewer_object.actor.GetVisibility()
     ]
+    for viewer_object in viewer.objects.values():
+        viewer_object.show_surfaces()
+    covered: list[tuple[ViewerObject, vtkPolyData]] = []
     # A detail reads what its base just drew
     for data_id, basemap in sorted(
         viewer_basemaps(database, viewer), key=lambda item: item[1].detail_of is not None
     ):
         if basemap.detail_of is None:
-            _update_base(database, viewer, data_id, exploded_tops)
+            covered += _update_base(database, viewer, data_id, exploded_tops)
         else:
             _update_detail(database, viewer, data_id)
+    # Once every basemap has read their opacity
+    for viewer_object, surface in covered:
+        _hide_covered(viewer, viewer_object, surface)
+
+
+def _hide_covered(viewer: Viewer, viewer_object: ViewerObject, surface: vtkPolyData) -> None:
+    """Leave the color of a transparent surface to the opaque map covering it. Transparent
+    actors are mixed whatever their order: it would count as much as the map lying on it."""
+    viewer_object.hide_surface(surface)
+    vertices_actor = viewer_object.vertices_actor
+    if vertices_actor is not None and not viewer.renderer.HasViewProp(vertices_actor):
+        viewer.renderer.AddActor(vertices_actor)
 
 
 def _version(surface: vtkPolyData) -> tuple[str, int]:
@@ -220,10 +229,13 @@ def _opaque_drapes(
     if not surfaces:
         return {}
     key = (_version(dataset), *(_version(surface) for surface in surfaces))
+    if key == viewer_object.empty_drape:
+        return {}
     actor = viewer_object.drape_actors.get(key)
     if actor is None:
         parts = surfaces if bounds is None else clipped_to_bounds(surfaces, bounds)
         if not parts:
+            viewer_object.empty_drape = key
             return {}
         actor = drape_actor(drape_polydata(parts, dataset), vtkTexture(), offset_units)
     return {key: actor}
@@ -235,10 +247,10 @@ def _set_drapes(
     previous = viewer_object.drape_actors
     viewer_object.drape_actors = drapes
     for key, actor in previous.items():
-        if key not in drapes:
+        if drapes.get(key) is not actor:
             viewer.renderer.RemoveActor(actor)
     for key, actor in drapes.items():
-        if key not in previous:
+        if previous.get(key) is not actor:
             viewer.renderer.AddActor(actor)
 
 
@@ -246,13 +258,14 @@ def _detail_windows(
     database: Mapping[str, VtkPipeline], viewer: Viewer, base_id: str
 ) -> list[tuple[str, Window]]:
     """The details of a basemap that can replace it on a transparent surface, and their places,
-    the last one first. One with empty pixels cannot: nothing would be drawn there."""
+    the last one first. One with empty pixels cannot, nothing would be drawn there: the smallest
+    alpha of the others is above 0, whether or not it varies."""
     dataset = cast("vtkPolyData", database[base_id].reader.GetOutputAsDataSet())
     windows = []
     for data_id, basemap in reversed(viewer_basemaps(database, viewer)):
         if (
             basemap.detail_of != base_id
-            or not basemap.is_uniform
+            or not basemap.is_full
             or not viewer.objects[data_id].visibility
         ):
             continue
@@ -267,7 +280,7 @@ def _shared_drape(
     dataset: vtkPolyData, surfaces: list[vtkPolyData], windows: list[tuple[str, Window]]
 ) -> SharedDrape:
     """Surfaces cut between the details of a basemap and the basemap around them."""
-    rest = drape_polydata(surfaces, dataset)
+    rest, covered = covering_drape(surfaces, dataset)
     details: dict[str, vtkActor] = {}
     for data_id, window in windows:
         inside, rest = cut_window(rest, window)
@@ -277,7 +290,7 @@ def _shared_drape(
             texture.SetWrap(vtkTexture.ClampToEdge)
             details[data_id] = drape_actor(inside, texture, DETAIL_DRAPE_POLYGON_OFFSET_UNITS)
     base = drape_actor(rest, vtkTexture()) if rest.GetNumberOfCells() > 0 else None
-    return SharedDrape(base, details)
+    return SharedDrape(base, details, covered)
 
 
 def _share_drapes(database: Mapping[str, VtkPipeline], viewer: Viewer, base_id: str) -> None:
@@ -310,13 +323,19 @@ def _update_base(
     viewer: Viewer,
     data_id: str,
     exploded_tops: list[float],
-) -> None:
+) -> list[tuple[ViewerObject, vtkPolyData]]:
+    """Drape a basemap. Returns the transparent surfaces, each with its data, that an opaque map
+    hides everywhere."""
     pipeline = database[data_id]
     viewer_object = viewer.objects[data_id]
     basemap = cast("BasemapState", pipeline.basemap)
     if basemap.full_texture is None:
+        viewer_object.draped_surfaces = {}
+        viewer_object.shared_drapes = {}
+        viewer_object.searched_surfaces = []
+        viewer_object.top_surfaces = []
         _set_drapes(viewer, viewer_object, {})
-        return
+        return []
     # Only georeferenced data: the front sends their ids
     data = [
         (database[drape_id], viewer.objects[drape_id])
@@ -327,10 +346,12 @@ def _update_base(
     ]
     surfaces: list[tuple[vtkPolyData, vtkPolyData]] = []
     opacities: dict[tuple[str, int], float] = {}
+    owners: dict[tuple[str, int], ViewerObject] = {}
     for data_pipeline, data_object in data:
         for shown, original in pipeline_surface_pairs(data_pipeline, data_object):
             surfaces.append((shown, original))
-            opacities[_version(shown)] = min(surface_opacity(data_object, shown), 1.0)
+            opacities[_version(shown)] = min(data_object.surface_opacity(shown), 1.0)
+            owners[_version(shown)] = data_object
     draped = _search_top_surfaces(viewer_object, surfaces)
     viewer_object.draped_surfaces = {}
     for surface in draped:
@@ -355,6 +376,19 @@ def _update_base(
         lift = max([0.0, *(top - basemap_top for top in exploded_tops)])
     viewer_object.actor.SetPosition(0.0, 0.0, lift)
     retexture(pipeline, viewer_object, viewer)
+    if not viewer_object.visibility or not basemap.is_opaque:
+        return []
+    return [
+        (owners[_version(surface)], surface)
+        for shared in viewer_object.shared_drapes.values()
+        if all(_is_opaque(database, detail_id) for detail_id in shared.details)
+        for surface in shared.covered
+    ]
+
+
+def _is_opaque(database: Mapping[str, VtkPipeline], data_id: str) -> bool:
+    basemap = database[data_id].basemap
+    return basemap is not None and basemap.is_opaque
 
 
 def _update_detail(database: Mapping[str, VtkPipeline], viewer: Viewer, data_id: str) -> None:

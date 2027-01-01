@@ -155,6 +155,26 @@ def _first_hit(
 
 def drape_polydata(surfaces: list[vtkPolyData], basemap: vtkPolyData) -> vtkPolyData:
     """The surfaces in one polydata, textured with the basemap_uv right above each point."""
+    return _probed_drape(surfaces, basemap)[0]
+
+
+def covering_drape(
+    surfaces: list[vtkPolyData], basemap: vtkPolyData
+) -> tuple[vtkPolyData, list[vtkPolyData]]:
+    """The drape of the surfaces, and those the basemap reaches past on every side."""
+    drape, inside = _probed_drape(surfaces, basemap)
+    ends = np.cumsum([surface.GetNumberOfPoints() for surface in surfaces])
+    return drape, [
+        surface
+        for surface, points in zip(surfaces, np.split(inside, ends[:-1]), strict=True)
+        if points.all()
+    ]
+
+
+def _probed_drape(
+    surfaces: list[vtkPolyData], basemap: vtkPolyData
+) -> tuple[vtkPolyData, np.ndarray]:
+    """The drape of the surfaces, and whether each of its points is under the basemap."""
     append = vtkAppendPolyData()
     for surface in surfaces:
         # Geometry only: the data attributes stay on the data
@@ -175,8 +195,9 @@ def drape_polydata(surfaces: list[vtkPolyData], basemap: vtkPolyData) -> vtkPoly
     probe.SetInputData(flat)
     probe.SetSourceData(basemap)
     probe.Update()
-    drape.GetPointData().SetTCoords(probe.GetOutput().GetPointData().GetArray("basemap_uv"))
-    return drape
+    probed = probe.GetOutput().GetPointData()
+    drape.GetPointData().SetTCoords(probed.GetArray("basemap_uv"))
+    return drape, _to_numpy(probed.GetArray("vtkValidPointMask")) > 0
 
 
 def _clip_half_space(
@@ -252,6 +273,8 @@ def _split(
 
 def cut_window(drape: vtkPolyData, window: Window) -> tuple[vtkPolyData, vtkPolyData]:
     """The part of a drape of the basemap under a detail, textured for it, then the rest."""
+    if drape.GetNumberOfCells() == 0:
+        return drape, drape
     u_min, u_max, v_min, v_max = window
     inside = drape
     outside = vtkAppendPolyData()

@@ -23,6 +23,8 @@ from vtkmodules.vtkWebCore import vtkWebApplication
 from opengeodeweb_viewer.basemap_pipeline import compose
 from opengeodeweb_viewer.rpc.mesh.schemas import MapState
 from opengeodeweb_viewer.rpc.model.model_protocols import VtkModelView
+from opengeodeweb_viewer.rpc.model.surfaces.schemas.color import Color, ColorMode
+from opengeodeweb_viewer.schema_types import ColorRGBA
 from opengeodeweb_viewer.viewer import Viewer
 from opengeodeweb_viewer.vtk_pipeline import BasemapState, ViewerData, VtkPipeline
 from tests.basemap_compose_helpers import SHAPE, color_image
@@ -164,14 +166,32 @@ def relief_view(
     return view, add_viewer(view, "viewer_1")
 
 
-def add_detail(view: VtkModelView, folder: Path, detail: vtkPolyData | None = None) -> None:
+def set_block_opacity(view: VtkModelView, data_id: str, opacity: float) -> None:
+    """Color the first surface of a model in blue, with an opacity."""
+    view.apply_color(
+        Color(
+            block_ids=[2],
+            color_mode=ColorMode.CONSTANT,
+            id=data_id,
+            viewer_id="viewer_1",
+            color=ColorRGBA(red=0, green=0, blue=255, alpha=opacity),
+        )
+    )
+
+
+def add_detail(
+    view: VtkModelView,
+    folder: Path,
+    detail: vtkPolyData | None = None,
+    data_id: str = "detail",
+) -> None:
     """A blue detail of the basemap, by default on the right part of the left relief."""
-    pipeline = write_data(folder / "detail", detail or uv_rectangle(5, 9))
-    view.register_object("detail", pipeline)
-    view.setup_pipeline(pipeline, "detail")
-    set_map(view, "detail", BLUE, [], detail_of="basemap")
+    pipeline = write_data(folder / data_id, detail or uv_rectangle(5, 9))
+    view.register_object(data_id, pipeline)
+    view.setup_pipeline(pipeline, data_id)
+    set_map(view, data_id, BLUE, [], detail_of="basemap")
     for viewer in view.get_viewers().values():
-        view.add_object(viewer, "detail")
+        view.add_object(viewer, data_id)
 
 
 def draw(view: VtkModelView, viewer: Viewer) -> np.ndarray:

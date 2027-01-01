@@ -135,6 +135,7 @@ class VtkModelView(VtkObjectView):
         mapper = viewer_object.mapper
         if not isinstance(mapper, vtkCompositePolyDataMapper):
             return []
+        viewer_object.show_surfaces()
         attr = mapper.GetCompositeDataDisplayAttributes()
         logger.debug("attr=%s", attr)
         colors: list[ColorResult] = []

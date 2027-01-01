@@ -45,6 +45,9 @@ from opengeodeweb_viewer.vtk_pipeline import (
 if TYPE_CHECKING:
     from collections.abc import Hashable, Mapping
 
+# Too low to change a pixel, but not 0: the pickers skip what has no opacity at all
+HIDDEN_OPACITY = 1e-6
+
 # The address and the modification time of a surface
 type SurfaceVersion = tuple[str, int]
 # What a drape was made from: the basemap, the surfaces and the places of the details
@@ -58,6 +61,8 @@ class SharedDrape:
 
     base: vtkActor | None
     details: dict[str, vtkActor]
+    # The surfaces under the basemap or its details everywhere
+    covered: list[vtkPolyData]
 
 
 @dataclass
@@ -99,6 +104,8 @@ class ViewerObject:
     # Set by apply_basemap on a basemap: its drape over the georeferenced data,
     # one actor per distinct opacity, since opacity is an actor property
     drape_actors: dict[DrapeKey, vtkActor] = field(default_factory=dict)
+    # The drape on opaque surfaces found to be empty: a detail away from them
+    empty_drape: DrapeKey | None = None
     # Base only: the top surfaces it drapes in this viewer by opacity, for its detail
     draped_surfaces: dict[float, list[vtkPolyData]] = field(default_factory=dict)
     # Base only: the surfaces the top ones were last searched in, and these top ones
@@ -109,6 +116,64 @@ class ViewerObject:
     # Set by apply_textures: the point array this viewer maps its texture with, the shared
     # data keeps no texture coordinates
     texture_coordinates: vtkAssignAttribute | None = None
+
+    # The surfaces that leave their color to the map covering them, with their own opacity:
+    # None stands for the whole data
+    hidden_surfaces: list[tuple[vtkPolyData | None, float]] = field(default_factory=list)
+    # Draws the vertices of a hidden surface, which its actor would hide too
+    vertices_actor: vtkActor | None = None
+
+    def surface_opacity(self, surface: vtkPolyData) -> float:
+        """The opacity of a surface as shown: a block may have its own."""
+        if isinstance(self.mapper, vtkCompositePolyDataMapper):
+            attributes = self.mapper.GetCompositeDataDisplayAttributes()
+            if attributes.HasBlockOpacity(surface):
+                return attributes.GetBlockOpacity(surface)
+        return self.actor.GetProperty().GetOpacity()
+
+    def hide_surface(self, surface: vtkPolyData) -> None:
+        """Draw a surface with no color until show_surfaces: unlike an invisible one, it can
+        still be picked."""
+        opacity = self.surface_opacity(surface)
+        if isinstance(self.mapper, vtkCompositePolyDataMapper):
+            self.hidden_surfaces.append((surface, opacity))
+            self.mapper.GetCompositeDataDisplayAttributes().SetBlockOpacity(surface, HIDDEN_OPACITY)
+            self.mapper.Modified()
+            return
+        self.hidden_surfaces.append((None, opacity))
+        if self.actor.GetProperty().GetVertexVisibility():
+            self._show_vertices()
+        self.actor.GetProperty().SetOpacity(HIDDEN_OPACITY)
+
+    def show_surfaces(self) -> None:
+        """Give the hidden surfaces their opacity back: to call before reading or changing it."""
+        for surface, opacity in self.hidden_surfaces:
+            if surface is None:
+                self.actor.GetProperty().SetOpacity(opacity)
+            elif isinstance(self.mapper, vtkCompositePolyDataMapper):
+                self.mapper.GetCompositeDataDisplayAttributes().SetBlockOpacity(surface, opacity)
+                self.mapper.Modified()
+        self.hidden_surfaces.clear()
+        if self.vertices_actor is not None:
+            self.vertices_actor.VisibilityOff()
+
+    def _show_vertices(self) -> None:
+        if self.vertices_actor is None:
+            mapper = vtkDataSetMapper()
+            mapper.ScalarVisibilityOff()
+            mapper.SetResolveCoincidentTopologyPointOffsetParameter(-2)
+            self.vertices_actor = vtkActor()
+            self.vertices_actor.SetMapper(mapper)
+            self.vertices_actor.PickableOff()
+        self.vertices_actor.GetMapper().SetInputConnection(self.filters.filter.GetOutputPort())
+        main_property = self.actor.GetProperty()
+        vertices_property = self.vertices_actor.GetProperty()
+        vertices_property.DeepCopy(main_property)
+        vertices_property.SetRepresentationToPoints()
+        vertices_property.VertexVisibilityOff()
+        vertices_property.EdgeVisibilityOff()
+        vertices_property.SetColor(*main_property.GetVertexColor())
+        self.vertices_actor.VisibilityOn()
 
     def set_texture_coordinates(self, array_name: str) -> None:
         texture_coordinates = vtkAssignAttribute()
@@ -326,6 +391,7 @@ class ViewerObject:
         source_blocks: list[vtkDataObject | None],
         new_blocks: list[vtkDataObject | None],
     ) -> None:
+        self.show_surfaces()
         mapper = cast("vtkCompositePolyDataMapper", self.mapper)
         self.sync_mapper_display_attributes(mapper, source_blocks, new_blocks)
 
