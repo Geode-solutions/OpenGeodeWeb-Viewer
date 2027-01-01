@@ -138,8 +138,8 @@ class VtkObjectView(VtkView):
         renderer.RemoveViewProp(viewer_object.scalar_bar)
         for scalar_bar in viewer_object.scalar_bars.values():
             renderer.RemoveViewProp(scalar_bar.actor)
-        if viewer_object.drape_actor is not None:
-            renderer.RemoveActor(viewer_object.drape_actor)
+        for drape_actor in viewer_object.drape_actors.values():
+            renderer.RemoveActor(drape_actor)
         self.update_scalar_bars_layout(viewer)
 
     def deregister_dataset(self, data_id: str) -> None:
@@ -186,8 +186,10 @@ class VtkObjectView(VtkView):
             width_actor.actor.SetVisibility(visibility)
 
     def set_opacity(self, viewer_id: str, data_id: str, opacity: float) -> None:
-        actor = self.get_viewer_object(viewer_id, data_id).actor
-        actor.GetProperty().SetOpacity(opacity)
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        viewer_object.actor.GetProperty().SetOpacity(opacity)
+        # The map draped on the data takes its opacity
+        self.mark_basemaps_dirty([data_id], viewer)
 
     def set_color(self, viewer_id: str, data_id: str, color: ColorClassProtocol) -> None:
         viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
@@ -195,6 +197,7 @@ class VtkObjectView(VtkView):
         actor = viewer_object.actor
         actor.GetProperty().SetColor([color.red / 255, color.green / 255, color.blue / 255])
         actor.GetProperty().SetOpacity(color.alpha)
+        self.mark_basemaps_dirty([data_id], viewer)
         # Points and edges bars that reused the polygons one now show their own
         viewer_object.scalar_bar.VisibilityOff()
         self.update_style_scalar_bars_visibility(viewer_object)

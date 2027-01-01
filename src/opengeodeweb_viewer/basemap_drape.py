@@ -228,7 +228,7 @@ def drape_actor(
     mapper.ScalarVisibilityOff()
     actor = vtkActor()
     actor.SetMapper(mapper)
-    # The opacity of each map is in the texture alpha
+    # The opacity of each map is in the texture alpha, the one of the data in the actor
     actor.SetTexture(texture)
     style_basemap(actor, mapper, offset_units)
     return actor

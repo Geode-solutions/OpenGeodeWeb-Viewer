@@ -172,6 +172,8 @@ class VtkModelView(VtkObjectView):
                     attr.SetBlockColor(block_dataset, [red, green, blue])
                     attr.SetBlockOpacity(block_dataset, alpha)
         mapper.Modified()
+        # The map draped on a surface takes its opacity
+        self.mark_basemaps_dirty([params.id], viewer)
         self.setup_model_color_map(viewer, viewer_object)
         return colors
 

@@ -45,6 +45,11 @@ from opengeodeweb_viewer.vtk_pipeline import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+# The address and the modification time of a surface
+type SurfaceVersion = tuple[str, int]
+# The basemap and the surfaces a drape was made from
+type DrapeKey = tuple[SurfaceVersion, ...]
+
 
 @dataclass
 class ViewerObject:
@@ -82,10 +87,16 @@ class ViewerObject:
     # One edges actor per distinct width, since line width is an actor property
     edges_width_actors: dict[float, EdgesWidthActor] = field(default_factory=dict)
     edges_block_styles: dict[int, ModelEdgesStyle] = field(default_factory=dict)
-    # Set by apply_basemap on a basemap: its drape over the georeferenced data
-    drape_actor: vtkActor | None = None
-    # Base only: the top surfaces it drapes in this viewer, for its detail
-    draped_surfaces: list[vtkPolyData] = field(default_factory=list)
+    # Set by apply_basemap on a basemap: its drape over the georeferenced data,
+    # one actor per distinct opacity, since opacity is an actor property
+    drape_actors: dict[DrapeKey, vtkActor] = field(default_factory=dict)
+    # Base only: the top surfaces it drapes in this viewer by opacity, for its detail
+    draped_surfaces: dict[float, list[vtkPolyData]] = field(default_factory=dict)
+    # Base only: the surfaces the top ones were last searched in, and these top ones
+    searched_surfaces: list[tuple[SurfaceVersion, SurfaceVersion]] = field(default_factory=list)
+    top_surfaces: list[vtkPolyData] = field(default_factory=list)
+    # Base only: a transparent relief covers the flat map, which would hide the data below
+    flat_map_covered: bool = False
     # Set by apply_textures: the point array this viewer maps its texture with, the shared
     # data keeps no texture coordinates
     texture_coordinates: vtkAssignAttribute | None = None

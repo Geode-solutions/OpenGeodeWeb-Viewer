@@ -163,7 +163,7 @@ def test_a_drape_keeps_the_credit_of_a_flat_map_clipped_away() -> None:
     view.set_clipping_planes(viewer, ["data"], [Plane(normal=[0, 0, -1], origin=[0, 0, 1])])
     assert shown_attribution(view.get_data_base(), viewer) == ""
     drape = drape_actor(basemap_plane(z=2.0), basemap_texture(color_image(OPAQUE)))
-    viewer.objects["basemap"].drape_actor = drape
+    viewer.objects["basemap"].drape_actors = {(): drape}
     viewer.renderer.ResetCamera(drape.GetBounds())
     assert shown_attribution(view.get_data_base(), viewer) == CREDIT
 
@@ -175,11 +175,11 @@ def test_a_flat_map_hidden_by_its_crop_has_no_credit() -> None:
     view.refresh_basemaps(viewer)
     basemap = viewer.objects["basemap"]
     assert not basemap.actor.GetVisibility()
-    assert basemap.drape_actor is not None
+    [drape] = basemap.drape_actors.values()
     assert shown_attribution(view.get_data_base(), viewer) == CREDIT
     # The relief leaves the frame: the flat map, still in it, is not drawn
     x_min, x_max, *_ = basemap.actor.GetBounds()
-    basemap.drape_actor.SetPosition(10 * (x_max - x_min), 0.0, 0.0)
+    drape.SetPosition(10 * (x_max - x_min), 0.0, 0.0)
     assert shown_attribution(view.get_data_base(), viewer) == ""
 
 
@@ -203,11 +203,11 @@ def test_an_empty_map_around_a_cropped_one_has_no_credit(
     view.refresh_basemaps(viewer)
     viewer_object = viewer.objects[data_id]
     assert viewer_object.actor.GetVisibility()
-    assert viewer_object.drape_actor is not None
+    [drape] = viewer_object.drape_actors.values()
     assert credit in shown_attribution(view.get_data_base(), viewer)
     # The relief leaves the frame: the flat map, still in it, shows the empty map only
     x_min, x_max, *_ = viewer_object.actor.GetBounds()
-    viewer_object.drape_actor.SetPosition(10 * (x_max - x_min), 0.0, 0.0)
+    drape.SetPosition(10 * (x_max - x_min), 0.0, 0.0)
     assert shown_attribution(view.get_data_base(), viewer) == others
 
 
