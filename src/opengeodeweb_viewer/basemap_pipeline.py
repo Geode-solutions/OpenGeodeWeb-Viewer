@@ -329,11 +329,8 @@ def _update_base(
     opacities: dict[tuple[str, int], float] = {}
     for data_pipeline, data_object in data:
         for shown, original in pipeline_surface_pairs(data_pipeline, data_object):
-            opacity = min(surface_opacity(data_object, shown), 1.0)
-            # Seen no more than a hidden one: the map goes on what is seen instead
-            if opacity > 0:
-                surfaces.append((shown, original))
-                opacities[_version(shown)] = opacity
+            surfaces.append((shown, original))
+            opacities[_version(shown)] = min(surface_opacity(data_object, shown), 1.0)
     draped = _search_top_surfaces(viewer_object, surfaces)
     viewer_object.draped_surfaces = {}
     for surface in draped:
@@ -422,4 +419,5 @@ def retexture(pipeline: VtkPipeline, viewer_object: ViewerObject, viewer: Viewer
     viewer_object.actor.SetVisibility(viewer_object.visibility and flat_visible)
     for drape in viewer_object.drape_actors.values():
         _show_map(drape, basemap.full_texture)
-        drape.SetVisibility(viewer_object.visibility)
+        # At opacity 0 nothing is drawn, so nothing is credited
+        drape.SetVisibility(viewer_object.visibility and drape.GetProperty().GetOpacity() > 0)

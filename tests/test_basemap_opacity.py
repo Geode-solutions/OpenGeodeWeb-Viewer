@@ -129,6 +129,11 @@ def test_each_surface_of_a_model_has_its_own_opacity(tmp_path: Path) -> None:
     set_alpha(0.5)
     assert horizon_share(view, viewer, ON_LEFT) == pytest.approx(THROUGH_BOTH, abs=0.02)
     assert color_at(draw(view, viewer), ON_RIGHT) == list(GREEN[:3])
+    set_alpha(0)
+    image = draw(view, viewer)
+    assert color_at(image, ON_LEFT) == [255, 0, 0]
+    assert color_at(image, ON_RIGHT) == list(GREEN[:3])
+    set_alpha(0.5)
     # Exploded blocks keep their opacity
     view.set_explode(viewer, ["model"], 0.5)
     draw(view, viewer)
@@ -206,22 +211,48 @@ def test_the_flat_maps_hide_while_a_draped_data_is_transparent(tmp_path: Path) -
     np.testing.assert_array_equal(draw(view, viewer), opaque)
 
 
-def test_a_data_at_opacity_zero_is_draped_like_a_hidden_one(tmp_path: Path) -> None:
-    view, viewer = relief_view(tmp_path)
-    view.set_visibility("viewer_1", "left", visibility=False)
-    left_hidden = draw(view, viewer)
-    view.set_visibility("viewer_1", "left", visibility=True)
+def test_the_map_of_a_data_at_opacity_zero_is_not_drawn(tmp_path: Path) -> None:
+    view, viewer = relief_view(tmp_path, {"left": rectangle(0, 20, 0)})
+    add_detail(view, tmp_path)
+    database = view.get_data_base()
+    for data_id in ("basemap", "detail"):
+        basemap = database[data_id].basemap
+        assert basemap is not None
+        basemap.attribution = data_id
+    opaque = draw(view, viewer)
+    view.set_opacity("viewer_1", "left", 0.01)
+    almost_gone = draw(view, viewer)
+    assert shown_attribution(database, viewer) == "basemap | detail"
+
     view.set_opacity("viewer_1", "left", 0)
-    np.testing.assert_array_equal(draw(view, viewer), left_hidden)
-    # The map is on the horizon, now seen from above, and around it
-    assert color_at(left_hidden, ON_LEFT) == list(GREEN[:3])
-    assert flat_maps_shown(viewer) == [1]
-    # Nothing left to drape: the flat map is the whole map
+    gone = draw(view, viewer)
+    # No jump: the horizon below stays bare, without flat map around it
+    np.testing.assert_allclose(gone.astype(int), almost_gone.astype(int), atol=6)
+    assert color_at(gone, ON_LEFT) == [255, 0, 0]
+    assert flat_maps_shown(viewer) == [0, 0]
+    assert shown_attribution(database, viewer) == ""
+
+    # Only hiding the data makes it absent: the map goes on the horizon
+    view.set_visibility("viewer_1", "left", visibility=False)
+    assert color_at(draw(view, viewer), ON_LEFT) == list(GREEN[:3])
+    assert flat_maps_shown(viewer) == [1, 1]
+    assert shown_attribution(database, viewer) == "basemap | detail"
+    view.set_visibility("viewer_1", "left", visibility=True)
+    np.testing.assert_array_equal(draw(view, viewer), gone)
+
+    view.set_opacity("viewer_1", "left", 0.01)
+    np.testing.assert_array_equal(draw(view, viewer), almost_gone)
+    view.set_opacity("viewer_1", "left", 1)
+    np.testing.assert_array_equal(draw(view, viewer), opaque)
+
+
+def test_without_visible_data_the_flat_map_is_the_whole_map(tmp_path: Path) -> None:
+    view, viewer = relief_view(tmp_path)
     for data_id in ("left", "right", "horizon"):
         view.set_opacity("viewer_1", data_id, 0)
+        view.set_visibility("viewer_1", data_id, visibility=False)
     assert color_at(draw(view, viewer), ON_LEFT) == list(GREEN[:3])
     assert drape_opacities(viewer) == []
-    assert flat_maps_shown(viewer) == [1]
 
 
 def test_a_detail_replaces_the_map_under_it_on_a_transparent_data(tmp_path: Path) -> None:
