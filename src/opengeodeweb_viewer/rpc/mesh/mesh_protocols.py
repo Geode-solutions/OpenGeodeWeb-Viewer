@@ -174,6 +174,8 @@ class VtkMeshView(VtkObjectView):
             for viewer in self.get_viewers().values():
                 if (viewer_object := viewer.objects.get(params.id)) is not None:
                     retexture(pipeline, viewer_object, viewer)
+            # A detail emptied or filled gives its place to the map under it, or takes it
+            self.mark_basemaps_dirty()
         return schemas.BasemapLayersResponse()
 
     @typed_rpc(mesh_prefix, schemas.basemap_drape_route)

@@ -43,12 +43,21 @@ from opengeodeweb_viewer.vtk_pipeline import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Hashable, Mapping
 
 # The address and the modification time of a surface
 type SurfaceVersion = tuple[str, int]
-# The basemap and the surfaces a drape was made from
-type DrapeKey = tuple[SurfaceVersion, ...]
+# What a drape was made from: the basemap, the surfaces and the places of the details
+type DrapeKey = tuple[Hashable, ...]
+
+
+@dataclass
+class SharedDrape:
+    """A drape on transparent surfaces, where two maps would be more opaque than one: each place
+    shows a detail or the base, never both. A map without place there has no actor."""
+
+    base: vtkActor | None
+    details: dict[str, vtkActor]
 
 
 @dataclass
@@ -95,8 +104,8 @@ class ViewerObject:
     # Base only: the surfaces the top ones were last searched in, and these top ones
     searched_surfaces: list[tuple[SurfaceVersion, SurfaceVersion]] = field(default_factory=list)
     top_surfaces: list[vtkPolyData] = field(default_factory=list)
-    # Base only: a transparent relief covers the flat map, which would hide the data below
-    flat_map_covered: bool = False
+    # Base only: its drapes on transparent surfaces, shared with its details
+    shared_drapes: dict[DrapeKey, SharedDrape] = field(default_factory=dict)
     # Set by apply_textures: the point array this viewer maps its texture with, the shared
     # data keeps no texture coordinates
     texture_coordinates: vtkAssignAttribute | None = None

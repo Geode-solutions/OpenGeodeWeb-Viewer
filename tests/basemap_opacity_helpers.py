@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, cast
 from unittest.mock import Mock
 
 # Third party imports
+import numpy as np
 from vtkmodules.util.numpy_support import vtk_to_numpy
 from vtkmodules.vtkCommonDataModel import vtkCompositeDataSet, vtkMultiBlockDataSet, vtkPolyData
 from vtkmodules.vtkIOXML import (
@@ -31,8 +32,6 @@ from tests.mesh.mesh_helpers import SharedObjects
 if TYPE_CHECKING:
     from pathlib import Path
 
-    import numpy as np
-
 GREEN = (0, 255, 0, 255)
 BLUE = (0, 0, 255, 255)
 RED = (1.0, 0.0, 0.0)
@@ -51,6 +50,22 @@ def uv_rectangle(x_min: float, x_max: float) -> vtkPolyData:
     """A flat map inside the left relief."""
     flat_map = plane_polydata((x_min, 1, 0), (x_max, 1, 0), (x_min, 9, 0))
     # The plane source gives texture coordinates from 0 to 1
+    flat_map.GetPointData().GetTCoords().SetName("basemap_uv")
+    return flat_map
+
+
+def turned_map(start: float, end: float) -> vtkPolyData:
+    """A square map from start to end along axes turned around the middle of the left edge of
+    the right relief."""
+    along, across = np.array([0.96, 0.28, 0.0]), np.array([-0.28, 0.96, 0.0])
+
+    def corner(x: float, y: float) -> tuple[float, float, float]:
+        x, y, z = (np.array([10.0, 5.0, 0.0]) + x * along + y * across).tolist()
+        return x, y, z
+
+    flat_map = plane_polydata(
+        corner(start, start), corner(end, start), corner(start, end), resolution=4
+    )
     flat_map.GetPointData().GetTCoords().SetName("basemap_uv")
     return flat_map
 
@@ -149,9 +164,9 @@ def relief_view(
     return view, add_viewer(view, "viewer_1")
 
 
-def add_detail(view: VtkModelView, folder: Path) -> None:
-    """A blue detail of the basemap, on the right part of the left relief."""
-    pipeline = write_data(folder / "detail", uv_rectangle(5, 9))
+def add_detail(view: VtkModelView, folder: Path, detail: vtkPolyData | None = None) -> None:
+    """A blue detail of the basemap, by default on the right part of the left relief."""
+    pipeline = write_data(folder / "detail", detail or uv_rectangle(5, 9))
     view.register_object("detail", pipeline)
     view.setup_pipeline(pipeline, "detail")
     set_map(view, "detail", BLUE, [], detail_of="basemap")
@@ -189,7 +204,3 @@ def horizon_share(view: VtkModelView, viewer: Viewer, point: tuple[float, float]
     black = color_at(draw(view, viewer), point)[0]
     actor.GetProperty().SetColor(*RED)
     return (red - black) / 255
-
-
-def flat_height(viewer: Viewer, data_id: str = "basemap") -> float:
-    return viewer.objects[data_id].actor.GetPosition()[2]

@@ -351,6 +351,8 @@ class BasemapState:
     # Whether each of these textures shows anything: set by compose
     has_pixels: bool = False
     around_has_pixels: bool = False
+    # Whether every pixel of the first one is as opaque as the others, and none is empty
+    is_uniform: bool = False
     # The credit of its sources, drawn in the screenshots
     attribution: str = ""
 
