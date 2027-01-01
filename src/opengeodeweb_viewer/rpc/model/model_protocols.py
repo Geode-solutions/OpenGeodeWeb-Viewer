@@ -135,7 +135,6 @@ class VtkModelView(VtkObjectView):
         mapper = viewer_object.mapper
         if not isinstance(mapper, vtkCompositePolyDataMapper):
             return []
-        viewer_object.show_surfaces()
         attr = mapper.GetCompositeDataDisplayAttributes()
         logger.debug("attr=%s", attr)
         colors: list[ColorResult] = []
@@ -150,7 +149,7 @@ class VtkModelView(VtkObjectView):
                         collection_id or f"{geode_id}_{block_id}"
                     )
                     attr.SetBlockColor(block_dataset, [red, green, blue])
-                    attr.SetBlockOpacity(block_dataset, 1.0)
+                    viewer_object.set_block_opacity(block_id, 1.0)
                     colors.append(
                         {
                             "block_id": block_id,
@@ -171,7 +170,7 @@ class VtkModelView(VtkObjectView):
                         color.alpha,
                     )
                     attr.SetBlockColor(block_dataset, [red, green, blue])
-                    attr.SetBlockOpacity(block_dataset, alpha)
+                    viewer_object.set_block_opacity(block_id, alpha)
         mapper.Modified()
         # The map draped on a surface takes its opacity
         self.mark_basemaps_dirty([params.id], viewer)

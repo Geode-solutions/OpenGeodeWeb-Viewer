@@ -9,11 +9,10 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pytest
 from vtkmodules.util.numpy_support import numpy_to_vtk, vtk_to_numpy
-from vtkmodules.vtkRenderingCore import vtkCellPicker, vtkPropPicker
 
 # Local application imports
 from opengeodeweb_viewer.basemap_attribution import shown_attribution
-from opengeodeweb_viewer.basemap_pipeline import compose
+from opengeodeweb_viewer.basemap_pipeline import compose, update_basemaps
 from opengeodeweb_viewer.rpc.mesh.mesh_protocols import VtkMeshView
 from opengeodeweb_viewer.rpc.mesh.schemas.basemap_layers import BasemapLayers, Layer
 from opengeodeweb_viewer.rpc.viewer.schemas.clipping_planes import Plane
@@ -27,17 +26,20 @@ from tests.basemap_opacity_helpers import (
     ON_DETAIL,
     ON_LEFT,
     ON_RIGHT,
-    PIXELS_PER_UNIT,
+    add_basemap,
     add_detail,
     add_viewer,
     color_at,
     draw,
     horizon_share,
+    picked,
     rectangle,
     relief_view,
     set_block_opacity,
     set_map,
+    set_relief_opacity,
     surfaces_model,
+    transparent_view,
     turned_map,
     uv_rectangle,
 )
@@ -47,6 +49,9 @@ if TYPE_CHECKING:
 
     from opengeodeweb_viewer.viewer import Viewer
 
+# A blue relief at 50 % over the red horizon, without and with its green map
+BARE, MAPPED = [128, 0, 128], [128, 128, 0]
+ON_BOTH = pytest.mark.parametrize("model", [False, True], ids=["mesh", "model"])
 # An opaque map hides its relief at any opacity: at 50 %, half of what is below is seen
 THROUGH_BOTH = 0.5
 
@@ -364,7 +369,7 @@ def test_a_cropped_map_takes_the_opacity_of_the_data(tmp_path: Path) -> None:
     np.testing.assert_array_equal(draw(view, viewer), opaque)
 
 
-@pytest.mark.parametrize("model", [False, True], ids=["mesh", "model"])
+@ON_BOTH
 def test_the_map_keeps_its_color_below_full_opacity(tmp_path: Path, *, model: bool) -> None:
     relief = rectangle(0, 20, 0)
     view, viewer = relief_view(tmp_path, {"left": surfaces_model([relief]) if model else relief})
@@ -400,12 +405,8 @@ def test_a_surface_hidden_by_its_map_can_still_be_picked(tmp_path: Path) -> None
     view.set_opacity("viewer_1", "left", 0.5)
     set_block_opacity(view, "right", 0.5)
     draw(view, viewer)
-    for data_id, (x, y) in (("left", ON_LEFT), ("right", ON_RIGHT)):
-        actor = viewer.objects[data_id].actor
-        pixel = ((x + 10) * PIXELS_PER_UNIT, (y + 10) * PIXELS_PER_UNIT, 0.0)
-        for picker in (vtkCellPicker(), vtkPropPicker()):
-            picker.Pick(*pixel, viewer.renderer)
-            assert picker.GetActor() is actor
+    assert picked(viewer, ON_LEFT) == ["left", "left"]
+    assert picked(viewer, ON_RIGHT) == ["right", "right"]
 
 
 def test_a_detail_under_a_transparent_map_is_drawn(tmp_path: Path) -> None:
@@ -493,7 +494,7 @@ def test_the_vertices_of_a_surface_hidden_by_its_map_stay(tmp_path: Path) -> Non
     assert drawn[1] == pytest.approx(drawn[0], rel=0.2)
 
 
-@pytest.mark.parametrize("model", [False, True], ids=["mesh", "model"])
+@ON_BOTH
 def test_a_surface_gets_its_color_back_without_its_map(tmp_path: Path, *, model: bool) -> None:
     relief = rectangle(0, 20, 0)
     view, viewer = relief_view(tmp_path, {"left": surfaces_model([relief]) if model else relief})
@@ -508,3 +509,114 @@ def test_a_surface_gets_its_color_back_without_its_map(tmp_path: Path, *, model:
     view.remove_object(viewer, "basemap")
     assert hidden == pytest.approx([128, 0, 128], abs=3)
     assert color_at(draw(view, viewer), ON_LEFT) == hidden
+
+
+@ON_BOTH
+def test_a_basemap_built_again_keeps_the_opacity_of_the_relief(
+    tmp_path: Path, *, model: bool
+) -> None:
+    view, viewer = transparent_view(tmp_path, 0.5, model=model)
+    draw(view, viewer)
+    for former, rebuilt in (("basemap", "second"), ("second", "third")):
+        add_basemap(view, tmp_path, rebuilt, ["left", "horizon"])
+        # The front draws the new one before it discards the former one
+        draw(view, viewer)
+        view.deregister_dataset(former)
+        assert color_at(draw(view, viewer), ON_LEFT) == pytest.approx(MAPPED, abs=3)
+        assert drape_opacities(viewer, rebuilt) == [0.5]
+    view.deregister_dataset("third")
+    assert color_at(draw(view, viewer), ON_LEFT) == pytest.approx(BARE, abs=3)
+
+
+@ON_BOTH
+def test_two_basemaps_share_a_relief(tmp_path: Path, *, model: bool) -> None:
+    view, viewer = transparent_view(tmp_path, 0.5, model=model)
+    bases = ("basemap", "second")
+    add_basemap(view, tmp_path, "second", ["left", "horizon"])
+    draw(view, viewer)
+
+    set_relief_opacity(view, 0.2, model=model)
+    draw(view, viewer)
+    assert [drape_opacities(viewer, base) for base in bases] == [[0.2], [0.2]]
+    for base in bases:
+        view.set_visibility("viewer_1", base, visibility=False)
+    assert color_at(draw(view, viewer), ON_LEFT) == pytest.approx([204, 0, 51], abs=3)
+
+    for base in bases:
+        view.set_visibility("viewer_1", base, visibility=True)
+    draw(view, viewer)
+    set_relief_opacity(view, 0.5, model=model)
+    draw(view, viewer)
+    for base in bases:
+        view.remove_object(viewer, base)
+    assert color_at(draw(view, viewer), ON_LEFT) == pytest.approx(BARE, abs=3)
+
+
+@ON_BOTH
+def test_an_update_run_twice_changes_nothing(tmp_path: Path, *, model: bool) -> None:
+    view, viewer = transparent_view(tmp_path, 0.5, model=model)
+    add_basemap(view, tmp_path, "second", ["left", "horizon"])
+    other = add_viewer(view, "viewer_2")
+    images = []
+    for _ in range(3):
+        update_basemaps(view.get_data_base(), viewer)
+        update_basemaps(view.get_data_base(), other)
+        images.append(draw(view, viewer))
+    np.testing.assert_array_equal(images[1], images[0])
+    np.testing.assert_array_equal(images[2], images[0])
+    assert drape_opacities(viewer) == drape_opacities(viewer, "second") == [0.5]
+    assert drape_opacities(other) == [1.0]
+
+
+@pytest.mark.parametrize("filtering", ["clipping", "threshold", "shrink"])
+def test_the_grid_follows_a_filtered_relief_with_its_vertices(
+    tmp_path: Path, filtering: str
+) -> None:
+    relief = rectangle(0, 20, 0)
+    east = numpy_to_vtk(
+        vtk_to_numpy(relief.GetPoints().GetData())[:, 0].astype(float),  # type: ignore[no-untyped-call]
+        deep=True,
+    )
+    east.SetName("east")
+    relief.GetPointData().AddArray(east)
+    view, viewer = relief_view(tmp_path, {"left": relief})
+    view.set_visibility("viewer_1", "horizon", visibility=False)
+    view.set_points_visibility("viewer_1", "left", visibility=True)
+    view.set_opacity("viewer_1", "left", 0.5)
+    draw(view, viewer)
+    view.fit_grid_scale(viewer)
+    before = viewer.grid_scale.GetBounds()
+    if filtering == "clipping":
+        plane = Plane(normal=[1.0, 0.0, 0.0], origin=[10.0, 0.0, 0.0])
+        view.set_clipping_planes(viewer, ["left"], [plane])
+    elif filtering == "threshold":
+        kept = Attribute(item=0, location=Location.POINT, maximum=10, minimum=0, name="east")
+        view.set_threshold(viewer, ["left"], [kept])
+    else:
+        view.set_shrink(viewer, ["left"], 0.5)
+    after = viewer.grid_scale.GetBounds()
+    assert after == viewer.objects["left"].actor.GetBounds()
+    assert after[1] < before[1]
+
+
+@ON_BOTH
+def test_a_relief_at_opacity_zero_is_picked_as_without_a_map(
+    tmp_path: Path, *, model: bool
+) -> None:
+    view, viewer = transparent_view(tmp_path, 0, model=model)
+    draw(view, viewer)
+    mapped = picked(viewer, ON_LEFT)
+    view.remove_object(viewer, "basemap")
+    draw(view, viewer)
+    assert mapped == picked(viewer, ON_LEFT)
+
+
+def test_a_block_without_opacity_still_follows_its_model(tmp_path: Path) -> None:
+    view, viewer = relief_view(tmp_path, {"left": surfaces_model([rectangle(0, 20, 0)])})
+    viewer.objects["left"].actor.GetProperty().SetColor(0, 0, 1)
+    view.set_opacity("viewer_1", "left", 0.5)
+    draw(view, viewer)
+    view.remove_object(viewer, "basemap")
+    assert color_at(draw(view, viewer), ON_LEFT) == pytest.approx(BARE, abs=3)
+    view.set_opacity("viewer_1", "left", 0.2)
+    assert color_at(draw(view, viewer), ON_LEFT) == pytest.approx([204, 0, 51], abs=3)

@@ -172,29 +172,23 @@ def update_basemaps(database: Mapping[str, VtkPipeline], viewer: Viewer) -> None
         and viewer_object.filters.explode_factor > 0
         and viewer_object.actor.GetVisibility()
     ]
-    for viewer_object in viewer.objects.values():
-        viewer_object.show_surfaces()
-    covered: list[tuple[ViewerObject, vtkPolyData]] = []
+    covered: dict[str, list[vtkPolyData]] = {}
     # A detail reads what its base just drew
     for data_id, basemap in sorted(
         viewer_basemaps(database, viewer), key=lambda item: item[1].detail_of is not None
     ):
         if basemap.detail_of is None:
-            covered += _update_base(database, viewer, data_id, exploded_tops)
+            for covered_id, surface in _update_base(database, viewer, data_id, exploded_tops):
+                covered.setdefault(covered_id, []).append(surface)
         else:
             _update_detail(database, viewer, data_id)
-    # Once every basemap has read their opacity
-    for viewer_object, surface in covered:
-        _hide_covered(viewer, viewer_object, surface)
-
-
-def _hide_covered(viewer: Viewer, viewer_object: ViewerObject, surface: vtkPolyData) -> None:
-    """Leave the color of a transparent surface to the opaque map covering it. Transparent
-    actors are mixed whatever their order: it would count as much as the map lying on it."""
-    viewer_object.hide_surface(surface)
-    vertices_actor = viewer_object.vertices_actor
-    if vertices_actor is not None and not viewer.renderer.HasViewProp(vertices_actor):
-        viewer.renderer.AddActor(vertices_actor)
+    # Transparent actors are mixed whatever their order: a surface would count as much as the
+    # opaque map covering it
+    for data_id, viewer_object in viewer.objects.items():
+        viewer_object.cover(covered.get(data_id, []))
+        vertices_actor = viewer_object.vertices_actor
+        if vertices_actor is not None and not viewer.renderer.HasViewProp(vertices_actor):
+            viewer.renderer.AddActor(vertices_actor)
 
 
 def _version(surface: vtkPolyData) -> tuple[str, int]:
@@ -323,9 +317,9 @@ def _update_base(
     viewer: Viewer,
     data_id: str,
     exploded_tops: list[float],
-) -> list[tuple[ViewerObject, vtkPolyData]]:
-    """Drape a basemap. Returns the transparent surfaces, each with its data, that an opaque map
-    hides everywhere."""
+) -> list[tuple[str, vtkPolyData]]:
+    """Drape a basemap. Returns the transparent surfaces that an opaque map hides everywhere, each
+    with the id of its data."""
     pipeline = database[data_id]
     viewer_object = viewer.objects[data_id]
     basemap = cast("BasemapState", pipeline.basemap)
@@ -338,7 +332,7 @@ def _update_base(
         return []
     # Only georeferenced data: the front sends their ids
     data = [
-        (database[drape_id], viewer.objects[drape_id])
+        (drape_id, database[drape_id], viewer.objects[drape_id])
         for drape_id in basemap.drape_ids
         if drape_id in database
         and drape_id in viewer.objects
@@ -346,12 +340,16 @@ def _update_base(
     ]
     surfaces: list[tuple[vtkPolyData, vtkPolyData]] = []
     opacities: dict[tuple[str, int], float] = {}
-    owners: dict[tuple[str, int], ViewerObject] = {}
-    for data_pipeline, data_object in data:
-        for shown, original in pipeline_surface_pairs(data_pipeline, data_object):
-            surfaces.append((shown, original))
-            opacities[_version(shown)] = min(data_object.surface_opacity(shown), 1.0)
-            owners[_version(shown)] = data_object
+    owners: dict[tuple[str, int], str] = {}
+    for drape_id, data_pipeline, data_object in data:
+        pairs = pipeline_surface_pairs(data_pipeline, data_object)
+        surfaces += pairs
+        shown_surfaces = [shown for shown, _ in pairs]
+        for shown, opacity in zip(
+            shown_surfaces, data_object.surface_opacities(shown_surfaces), strict=True
+        ):
+            opacities[_version(shown)] = min(opacity, 1.0)
+            owners[_version(shown)] = drape_id
     draped = _search_top_surfaces(viewer_object, surfaces)
     viewer_object.draped_surfaces = {}
     for surface in draped:

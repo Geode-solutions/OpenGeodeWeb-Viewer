@@ -16,7 +16,7 @@ from vtkmodules.vtkIOXML import (
     vtkXMLPolyDataReader,
     vtkXMLPolyDataWriter,
 )
-from vtkmodules.vtkRenderingCore import vtkWindowToImageFilter
+from vtkmodules.vtkRenderingCore import vtkCellPicker, vtkPropPicker, vtkWindowToImageFilter
 from vtkmodules.vtkWebCore import vtkWebApplication
 
 # Local application imports
@@ -192,6 +192,52 @@ def add_detail(
     set_map(view, data_id, BLUE, [], detail_of="basemap")
     for viewer in view.get_viewers().values():
         view.add_object(viewer, data_id)
+
+
+def add_basemap(
+    view: VtkModelView,
+    folder: Path,
+    data_id: str,
+    drape_ids: list[str],
+    color: tuple[int, int, int, int] = GREEN,
+) -> None:
+    """Another basemap over the same data, as when the front builds one again: the former one is
+    removed later."""
+    pipeline = write_data(folder / data_id, basemap_plane())
+    view.register_object(data_id, pipeline)
+    view.setup_pipeline(pipeline, data_id)
+    set_map(view, data_id, color, drape_ids)
+    for viewer in view.get_viewers().values():
+        view.add_object(viewer, data_id)
+
+
+def transparent_view(folder: Path, opacity: float, *, model: bool) -> tuple[VtkModelView, Viewer]:
+    """A blue relief, a mesh or a surface of a model, over the horizon and under the basemap."""
+    relief = rectangle(0, 20, 0)
+    view, viewer = relief_view(folder, {"left": surfaces_model([relief]) if model else relief})
+    set_relief_opacity(view, opacity, model=model)
+    return view, viewer
+
+
+def set_relief_opacity(view: VtkModelView, opacity: float, *, model: bool) -> None:
+    if model:
+        set_block_opacity(view, "left", opacity)
+    else:
+        view.set_color("viewer_1", "left", ColorRGBA(red=0, green=0, blue=255, alpha=opacity))
+
+
+def picked(viewer: Viewer, point: tuple[float, float]) -> list[str]:
+    """The data found at a point by the cell picker, then by the prop picker."""
+    x, y = ((value + 10) * PIXELS_PER_UNIT for value in point)
+    found = []
+    for picker in (vtkCellPicker(), vtkPropPicker()):
+        picker.Pick(x, y, 0.0, viewer.renderer)
+        found += [
+            data_id
+            for data_id, viewer_object in viewer.objects.items()
+            if viewer_object.actor is picker.GetActor()
+        ]
+    return found
 
 
 def draw(view: VtkModelView, viewer: Viewer) -> np.ndarray:
