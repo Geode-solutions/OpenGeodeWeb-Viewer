@@ -64,4 +64,7 @@ class VtkGenericView(VtkView):
         pipeline = self.get_vtk_pipeline(params.id)
         if pipeline.display_crs(params.dimension, params.crs_name):
             self.follow_source_points(pipeline)
+            for viewer in self.get_viewers().values():
+                if params.id in viewer.objects:
+                    self.mark_basemaps_dirty([params.id], viewer)
         return schemas.DisplayCRSResponse()

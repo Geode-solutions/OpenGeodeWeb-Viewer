@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 # Third party imports
 import numpy as np
-from vtkmodules.util.numpy_support import vtk_to_numpy
+from vtkmodules.util.numpy_support import numpy_to_vtk, vtk_to_numpy
 from vtkmodules.vtkCommonDataModel import vtkCompositeDataSet, vtkMultiBlockDataSet, vtkPolyData
 from vtkmodules.vtkIOXML import (
     vtkXMLMultiBlockDataReader,
@@ -21,6 +21,8 @@ from vtkmodules.vtkWebCore import vtkWebApplication
 
 # Local application imports
 from opengeodeweb_viewer.basemap_pipeline import compose
+from opengeodeweb_viewer.rpc.generic.generic_protocols import VtkGenericView
+from opengeodeweb_viewer.rpc.generic.schemas import DisplayCRS
 from opengeodeweb_viewer.rpc.mesh.schemas import MapState
 from opengeodeweb_viewer.rpc.model.model_protocols import VtkModelView
 from opengeodeweb_viewer.rpc.model.surfaces.schemas.color import Color, ColorMode
@@ -238,6 +240,25 @@ def picked(viewer: Viewer, point: tuple[float, float]) -> list[str]:
             if viewer_object.actor is picker.GetActor()
         ]
     return found
+
+
+def with_moved_points(surface: vtkPolyData, offset: float) -> vtkPolyData:
+    """A surface with a second CRS, "moved", where its points are further east."""
+    moved = vtk_to_numpy(surface.GetPoints().GetData()).astype(float)  # type: ignore[no-untyped-call]
+    moved[:, 0] += offset
+    array = numpy_to_vtk(moved, deep=True)  # type: ignore[no-untyped-call]
+    array.SetName("CRS3D_moved")
+    surface.GetPointData().AddArray(array)
+    return surface
+
+
+def display_moved(view: VtkModelView, data_id: str) -> None:
+    """Call the RPC on the data and the viewers of the view."""
+    generic = VtkGenericView(Mock(), Mock(), view)
+    generic.coreServer = view.coreServer
+    VtkGenericView.display_crs.__wrapped__(  # type: ignore[attr-defined]
+        generic, DisplayCRS(crs_name="moved", dimension=3, id=data_id)
+    )
 
 
 def draw(view: VtkModelView, viewer: Viewer) -> np.ndarray:

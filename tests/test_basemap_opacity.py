@@ -30,6 +30,7 @@ from tests.basemap_opacity_helpers import (
     add_detail,
     add_viewer,
     color_at,
+    display_moved,
     draw,
     horizon_share,
     picked,
@@ -42,6 +43,7 @@ from tests.basemap_opacity_helpers import (
     transparent_view,
     turned_map,
     uv_rectangle,
+    with_moved_points,
 )
 
 if TYPE_CHECKING:
@@ -620,3 +622,46 @@ def test_a_block_without_opacity_still_follows_its_model(tmp_path: Path) -> None
     assert color_at(draw(view, viewer), ON_LEFT) == pytest.approx(BARE, abs=3)
     view.set_opacity("viewer_1", "left", 0.2)
     assert color_at(draw(view, viewer), ON_LEFT) == pytest.approx([204, 0, 51], abs=3)
+
+
+@ON_BOTH
+@pytest.mark.parametrize("opacity", [1.0, 0.5])
+def test_the_map_follows_a_relief_displayed_in_another_crs(
+    tmp_path: Path, opacity: float, *, model: bool
+) -> None:
+    relief = with_moved_points(rectangle(0, 10, 0), 10)
+    view, viewer = relief_view(tmp_path, {"left": surfaces_model([relief]) if model else relief})
+    # The flat map would be drawn where the relief is not
+    view.set_opacity("viewer_1", "horizon", 0)
+    set_map(view, "basemap", GREEN, ["left"], crop=True)
+    set_relief_opacity(view, opacity, model=model)
+    drawn = [0, round(255 * opacity), 0]
+    image = draw(view, viewer)
+    assert color_at(image, ON_LEFT) == pytest.approx(drawn, abs=3)
+    assert color_at(image, ON_RIGHT) == [0, 0, 0]
+    display_moved(view, "left")
+    image = draw(view, viewer)
+    assert color_at(image, ON_LEFT) == [0, 0, 0]
+    assert color_at(image, ON_RIGHT) == pytest.approx(drawn, abs=3)
+    # The relief itself is there too
+    view.remove_object(viewer, "basemap")
+    image = draw(view, viewer)
+    assert color_at(image, ON_LEFT) == [0, 0, 0]
+    assert color_at(image, ON_RIGHT) == pytest.approx([0, 0, 255 * opacity], abs=3)
+
+
+def test_only_data_under_a_map_rebuild_it_in_another_crs(tmp_path: Path) -> None:
+    reliefs = {
+        data_id: with_moved_points(rectangle(start, start + 10, 0), 5)
+        for data_id, start in (("left", 0), ("right", 10))
+    }
+    view, viewer = relief_view(tmp_path, {**reliefs})
+    set_map(view, "basemap", GREEN, ["left"])
+    other = add_viewer(view, "viewer_2")
+    view.remove_object(other, "left")
+    for shown in (viewer, other):
+        draw(view, shown)
+    display_moved(view, "right")
+    assert (viewer.basemaps_dirty, other.basemaps_dirty) == (False, False)
+    display_moved(view, "left")
+    assert (viewer.basemaps_dirty, other.basemaps_dirty) == (True, False)
