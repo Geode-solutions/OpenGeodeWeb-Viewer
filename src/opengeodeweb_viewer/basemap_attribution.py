@@ -61,13 +61,10 @@ def _in_image(viewer: Viewer, viewer_object: ViewerObject, basemap: BasemapState
     flat_has_pixels = basemap.around_has_pixels if draped else basemap.has_pixels
     # The flat map and its drape are empty, hide, are cut and leave the frame each on their own
     return any(
-        has_pixels
-        and actor is not None
-        and actor.GetVisibility()
-        and _in_frame(viewer.renderer, actor)
+        has_pixels and actor.GetVisibility() and _in_frame(viewer.renderer, actor)
         for actor, has_pixels in (
             (viewer_object.actor, flat_has_pixels),
-            (viewer_object.drape_actor, basemap.has_pixels),
+            *((drape, basemap.has_pixels) for drape in viewer_object.drape_actors.values()),
         )
     )
 

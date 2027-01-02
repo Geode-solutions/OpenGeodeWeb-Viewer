@@ -149,7 +149,7 @@ class VtkModelView(VtkObjectView):
                         collection_id or f"{geode_id}_{block_id}"
                     )
                     attr.SetBlockColor(block_dataset, [red, green, blue])
-                    attr.SetBlockOpacity(block_dataset, 1.0)
+                    viewer_object.set_block_opacity(block_id, 1.0)
                     colors.append(
                         {
                             "block_id": block_id,
@@ -170,8 +170,10 @@ class VtkModelView(VtkObjectView):
                         color.alpha,
                     )
                     attr.SetBlockColor(block_dataset, [red, green, blue])
-                    attr.SetBlockOpacity(block_dataset, alpha)
+                    viewer_object.set_block_opacity(block_id, alpha)
         mapper.Modified()
+        # The map draped on a surface takes its opacity
+        self.mark_basemaps_dirty([params.id], viewer)
         self.setup_model_color_map(viewer, viewer_object)
         return colors
 

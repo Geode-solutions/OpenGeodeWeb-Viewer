@@ -22,6 +22,9 @@ if TYPE_CHECKING:
     from vtkmodules.vtkCommonCore import vtkDataArray
     from vtkmodules.vtkRenderingCore import vtkMapper
 
+# The lowest and highest coordinates of a detail in the texture of its basemap, along u then v
+type Window = tuple[float, float, float, float]
+
 MIN_UPWARD_RATIO = 0.7
 # A surface is a piece of the topography when most of it is seen from above
 MIN_VISIBLE_RATIO = 0.5
@@ -152,6 +155,26 @@ def _first_hit(
 
 def drape_polydata(surfaces: list[vtkPolyData], basemap: vtkPolyData) -> vtkPolyData:
     """The surfaces in one polydata, textured with the basemap_uv right above each point."""
+    return _probed_drape(surfaces, basemap)[0]
+
+
+def covering_drape(
+    surfaces: list[vtkPolyData], basemap: vtkPolyData
+) -> tuple[vtkPolyData, list[vtkPolyData]]:
+    """The drape of the surfaces, and those the basemap reaches past on every side."""
+    drape, inside = _probed_drape(surfaces, basemap)
+    ends = np.cumsum([surface.GetNumberOfPoints() for surface in surfaces])
+    return drape, [
+        surface
+        for surface, points in zip(surfaces, np.split(inside, ends[:-1]), strict=True)
+        if points.all()
+    ]
+
+
+def _probed_drape(
+    surfaces: list[vtkPolyData], basemap: vtkPolyData
+) -> tuple[vtkPolyData, np.ndarray]:
+    """The drape of the surfaces, and whether each of its points is under the basemap."""
     append = vtkAppendPolyData()
     for surface in surfaces:
         # Geometry only: the data attributes stay on the data
@@ -172,8 +195,9 @@ def drape_polydata(surfaces: list[vtkPolyData], basemap: vtkPolyData) -> vtkPoly
     probe.SetInputData(flat)
     probe.SetSourceData(basemap)
     probe.Update()
-    drape.GetPointData().SetTCoords(probe.GetOutput().GetPointData().GetArray("basemap_uv"))
-    return drape
+    probed = probe.GetOutput().GetPointData()
+    drape.GetPointData().SetTCoords(probed.GetArray("basemap_uv"))
+    return drape, _to_numpy(probed.GetArray("vtkValidPointMask")) > 0
 
 
 def _clip_half_space(
@@ -208,6 +232,71 @@ def clipped_to_bounds(surfaces: list[vtkPolyData], bounds: tuple[float, ...]) ->
     return clipped
 
 
+def detail_window(detail: vtkPolyData, basemap: vtkPolyData) -> Window | None:
+    """The place of a detail in the texture of the basemap, None when they do not overlap.
+
+    Both are rectangles in Web Mercator, which the CRS of the project turns: the texture
+    coordinates of one follow those of the other along each axis, their XY bounds do not.
+    """
+    probe = vtkProbeFilter()
+    probe.SetInputData(detail)
+    probe.SetSourceData(basemap)
+    probe.Update()
+    valid = _to_numpy(probe.GetOutput().GetPointData().GetArray("vtkValidPointMask")) > 0
+    inner = _to_numpy(detail.GetPointData().GetArray("basemap_uv"))[valid]
+    outer = _to_numpy(probe.GetOutput().GetPointData().GetArray("basemap_uv"))[valid]
+    if len(inner) == 0 or (np.ptp(inner, axis=0) == 0).any():
+        return None
+    (u_size, u_min), (v_size, v_min) = (
+        np.polyfit(inner[:, axis], outer[:, axis], 1).tolist() for axis in range(2)
+    )
+    return u_min, u_min + u_size, v_min, v_min + v_size
+
+
+def _split(
+    surface: vtkPolyData, axis: int, value: float, side: float
+) -> tuple[vtkPolyData, vtkPolyData]:
+    """The surface cut where a texture coordinate has a value: the kept side, then the other.
+    Both get the same points along the cut, which leaves no gap between them."""
+    distances = side * (_to_numpy(surface.GetPointData().GetTCoords())[:, axis] - value)
+    cut = vtkPolyData()
+    cut.ShallowCopy(surface)
+    cut.GetPointData().SetScalars(
+        numpy_to_vtk(distances.astype(float), deep=True)  # type: ignore[no-untyped-call]
+    )
+    clip = vtkClipPolyData()
+    clip.SetInputData(cut)
+    clip.GenerateClippedOutputOn()
+    clip.Update()
+    return cast("vtkPolyData", clip.GetOutput()), cast("vtkPolyData", clip.GetClippedOutput())
+
+
+def cut_window(drape: vtkPolyData, window: Window) -> tuple[vtkPolyData, vtkPolyData]:
+    """The part of a drape of the basemap under a detail, textured for it, then the rest."""
+    if drape.GetNumberOfCells() == 0:
+        return drape, drape
+    u_min, u_max, v_min, v_max = window
+    inside = drape
+    outside = vtkAppendPolyData()
+    for axis, value, side in ((0, u_min, 1.0), (0, u_max, -1.0), (1, v_min, 1.0), (1, v_max, -1.0)):
+        if inside.GetNumberOfCells() == 0:
+            break
+        inside, other = _split(inside, axis, value, side)
+        outside.AddInputData(other)
+    outside.Update()
+    rest = cast("vtkPolyData", outside.GetOutput())
+    if inside.GetNumberOfCells() > 0:
+        uv = _to_numpy(inside.GetPointData().GetTCoords()).astype(float)
+        uv = (uv - (u_min, v_min)) / (u_max - u_min, v_max - v_min)
+        inside.GetPointData().SetTCoords(
+            numpy_to_vtk(uv, deep=True)  # type: ignore[no-untyped-call]
+        )
+    for part in (inside, rest):
+        # The distances to the last side
+        part.GetPointData().SetScalars(None)
+    return inside, rest
+
+
 def style_basemap(actor: vtkActor, mapper: vtkMapper, offset_units: float) -> None:
     # Map colours must not be shaded, and the basemap must not catch picks
     properties = actor.GetProperty()
@@ -228,7 +317,7 @@ def drape_actor(
     mapper.ScalarVisibilityOff()
     actor = vtkActor()
     actor.SetMapper(mapper)
-    # The opacity of each map is in the texture alpha
+    # The opacity of each map is in the texture alpha, the one of the data in the actor
     actor.SetTexture(texture)
     style_basemap(actor, mapper, offset_units)
     return actor

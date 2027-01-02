@@ -125,6 +125,8 @@ class VtkObjectView(VtkView):
         renderer.RemoveActor(viewer_object.highlight.actor)
         if viewer_object.points_actor is not None:
             renderer.RemoveActor(viewer_object.points_actor)
+        if viewer_object.vertices_actor is not None:
+            renderer.RemoveActor(viewer_object.vertices_actor)
         if viewer_object.points_scalar_bar is not None:
             renderer.RemoveViewProp(viewer_object.points_scalar_bar)
         for size_actor in viewer_object.points_size_actors.values():
@@ -138,9 +140,16 @@ class VtkObjectView(VtkView):
         renderer.RemoveViewProp(viewer_object.scalar_bar)
         for scalar_bar in viewer_object.scalar_bars.values():
             renderer.RemoveViewProp(scalar_bar.actor)
-        if viewer_object.drape_actor is not None:
-            renderer.RemoveActor(viewer_object.drape_actor)
+        for drape_actor in viewer_object.drape_actors.values():
+            renderer.RemoveActor(drape_actor)
         self.update_scalar_bars_layout(viewer)
+
+    def empty_viewer(self, viewer: Viewer) -> None:
+        """Take everything related to the data out of a viewer still in use, before the data are
+        forgotten."""
+        for data_id in list(viewer.objects):
+            self.remove_object(viewer, data_id)
+        viewer.remove_previews()
 
     def deregister_dataset(self, data_id: str) -> None:
         # remove_object already lays out the scalar bars and marks the basemaps of each viewer
@@ -176,6 +185,8 @@ class VtkObjectView(VtkView):
 
     @staticmethod
     def set_style_actors_visibility(viewer_object: ViewerObject, *, visibility: bool) -> None:
+        if viewer_object.vertices_actor is not None and not visibility:
+            viewer_object.vertices_actor.VisibilityOff()
         if viewer_object.points_actor is not None:
             viewer_object.points_actor.SetVisibility(visibility and viewer_object.points_visibility)
         for size_actor in viewer_object.points_size_actors.values():
@@ -186,15 +197,18 @@ class VtkObjectView(VtkView):
             width_actor.actor.SetVisibility(visibility)
 
     def set_opacity(self, viewer_id: str, data_id: str, opacity: float) -> None:
-        actor = self.get_viewer_object(viewer_id, data_id).actor
-        actor.GetProperty().SetOpacity(opacity)
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
+        viewer_object.set_opacity(opacity)
+        # The map draped on the data takes its opacity
+        self.mark_basemaps_dirty([data_id], viewer)
 
     def set_color(self, viewer_id: str, data_id: str, color: ColorClassProtocol) -> None:
         viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
         viewer_object.mapper.ScalarVisibilityOff()
         actor = viewer_object.actor
         actor.GetProperty().SetColor([color.red / 255, color.green / 255, color.blue / 255])
-        actor.GetProperty().SetOpacity(color.alpha)
+        viewer_object.set_opacity(color.alpha)
+        self.mark_basemaps_dirty([data_id], viewer)
         # Points and edges bars that reused the polygons one now show their own
         viewer_object.scalar_bar.VisibilityOff()
         self.update_style_scalar_bars_visibility(viewer_object)
@@ -262,10 +276,13 @@ class VtkObjectView(VtkView):
             self.update_scalar_bars_layout(viewer)
         else:
             viewer_object.actor.GetProperty().SetVertexVisibility(visibility)
+            self.mark_basemaps_dirty([data_id], viewer)
 
     def set_points_size(self, viewer_id: str, data_id: str, size: float) -> None:
-        viewer_object = self.get_viewer_object(viewer_id, data_id)
+        viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
         viewer_object.actor.GetProperty().SetPointSize(size)
+        # The vertices of a surface hidden by its map follow
+        self.mark_basemaps_dirty([data_id], viewer)
         if viewer_object.points_actor is not None:
             viewer_object.points_actor.GetProperty().SetPointSize(size)
 
@@ -287,6 +304,8 @@ class VtkObjectView(VtkView):
         viewer_object.points_visibility = bool(main_property.GetVertexVisibility())
         actor.SetVisibility(viewer_object.points_visibility)
         main_property.VertexVisibilityOff()
+        if viewer_object.vertices_actor is not None:
+            viewer_object.vertices_actor.VisibilityOff()
         scalar_bar = vtkScalarBarActor()
         scalar_bar.VisibilityOff()
         viewer.renderer.AddActor(actor)
@@ -394,6 +413,7 @@ class VtkObjectView(VtkView):
         viewer, viewer_object = self.viewer_and_object(viewer_id, data_id)
         rgb = [color.red / 255, color.green / 255, color.blue / 255]
         viewer_object.actor.GetProperty().SetVertexColor(rgb)
+        self.mark_basemaps_dirty([data_id], viewer)
         if viewer_object.points_actor is None or viewer_object.points_mapper is None:
             return
         # A constant color replaces the points attribute and its scalar bar
